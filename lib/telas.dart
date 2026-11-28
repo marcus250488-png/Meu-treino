@@ -23,6 +23,7 @@ import 'desempenho.dart' show DesempenhoTela;
 import 'sessao_detalhe.dart';
 import 'compartilhar.dart';
 import 'anatomia.dart';
+import 'dialogos.dart';
 
 const kAzul = Color(0xFF0050E6);
 const kSuperf = Color(0xFF1C1C1E);
@@ -1349,45 +1350,31 @@ class _TreinoTelaEstado extends State<TreinoTela> {
     app.atualizarPlano();
   }
 
-  PopupMenuItem<String> _itemMenu(String v, IconData ic, String t,
-          {Color? cor}) =>
-      PopupMenuItem<String>(
-        value: v,
-        height: 44,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(ic, size: 19, color: cor ?? kAzul),
-          const SizedBox(width: 10),
-          Text(t,
-              style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: cor ?? Colors.white)),
-        ]),
-      );
-
   Widget _menuExercicio(BuildContext context, Item it) {
     return Transform.translate(
       offset: const Offset(4, -10),
       child: SizedBox(
         width: 36,
         height: 32,
-        child: PopupMenuButton<String>(
+        child: IconButton(
           padding: EdgeInsets.zero,
           iconSize: 24,
           tooltip: 'Opções',
-          offset: const Offset(0, 34),
-          color: kSuperf,
-          elevation: 14,
-          shadowColor: Colors.black,
-          surfaceTintColor: Colors.transparent,
-          constraints: const BoxConstraints(minWidth: 180),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-            side: BorderSide(color: branco(.14)),
-          ),
           icon: const Icon(Icons.more_horiz, color: kMudo),
-          onSelected: (v) async {
+          onPressed: () async {
+            final v = await mostrarMenuApp<String>(
+              context,
+              nome: 'Opções',
+              subtitulo: it.nome,
+              opcoes: const [
+                OpcaoMenu('trocar', Icons.swap_horiz_rounded, 'Trocar exercício'),
+                OpcaoMenu('series', Icons.tune_rounded, 'Editar séries e reps'),
+                OpcaoMenu('excluir', Icons.delete_outline_rounded,
+                    'Excluir da ficha',
+                    cor: Colors.redAccent),
+              ],
+            );
+            if (v == null || !context.mounted) return;
             if (v == 'trocar') {
               if (await trocarExercicio(context, it)) {
                 setState(() {});
@@ -1402,13 +1389,6 @@ class _TreinoTelaEstado extends State<TreinoTela> {
               await _excluirDaFicha(it);
             }
           },
-          itemBuilder: (_) => [
-            _itemMenu('trocar', Icons.swap_horiz_rounded, 'Trocar exercício'),
-            _itemMenu('series', Icons.tune_rounded, 'Editar séries e reps'),
-            const PopupMenuDivider(height: 1),
-            _itemMenu('excluir', Icons.delete_outline_rounded, 'Excluir da ficha',
-                cor: Colors.redAccent),
-          ],
         ),
       ),
     );

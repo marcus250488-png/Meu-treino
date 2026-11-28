@@ -6,6 +6,7 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'state.dart';
 import 'telas.dart';
+import 'dialogos.dart';
 import 'nutri_modelo.dart';
 
 // ============================================================
@@ -87,26 +88,47 @@ class PassosCard extends StatelessWidget {
 
   Future<void> _editarMeta(BuildContext context) async {
     final c = TextEditingController(text: '${app.metaPassos}');
-    final v = await showDialog<int>(
-      context: context,
-      builder: (d) => AlertDialog(
-        title: const Text('Meta diária de passos'),
-        content: TextField(
-          controller: c,
-          keyboardType: TextInputType.number,
-          decoration: const InputDecoration(labelText: 'Passos por dia'),
-        ),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(d), child: const Text('Cancelar')),
-          TextButton(
-            onPressed: () {
-              final n = int.tryParse(c.text.trim());
-              Navigator.pop(d, (n != null && n >= 500) ? n : null);
-            },
-            child: const Text('Salvar'),
+    final v = await mostrarPainelApp<int>(
+      context,
+      builder: (d) => StatefulBuilder(
+        builder: (d, setS) => PainelApp(
+          nome: 'Meta diária de passos',
+          subtitulo: 'Quantos passos você quer dar por dia',
+          icone: Icons.directions_walk_rounded,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              TextField(
+                controller: c,
+                keyboardType: TextInputType.number,
+                style: titulo(34),
+                decoration: campoApp('Passos por dia'),
+              ),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final n in const [5000, 8000, 10000, 12000])
+                    ChoiceChip(
+                      label: Text('$n'),
+                      selected: c.text.trim() == '$n',
+                      onSelected: (_) => setS(() => c.text = '$n'),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 22),
+              BotoesPainel(
+                onCancelar: () => Navigator.pop(d),
+                onOk: () {
+                  final n = int.tryParse(c.text.trim());
+                  Navigator.pop(d, (n != null && n >= 500) ? n : null);
+                },
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
     if (v != null) await app.setMetaPassos(v);
