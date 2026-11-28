@@ -462,7 +462,7 @@ class _EditarPlanoEstado extends State<EditarPlanoTela> {
               for (var i = 0; i < dias.length; i++)
                 Padding(
                   key: ObjectKey(dias[i]),
-                  padding: const EdgeInsets.only(bottom: 12),
+                  padding: const EdgeInsets.only(bottom: 10),
                   child: _CartaoDiaPlano(
                     dia: dias[i],
                     indice: i,
@@ -508,16 +508,13 @@ class _CartaoDiaPlano extends StatelessWidget {
     final est = _estiloDoDia(dia);
     final cor = est.cor;
     final cartao = Container(
-      height: 126,
+      height: 100,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(28),
-        border: Border.all(color: cor.withOpacity(.9), width: 1.6),
-        boxShadow: [
-          BoxShadow(color: cor.withOpacity(.30), blurRadius: 20, spreadRadius: -4),
-        ],
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: cor.withOpacity(.32), width: 1),
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(26),
+        borderRadius: BorderRadius.circular(23),
         child: Material(
           color: const Color(0xFF0B0B0D),
           child: InkWell(
@@ -531,7 +528,7 @@ class _CartaoDiaPlano extends StatelessWidget {
                       begin: Alignment.centerLeft,
                       end: Alignment.centerRight,
                       colors: [
-                        cor.withOpacity(.55),
+                        cor.withOpacity(.42),
                         const Color(0xFF0B0B0D),
                         const Color(0xFF0B0B0D),
                       ],
@@ -544,7 +541,7 @@ class _CartaoDiaPlano extends StatelessWidget {
                     right: 0,
                     top: 0,
                     bottom: 0,
-                    width: 190,
+                    width: 170,
                     child: ShaderMask(
                       blendMode: BlendMode.dstIn,
                       shaderCallback: (r) => const LinearGradient(
@@ -563,7 +560,7 @@ class _CartaoDiaPlano extends StatelessWidget {
                     ),
                   ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(8, 10, 4, 10),
+                  padding: const EdgeInsets.fromLTRB(6, 6, 2, 6),
                   child: Row(
                     children: [
                       ReorderableDragStartListener(
@@ -576,14 +573,14 @@ class _CartaoDiaPlano extends StatelessWidget {
                         ),
                       ),
                       Container(
-                        width: 50,
-                        height: 50,
+                        width: 42,
+                        height: 42,
                         decoration: BoxDecoration(
-                          color: cor.withOpacity(.20),
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: cor.withOpacity(.75)),
+                          color: cor.withOpacity(.18),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: cor.withOpacity(.45)),
                         ),
-                        child: Icon(est.icone, color: cor, size: 27),
+                        child: Icon(est.icone, color: cor, size: 23),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -591,36 +588,36 @@ class _CartaoDiaPlano extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.center,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(dia.nome, style: titulo(30)),
+                            Text(dia.nome, style: titulo(26)),
                             if (dia.foco.isNotEmpty)
                               Container(
-                                margin: const EdgeInsets.only(top: 3),
+                                margin: const EdgeInsets.only(top: 1),
                                 padding: const EdgeInsets.symmetric(
-                                    horizontal: 10, vertical: 3),
+                                    horizontal: 9, vertical: 2),
                                 decoration: BoxDecoration(
-                                  color: cor.withOpacity(.32),
+                                  color: cor.withOpacity(.28),
                                   borderRadius: BorderRadius.circular(20),
-                                  border: Border.all(color: cor.withOpacity(.6)),
+                                  border: Border.all(color: cor.withOpacity(.4)),
                                 ),
                                 child: Text(
                                   dia.foco,
-                                  maxLines: 2,
+                                  maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
-                                      fontSize: 13,
+                                      fontSize: 12,
                                       fontWeight: FontWeight.w700,
                                       color: Colors.white),
                                 ),
                               ),
-                            const SizedBox(height: 6),
+                            const SizedBox(height: 3),
                             Row(
                               children: [
                                 Icon(Icons.fitness_center,
-                                    size: 15, color: branco(.8)),
+                                    size: 14, color: branco(.8)),
                                 const SizedBox(width: 6),
                                 Text('${dia.itens.length} exercícios',
                                     style: TextStyle(
-                                        fontSize: 13, color: branco(.85))),
+                                        fontSize: 12, color: branco(.85))),
                               ],
                             ),
                           ],
