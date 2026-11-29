@@ -447,21 +447,40 @@ class _EditarPlanoEstado extends State<EditarPlanoTela> {
             ),
             footer: Column(
               children: [
-                const SizedBox(height: 6),
-                OutlinedButton.icon(
-                  style: _estiloContornoPlano,
-                  onPressed: () => _novoDia(context),
-                  icon: const Icon(Icons.add),
-                  label: const Text('Adicionar dia'),
+                const SizedBox(height: 14),
+                _BotaoVidro(
+                  texto: 'Adicionar dia',
+                  cores: const [
+                    Color(0xFF1456FF),
+                    Color(0xFF1E8CFF),
+                    Color(0xFF22E6F5),
+                  ],
+                  brilho: const Color(0xFF1E9BFF),
+                  leading: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _CirculoVidro(
+                          child: const Icon(Icons.add_rounded,
+                              color: Colors.white, size: 30)),
+                      const SizedBox(width: 12),
+                      const Icon(Icons.calendar_month_outlined,
+                          color: Colors.white, size: 30),
+                    ],
+                  ),
+                  onTap: () => _novoDia(context),
                 ),
-                const SizedBox(height: 10),
-                OutlinedButton.icon(
-                  style: _estiloContornoPlano,
-                  onPressed: () => abrirImportar(
-                      context,
+                const SizedBox(height: 14),
+                _BotaoVidro(
+                  texto: 'Importar novo PDF',
+                  cores: const [
+                    Color(0xFF5B2BFF),
+                    Color(0xFF8E1BD0),
+                    Color(0xFFFF2DB4),
+                  ],
+                  brilho: const Color(0xFFB030FF),
+                  leading: const _IconePdf(),
+                  onTap: () => abrirImportar(context,
                       (_) => Navigator.of(context).popUntil((r) => r.isFirst)),
-                  icon: const Icon(Icons.picture_as_pdf_outlined),
-                  label: const Text('Importar novo PDF'),
                 ),
               ],
             ),
@@ -633,8 +652,7 @@ class _CartaoDiaPlano extends StatelessWidget {
                       IconButton(
                         tooltip: 'Excluir dia',
                         onPressed: onExcluir,
-                        icon: const Icon(Icons.delete_outline,
-                            color: Colors.redAccent),
+                        icon: Icon(Icons.delete_outline, color: branco(.62)),
                       ),
                       const Icon(Icons.chevron_right, color: Colors.white),
                       const SizedBox(width: 2),
@@ -657,6 +675,163 @@ class _CartaoDiaPlano extends StatelessWidget {
         child: Transform.translate(offset: Offset(0, 22 * (1 - v)), child: child),
       ),
       child: cartao,
+    );
+  }
+}
+
+// ---------- Botões de vidro (Adicionar dia / Importar PDF) ----------
+class _CirculoVidro extends StatelessWidget {
+  final Widget child;
+  const _CirculoVidro({required this.child});
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 48,
+      height: 48,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: Colors.white.withOpacity(.20),
+        border: Border.all(color: Colors.white.withOpacity(.45), width: 1.2),
+        boxShadow: [
+          BoxShadow(color: Colors.black.withOpacity(.18), blurRadius: 8),
+        ],
+      ),
+      child: Center(child: child),
+    );
+  }
+}
+
+class _IconePdf extends StatelessWidget {
+  const _IconePdf();
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 44,
+      height: 48,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          const Positioned(
+            left: 0,
+            top: 0,
+            child: Icon(Icons.description_outlined,
+                color: Colors.white, size: 42),
+          ),
+          Positioned(
+            right: -4,
+            bottom: 0,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1.5),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: const Text('PDF',
+                  style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w900,
+                      color: Color(0xFF3A1AA8))),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Botão "vidro": gradiente colorido, borda clara, brilho no topo e luz em volta.
+class _BotaoVidro extends StatelessWidget {
+  final String texto;
+  final List<Color> cores;
+  final Color brilho;
+  final Widget leading;
+  final VoidCallback onTap;
+  const _BotaoVidro({
+    required this.texto,
+    required this.cores,
+    required this.brilho,
+    required this.leading,
+    required this.onTap,
+  });
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 68,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(24),
+        gradient: LinearGradient(
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
+          colors: cores,
+        ),
+        border: Border.all(color: Colors.white.withOpacity(.38), width: 1.2),
+        boxShadow: [
+          BoxShadow(color: brilho.withOpacity(.50), blurRadius: 24, spreadRadius: -3),
+        ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(24),
+          onTap: onTap,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              // reflexo de vidro no topo
+              IgnorePointer(
+                child: Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(24),
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.white.withOpacity(.22),
+                        Colors.white.withOpacity(0),
+                      ],
+                      stops: const [0, .55],
+                    ),
+                  ),
+                ),
+              ),
+              // contorno interno
+              IgnorePointer(
+                child: Container(
+                  margin: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: Colors.white.withOpacity(.16)),
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 18),
+                child: Row(
+                  children: [
+                    leading,
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Text(
+                        texto,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: titulo(29).copyWith(
+                          shadows: [
+                            Shadow(
+                                color: Colors.black.withOpacity(.25),
+                                blurRadius: 6,
+                                offset: const Offset(0, 2)),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
