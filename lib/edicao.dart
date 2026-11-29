@@ -175,18 +175,38 @@ class ListaItensEditavel extends StatelessWidget {
   Widget _linha(BuildContext context, int i) {
     final it = itens[i];
     final nome = app.ex(it.exId)?.nome ?? it.nome;
-    return Material(
-      color: branco(.07),
-      borderRadius: BorderRadius.circular(18),
+    final est = estiloGrupo(it.grupo);
+    final cor = est.cor;
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: cor.withOpacity(.32)),
+        gradient: LinearGradient(
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
+          colors: [cor.withOpacity(.20), const Color(0xFF111216)],
+        ),
+      ),
       child: Row(
         children: [
           ReorderableDragStartListener(
             index: i,
-            child: const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 12, vertical: 18),
-              child: Icon(Icons.drag_handle, color: kMudo),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 20),
+              child: Icon(Icons.drag_handle, color: branco(.7)),
             ),
           ),
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: cor.withOpacity(.18),
+              borderRadius: BorderRadius.circular(13),
+              border: Border.all(color: cor.withOpacity(.5)),
+            ),
+            child: Icon(est.icone, color: cor, size: 22),
+          ),
+          const SizedBox(width: 10),
           Expanded(
             child: InkWell(
               borderRadius: BorderRadius.circular(12),
@@ -198,19 +218,21 @@ class ListaItensEditavel extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(nome,
-                        style: const TextStyle(
-                            fontWeight: FontWeight.w600, fontSize: 15)),
+                    Text(nome, style: titulo(21)),
                     const SizedBox(height: 2),
                     Row(
                       children: [
-                        Text(it.grupo,
-                            style:
-                                const TextStyle(color: kMudo, fontSize: 12)),
-                        const SizedBox(width: 6),
-                        const Icon(Icons.swap_horiz, size: 14, color: kAzul),
-                        const Text(' trocar',
-                            style: TextStyle(color: kAzul, fontSize: 12)),
+                        Flexible(
+                          child: Text(it.grupo,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style:
+                                  const TextStyle(color: kMudo, fontSize: 12)),
+                        ),
+                        const SizedBox(width: 8),
+                        Icon(Icons.swap_horiz, size: 14, color: cor),
+                        Text(' trocar',
+                            style: TextStyle(color: cor, fontSize: 12)),
                       ],
                     ),
                   ],
@@ -219,14 +241,20 @@ class ListaItensEditavel extends StatelessWidget {
             ),
           ),
           InkWell(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(20),
             onTap: () async {
               if (await editarSeriesReps(context, it)) onChanged();
             },
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+            child: Container(
+              margin: const EdgeInsets.symmetric(horizontal: 4),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: cor.withOpacity(.7)),
+                color: cor.withOpacity(.12),
+              ),
               child: Text('${it.series}×${it.reps}',
-                  style: const TextStyle(fontWeight: FontWeight.w600)),
+                  style: const TextStyle(fontWeight: FontWeight.w700)),
             ),
           ),
           IconButton(
@@ -235,7 +263,7 @@ class ListaItensEditavel extends StatelessWidget {
               itens.removeAt(i);
               onChanged();
             },
-            icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
+            icon: Icon(Icons.delete_outline, color: branco(.62)),
           ),
         ],
       ),
@@ -283,67 +311,158 @@ class _EditarDiaEstado extends State<EditarDiaTela> {
   @override
   Widget build(BuildContext context) {
     final dia = widget.dia;
+    final tema = _temaDoDia(dia);
+    final cor = tema.cor;
+    final foto = fotoDoDia(dia);
     return Scaffold(
       appBar: AppBar(title: Text('Editar ${dia.nome}', style: titulo(26))),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 40),
         children: [
-          TextField(
-            controller: _foco,
-            onChanged: (v) {
-              dia.foco = v;
-              app.atualizarPlano();
-            },
-            decoration: InputDecoration(
-              labelText: 'Foco do dia',
-              filled: true,
-              fillColor: branco(.08),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16),
-                borderSide: BorderSide.none,
+          // Faixa do topo: foto do dia + foco
+          Container(
+            height: 150,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(26),
+              border: Border.all(color: cor.withOpacity(.35)),
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(25),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.centerLeft,
+                        end: Alignment.centerRight,
+                        colors: [
+                          cor.withOpacity(.45),
+                          const Color(0xFF0B0B0D),
+                          const Color(0xFF0B0B0D),
+                        ],
+                        stops: const [0, .62, 1],
+                      ),
+                    ),
+                  ),
+                  if (foto != null)
+                    Positioned(
+                      right: 0,
+                      top: 0,
+                      bottom: 0,
+                      width: 190,
+                      child: _FotoFade(
+                          asset: fotoAsset(foto), ax: foto.ax, ay: foto.ay),
+                    ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Icon(Icons.event_note_rounded, color: cor, size: 20),
+                            const SizedBox(width: 8),
+                            Text('Foco do dia', style: titulo(20)),
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+                        FractionallySizedBox(
+                          widthFactor: .66,
+                          child: TextField(
+                            controller: _foco,
+                            onChanged: (v) {
+                              dia.foco = v;
+                              _mudou();
+                            },
+                            style: titulo(24),
+                            decoration: InputDecoration(
+                              isDense: true,
+                              hintText: 'Ex.: Peito + tríceps',
+                              filled: true,
+                              fillColor: cor.withOpacity(.22),
+                              contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 16, vertical: 12),
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(30),
+                                borderSide:
+                                    BorderSide(color: cor.withOpacity(.6)),
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(30),
+                                borderSide: BorderSide(color: cor, width: 1.6),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
-          const SizedBox(height: 14),
-          const Text('Imagem de fundo do dia',
-              style: TextStyle(fontWeight: FontWeight.w600)),
-          const SizedBox(height: 8),
+          const SizedBox(height: 18),
+          Row(
+            children: [
+              Icon(Icons.image_outlined, color: cor, size: 22),
+              const SizedBox(width: 8),
+              Text('Imagem de fundo do dia', style: titulo(22)),
+            ],
+          ),
+          const SizedBox(height: 10),
           Wrap(
             spacing: 8,
             runSpacing: 8,
             children: [
-              ChoiceChip(
-                label: const Text('Automática'),
-                selected: dia.imagem == null,
-                onSelected: (_) {
+              _ChipImagem(
+                rotulo: 'Automática',
+                cor: cor,
+                selecionado: dia.imagem == null,
+                icone: Icons.check_rounded,
+                onTap: () {
                   dia.imagem = null;
                   _mudou();
                 },
               ),
               for (final f in fotosDisponiveis)
-                ChoiceChip(
-                  label: Text(f.rotulo),
-                  selected: dia.imagem == f.chave,
-                  onSelected: (_) {
+                _ChipImagem(
+                  rotulo: f.rotulo,
+                  cor: _corDaChave(f.chave),
+                  selecionado: dia.imagem == f.chave,
+                  musculo: _musculoDaChave(f.chave),
+                  icone: Icons.favorite_rounded,
+                  onTap: () {
                     dia.imagem = f.chave;
                     _mudou();
                   },
                 ),
             ],
           ),
-          const SizedBox(height: 14),
-          const Text(
-            'Segure e arraste ≡ para reordenar. Toque no nome para trocar o exercício.',
-            style: TextStyle(color: kMudo, fontSize: 12),
+          const SizedBox(height: 18),
+          Row(
+            children: [
+              Icon(Icons.swap_vert_rounded, color: cor, size: 22),
+              const SizedBox(width: 8),
+              const Expanded(
+                child: Text(
+                  'Segure e arraste ≡ para reordenar. Toque no nome para trocar o exercício.',
+                  style: TextStyle(color: kMudo, fontSize: 12),
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 10),
           ListaItensEditavel(itens: dia.itens, onChanged: _mudou),
           const SizedBox(height: 8),
-          OutlinedButton.icon(
-            style: _estiloContornoPlano,
-            onPressed: () => adicionarExercicioA(context, dia.itens, _mudou),
-            icon: const Icon(Icons.add),
-            label: const Text('Adicionar exercício'),
+          _BotaoNeon(
+            texto: 'Adicionar exercício',
+            centralizado: true,
+            cor: cor,
+            cor2: cor.withOpacity(.35),
+            leading: Icon(Icons.add_rounded, color: Colors.white, size: 30),
+            onTap: () => adicionarExercicioA(context, dia.itens, _mudou),
           ),
         ],
       ),
@@ -440,21 +559,36 @@ class _EditarPlanoEstado extends State<EditarPlanoTela> {
             ),
             footer: Column(
               children: [
-                const SizedBox(height: 6),
-                OutlinedButton.icon(
-                  style: _estiloContornoPlano,
-                  onPressed: () => _novoDia(context),
-                  icon: const Icon(Icons.add),
-                  label: const Text('Adicionar dia'),
+                const SizedBox(height: 14),
+                _BotaoNeon(
+                  texto: 'Adicionar dia',
+                  cor: const Color(0xFF2979FF),
+                  cor2: const Color(0xFF9B51FF),
+                  leading: Container(
+                    width: 38,
+                    height: 38,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF1FA3FF),
+                      borderRadius: BorderRadius.circular(11),
+                    ),
+                    child: const Icon(Icons.add_rounded,
+                        color: Colors.white, size: 28),
+                  ),
+                  trailing: const Icon(Icons.edit_calendar_outlined,
+                      color: Color(0xFFB9B2FF), size: 30),
+                  onTap: () => _novoDia(context),
                 ),
-                const SizedBox(height: 10),
-                OutlinedButton.icon(
-                  style: _estiloContornoPlano,
-                  onPressed: () => abrirImportar(
-                      context,
+                const SizedBox(height: 12),
+                _BotaoNeon(
+                  texto: 'Importar novo PDF',
+                  cor: const Color(0xFF1E88FF),
+                  cor2: const Color(0xFF0A1020),
+                  leading: const Icon(Icons.picture_as_pdf_rounded,
+                      color: Color(0xFFFF5252), size: 34),
+                  trailing: const Icon(Icons.cloud_upload_outlined,
+                      color: Color(0xFF38BDF8), size: 32),
+                  onTap: () => abrirImportar(context,
                       (_) => Navigator.of(context).popUntil((r) => r.isFirst)),
-                  icon: const Icon(Icons.picture_as_pdf_outlined),
-                  label: const Text('Importar novo PDF'),
                 ),
               ],
             ),
@@ -483,11 +617,247 @@ class _EditarPlanoEstado extends State<EditarPlanoTela> {
 }
 
 // ---------- Cartão do dia (Editar plano) ----------
-/// Cor do dia conforme o grupo principal (mesmas cores dos ícones dos exercícios).
-EstiloGrupo _estiloDoDia(Dia d) {
+class _TemaDia {
+  final Color cor;
+  final String? musculo; // arquivo em assets/musculos
+  final IconData icone;
+  const _TemaDia(this.cor, this.musculo, this.icone);
+}
+
+/// Cor e imagem do dia, conforme o foco (cada grupo muscular com sua cor).
+_TemaDia _temaDoDia(Dia d) {
+  final f = d.foco.toLowerCase();
+  bool tem(List<String> ks) => ks.any(f.contains);
+  if (tem(['quadr', 'posterior'])) {
+    return const _TemaDia(Color(0xFF3DDC3D), 'quadriceps', Icons.directions_walk);
+  }
+  if (tem(['perna', 'glúte', 'glute'])) {
+    return const _TemaDia(Color(0xFFA855F7), 'pernas', Icons.directions_walk);
+  }
+  if (tem(['peito'])) {
+    return const _TemaDia(Color(0xFFFF3B30), 'peito', Icons.fitness_center);
+  }
+  if (tem(['ombro'])) {
+    return const _TemaDia(Color(0xFFFF9500), 'ombros', Icons.fitness_center);
+  }
+  if (tem(['costa', 'bíceps', 'biceps'])) {
+    return const _TemaDia(Color(0xFF2D9CFF), 'costas', Icons.accessibility_new);
+  }
+  if (tem(['cardio'])) {
+    return const _TemaDia(Color(0xFF22D3EE), null, Icons.favorite_rounded);
+  }
   final foto = fotoDoDia(d);
-  if (foto == null) return estiloGrupo('');
-  return estiloGrupo(foto.chave);
+  final est = estiloGrupo(foto?.chave ?? '');
+  return _TemaDia(est.cor, null, est.icone);
+}
+
+Color _corDaChave(String chave) {
+  switch (chave) {
+    case 'peito':
+      return const Color(0xFFFF3B30);
+    case 'pernas':
+      return const Color(0xFFA855F7);
+    case 'ombros':
+      return const Color(0xFFFF9500);
+    case 'costas':
+      return const Color(0xFF2D9CFF);
+    default:
+      return const Color(0xFF22D3EE);
+  }
+}
+
+String? _musculoDaChave(String chave) =>
+    const {'peito': 'peito', 'pernas': 'pernas', 'ombros': 'ombros', 'costas': 'costas'}[chave];
+
+/// Foto que some suavemente do lado esquerdo.
+class _FotoFade extends StatelessWidget {
+  final String asset;
+  final double ax;
+  final double ay;
+  const _FotoFade({required this.asset, required this.ax, this.ay = -0.7});
+  @override
+  Widget build(BuildContext context) {
+    return ShaderMask(
+      blendMode: BlendMode.dstIn,
+      shaderCallback: (r) => const LinearGradient(
+        begin: Alignment.centerLeft,
+        end: Alignment.centerRight,
+        colors: [Colors.transparent, Colors.white, Colors.white],
+        stops: [0, .5, 1],
+      ).createShader(r),
+      child: Image.asset(
+        asset,
+        fit: BoxFit.cover,
+        alignment: Alignment(ax, ay),
+        gaplessPlayback: true,
+        errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+      ),
+    );
+  }
+}
+
+/// Quadradinho com a imagem do músculo (ou um ícone, se não houver imagem).
+class _IconeMusculo extends StatelessWidget {
+  final _TemaDia tema;
+  final double tamanho;
+  const _IconeMusculo({required this.tema, this.tamanho = 50});
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: tamanho,
+      height: tamanho,
+      decoration: BoxDecoration(
+        color: tema.cor.withOpacity(.14),
+        borderRadius: BorderRadius.circular(tamanho * .3),
+        border: Border.all(color: tema.cor.withOpacity(.55)),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(tamanho * .28),
+        child: tema.musculo != null
+            ? Image.asset('assets/musculos/${tema.musculo}.png',
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) =>
+                    Icon(tema.icone, color: tema.cor, size: tamanho * .5))
+            : Icon(tema.icone, color: tema.cor, size: tamanho * .5),
+      ),
+    );
+  }
+}
+
+/// Opção de imagem de fundo (chip colorido).
+class _ChipImagem extends StatelessWidget {
+  final String rotulo;
+  final Color cor;
+  final bool selecionado;
+  final String? musculo;
+  final IconData icone;
+  final VoidCallback onTap;
+  const _ChipImagem({
+    required this.rotulo,
+    required this.cor,
+    required this.selecionado,
+    required this.icone,
+    required this.onTap,
+    this.musculo,
+  });
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(24),
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 220),
+        padding: const EdgeInsets.fromLTRB(10, 7, 14, 7),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(24),
+          color: selecionado ? cor.withOpacity(.22) : branco(.05),
+          border: Border.all(
+              color: selecionado ? cor : branco(.16), width: selecionado ? 1.5 : 1),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (selecionado && musculo == null)
+              Icon(Icons.check_rounded, color: cor, size: 20)
+            else if (musculo != null)
+              ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: Image.asset('assets/musculos/$musculo.png',
+                    width: 26, height: 26, fit: BoxFit.cover),
+              )
+            else
+              Icon(icone, color: selecionado ? cor : kMudo, size: 20),
+            const SizedBox(width: 8),
+            Text(rotulo,
+                style: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    color: selecionado ? Colors.white : branco(.75))),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Botão grande com gradiente, brilho e divisória (Adicionar dia, Importar PDF...).
+class _BotaoNeon extends StatelessWidget {
+  final String texto;
+  final Widget leading;
+  final Widget? trailing;
+  final Color cor;
+  final Color cor2;
+  final bool centralizado;
+  final VoidCallback onTap;
+  const _BotaoNeon({
+    required this.texto,
+    required this.leading,
+    required this.cor,
+    required this.cor2,
+    required this.onTap,
+    this.trailing,
+    this.centralizado = false,
+  });
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 64,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(32),
+        border: Border.all(color: cor.withOpacity(.75), width: 1.3),
+        gradient: LinearGradient(
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
+          colors: [cor.withOpacity(.55), cor2.withOpacity(.50)],
+        ),
+        boxShadow: [
+          BoxShadow(color: cor.withOpacity(.30), blurRadius: 20, spreadRadius: -5),
+        ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(32),
+          onTap: onTap,
+          child: Row(
+            children: [
+              const SizedBox(width: 18),
+              leading,
+              const SizedBox(width: 14),
+              Container(width: 1, height: 34, color: branco(.20)),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Text(texto,
+                    textAlign: centralizado ? TextAlign.center : TextAlign.start,
+                    style: titulo(27)),
+              ),
+              if (trailing != null) ...[trailing!, const SizedBox(width: 20)],
+              if (trailing == null && centralizado) const SizedBox(width: 50),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Listras diagonais discretas para dar textura ao card.
+class _ListrasPainter extends CustomPainter {
+  final Color cor;
+  _ListrasPainter(this.cor);
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()
+      ..color = Colors.white.withOpacity(.05)
+      ..strokeWidth = 13
+      ..strokeCap = StrokeCap.round;
+    for (var i = 0; i < 3; i++) {
+      final x = size.width * (.08 + i * .16);
+      canvas.drawLine(Offset(x + 60, 0), Offset(x - 40, size.height), p);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _ListrasPainter old) => old.cor != cor;
 }
 
 class _CartaoDiaPlano extends StatelessWidget {
@@ -505,13 +875,16 @@ class _CartaoDiaPlano extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final foto = fotoDoDia(dia);
-    final est = _estiloDoDia(dia);
-    final cor = est.cor;
+    final tema = _temaDoDia(dia);
+    final cor = tema.cor;
     final cartao = Container(
       height: 100,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: cor.withOpacity(.32), width: 1),
+        border: Border.all(color: cor.withOpacity(.34), width: 1),
+        boxShadow: [
+          BoxShadow(color: cor.withOpacity(.10), blurRadius: 14, spreadRadius: -4),
+        ],
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(23),
@@ -536,28 +909,16 @@ class _CartaoDiaPlano extends StatelessWidget {
                     ),
                   ),
                 ),
+                IgnorePointer(
+                  child: CustomPaint(painter: _ListrasPainter(cor)),
+                ),
                 if (foto != null)
                   Positioned(
                     right: 0,
                     top: 0,
                     bottom: 0,
                     width: 170,
-                    child: ShaderMask(
-                      blendMode: BlendMode.dstIn,
-                      shaderCallback: (r) => const LinearGradient(
-                        begin: Alignment.centerLeft,
-                        end: Alignment.centerRight,
-                        colors: [Colors.transparent, Colors.white, Colors.white],
-                        stops: [0, .5, 1],
-                      ).createShader(r),
-                      child: Image.asset(
-                        fotoAsset(foto),
-                        fit: BoxFit.cover,
-                        alignment: Alignment(foto.ax, -0.7),
-                        gaplessPlayback: true,
-                        errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-                      ),
-                    ),
+                    child: _FotoFade(asset: fotoAsset(foto), ax: foto.ax),
                   ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(6, 6, 2, 6),
@@ -572,16 +933,7 @@ class _CartaoDiaPlano extends StatelessWidget {
                               color: branco(.75), size: 25),
                         ),
                       ),
-                      Container(
-                        width: 42,
-                        height: 42,
-                        decoration: BoxDecoration(
-                          color: cor.withOpacity(.18),
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: cor.withOpacity(.45)),
-                        ),
-                        child: Icon(est.icone, color: cor, size: 23),
-                      ),
+                      _IconeMusculo(tema: tema, tamanho: 54),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(
@@ -595,9 +947,9 @@ class _CartaoDiaPlano extends StatelessWidget {
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 9, vertical: 2),
                                 decoration: BoxDecoration(
-                                  color: cor.withOpacity(.28),
+                                  color: cor.withOpacity(.30),
                                   borderRadius: BorderRadius.circular(20),
-                                  border: Border.all(color: cor.withOpacity(.4)),
+                                  border: Border.all(color: cor.withOpacity(.45)),
                                 ),
                                 child: Text(
                                   dia.foco,
@@ -626,8 +978,7 @@ class _CartaoDiaPlano extends StatelessWidget {
                       IconButton(
                         tooltip: 'Excluir dia',
                         onPressed: onExcluir,
-                        icon: const Icon(Icons.delete_outline,
-                            color: Colors.redAccent),
+                        icon: Icon(Icons.delete_outline, color: branco(.62)),
                       ),
                       const Icon(Icons.chevron_right, color: Colors.white),
                       const SizedBox(width: 2),
