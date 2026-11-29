@@ -1,7 +1,7 @@
 name: treino_app
 description: Meu treino - Fase 2
 publish_to: none
-version: 1.14.37+76
+version: 1.14.38+77
 environment:
   sdk: '>=3.3.0 <4.0.0'
 dependencies:
