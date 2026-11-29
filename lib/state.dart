@@ -874,9 +874,39 @@ class AppState extends ChangeNotifier {
   }
 
   /// Traz os dados da nuvem (ou envia os do aparelho se a conta é nova).
+  /// O Firestore só aceita quem tem sessão no Firebase Auth. O app pode mostrar
+  /// a conta como entrada (dados guardados no celular) mesmo sem essa sessão;
+  /// aqui ela é refeita em silêncio, sem pedir login de novo.
+  Future<bool> _garantirAuth() async {
+    if (!nuvemOk) return false;
+    if (FirebaseAuth.instance.currentUser != null) return true;
+    try {
+      final c = await _g.signInSilently();
+      if (c == null) return false;
+      final a = await c.authentication;
+      final cred = GoogleAuthProvider.credential(
+          accessToken: a.accessToken, idToken: a.idToken);
+      final r = await FirebaseAuth.instance.signInWithCredential(cred);
+      // Conta diferente da guardada: não mistura os dados das duas.
+      if (r.user == null || r.user!.uid != uid) return false;
+      _guardarConta(c);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   Future<void> sincronizar() async {
     final u = uid;
     if (u == null || !nuvemOk) return;
+    if (!await _garantirAuth()) {
+      erroNuvem =
+          'Sessão do Google expirada. Saia da conta e entre de novo com o Google (seus dados do celular continuam salvos).';
+      _timerRetry?.cancel();
+      _timerRetry = Timer(const Duration(seconds: 60), () => sincronizar());
+      notifyListeners();
+      return;
+    }
     sincronizando = true;
     try {
       final snap =
