@@ -681,8 +681,11 @@ class _TreinoLivreEstado extends State<TreinoLivreTela> {
               clipBehavior: Clip.antiAlias,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: branco(.14)),
                 color: Colors.black,
+              ),
+              foregroundDecoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(color: branco(.14)),
               ),
               child: Stack(
                 children: [

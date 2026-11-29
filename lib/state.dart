@@ -836,9 +836,34 @@ class AppState extends ChangeNotifier {
         erroNuvem = null;
       }).catchError((Object e) {
         erroNuvem = '$e';
+        _tentarEnviarDepois();
       });
     } catch (e) {
       erroNuvem = '$e';
+      _tentarEnviarDepois();
+    }
+  }
+
+  /// Se o envio falhou (sem internet, por exemplo), tenta de novo sozinho.
+  void _tentarEnviarDepois() {
+    _timerRetry?.cancel();
+    _timerRetry = Timer(const Duration(seconds: 30), _enviar);
+  }
+
+  /// Existem alterações no aparelho que ainda não foram para a nuvem?
+  bool get temPendenteNuvem {
+    if (uid == null) return false;
+    final imp = _p.getString(_k('sync_imp'));
+    return imp == null || imp != impressaoDados(_empacotar());
+  }
+
+  /// Chamado ao sair e ao voltar para o app: garante que nada fique só no celular.
+  void sincronizarSeNecessario() {
+    if (uid == null || !nuvemOk || sincronizando || _aplicando) return;
+    if (!_nuvemPronta || erroNuvem != null) {
+      sincronizar();
+    } else if (temPendenteNuvem) {
+      _enviar();
     }
   }
 
@@ -1866,7 +1891,88 @@ class AppState extends ChangeNotifier {
     } else {
       _agendarEnvio();
     }
+    // Cópia de segurança separada na conta, a cada treino finalizado.
+    if (s.completo) unawaited(_backupNuvem());
     notifyListeners();
+  }
+
+  // ---------- Backups automáticos na conta ----------
+  static const _maxBackups = 10;
+
+  CollectionReference<Map<String, dynamic>> _colBackups(String u) =>
+      FirebaseFirestore.instance
+          .collection('users')
+          .doc(u)
+          .collection('backups');
+
+  /// Guarda uma cópia do estado atual e mantém só as [_maxBackups] mais novas.
+  Future<void> _backupNuvem() async {
+    final u = uid;
+    if (u == null || !nuvemOk || !_nuvemPronta || _aplicando) return;
+    try {
+      final m = _empacotar();
+      final z = comprimirJson(m);
+      if (z.length > 900000) return;
+      final agora = DateTime.now();
+      await _colBackups(u).doc('${agora.millisecondsSinceEpoch}').set({
+        'z': z,
+        'v': 3,
+        'criado_em': agora.toIso8601String(),
+        'sessoes': sessoes.length,
+      }).timeout(const Duration(seconds: 20));
+      final q = await _colBackups(u)
+          .orderBy('criado_em', descending: true)
+          .get()
+          .timeout(const Duration(seconds: 20));
+      for (final d in q.docs.skip(_maxBackups)) {
+        await d.reference.delete();
+      }
+    } catch (_) {
+      // Backup é um extra: se falhar (sem internet), o envio normal continua valendo.
+    }
+  }
+
+  /// Lista os backups da conta, do mais novo para o mais antigo.
+  Future<List<Map<String, dynamic>>> listarBackups() async {
+    final u = uid;
+    if (u == null || !nuvemOk) return [];
+    final q = await _colBackups(u)
+        .orderBy('criado_em', descending: true)
+        .get()
+        .timeout(const Duration(seconds: 20));
+    return [
+      for (final d in q.docs)
+        {
+          'id': d.id,
+          'criado_em': d.data()['criado_em'],
+          'sessoes': d.data()['sessoes'] ?? 0,
+        }
+    ];
+  }
+
+  /// Volta o app para o estado de um backup. Retorna null se deu certo.
+  Future<String?> restaurarBackup(String id) async {
+    final u = uid;
+    if (u == null || !nuvemOk) return 'Entre com o Google primeiro.';
+    try {
+      final snap = await _colBackups(u)
+          .doc(id)
+          .get()
+          .timeout(const Duration(seconds: 20));
+      final z = snap.data()?['z'];
+      if (z is! String) return 'Backup não encontrado.';
+      final d = Map<String, dynamic>.from(descomprimirJson(z));
+      _aplicando = true;
+      _aplicar(d);
+      await _salvarTudoLocal();
+      _aplicando = false;
+      await _gravarNuvem(u);
+      notifyListeners();
+      return null;
+    } catch (e) {
+      _aplicando = false;
+      return 'Não consegui restaurar: $e';
+    }
   }
 
   /// Nível de treino atual (só sobe, nunca desce por excluir um treino).

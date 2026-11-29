@@ -569,6 +569,61 @@ class ConfigTela extends StatelessWidget {
   }
 }
 
+Future<void> _backups(BuildContext context) async {
+  final msg = ScaffoldMessenger.of(context);
+  List<Map<String, dynamic>> lista;
+  try {
+    lista = await app.listarBackups();
+  } catch (e) {
+    msg.showSnackBar(SnackBar(content: Text('Não consegui ler os backups: $e')));
+    return;
+  }
+  if (!context.mounted) return;
+  final id = await showDialog<String>(
+    context: context,
+    builder: (d) => AlertDialog(
+      title: const Text('Backups automáticos'),
+      content: SizedBox(
+        width: double.maxFinite,
+        child: lista.isEmpty
+            ? const Text(
+                'Ainda não há backups. Eles são criados sozinhos quando você finaliza um treino.')
+            : ListView(
+                shrinkWrap: true,
+                children: [
+                  for (final b in lista)
+                    ListTile(
+                      dense: true,
+                      title: Text(fmtDataIso('${b['criado_em']}')),
+                      subtitle: Text('${b['sessoes']} treinos no histórico'),
+                      onTap: () => Navigator.pop(d, '${b['id']}'),
+                    ),
+                ],
+              ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(d), child: const Text('Fechar')),
+      ],
+    ),
+  );
+  if (id == null || !context.mounted) return;
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (d) => AlertDialog(
+      title: const Text('Restaurar este backup?'),
+      content: const Text(
+          'Seus dados atuais serão trocados pelos desse backup. Isso não pode ser desfeito.'),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(d, false), child: const Text('Cancelar')),
+        TextButton(onPressed: () => Navigator.pop(d, true), child: const Text('Restaurar')),
+      ],
+    ),
+  );
+  if (ok != true) return;
+  final erro = await app.restaurarBackup(id);
+  msg.showSnackBar(SnackBar(content: Text(erro ?? 'Backup restaurado.')));
+}
+
 Future<void> _restaurar(BuildContext context) async {
   final c = TextEditingController();
   final dados = await Clipboard.getData('text/plain');
@@ -650,12 +705,20 @@ class PrivacidadeTela extends StatelessWidget {
                     app.uid == null
                         ? 'Entre com o Google para salvar na nuvem.'
                         : app.erroNuvem != null
-                            ? 'Sem conexão com a nuvem agora. Tentando de novo...'
+                            ? 'Sem conexão com a nuvem agora. Tentando de novo...\n${app.erroNuvem!.length > 160 ? app.erroNuvem!.substring(0, 160) : app.erroNuvem}'
                             : app.ultimaSync == null
                                 ? 'Sincronizando...'
                                 : 'Salvo na nuvem (${app.email ?? ''}) às ${fmtDataIso(app.ultimaSync!.toIso8601String()).split(' ').last}',
                     style: const TextStyle(color: kMudo),
                   ),
+                  if (app.uid != null && app.temPendenteNuvem)
+                    const Padding(
+                      padding: EdgeInsets.only(top: 6),
+                      child: Text(
+                        'Há alterações ainda não enviadas para a nuvem.',
+                        style: TextStyle(color: Colors.orangeAccent),
+                      ),
+                    ),
                   const SizedBox(height: 12),
                   ItemAcao(
                     icone: Icons.cloud_sync_outlined,
@@ -669,6 +732,13 @@ class PrivacidadeTela extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
+          if (app.uid != null)
+            ItemAcao(
+              icone: Icons.cloud_download_outlined,
+              tit: 'Backups automáticos',
+              subtitulo: 'Cópia guardada na conta a cada treino finalizado',
+              onTap: () => _backups(context),
+            ),
           ItemAcao(
             icone: Icons.restore,
             tit: 'Restaurar dados (colar JSON)',

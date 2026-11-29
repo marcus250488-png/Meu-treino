@@ -940,9 +940,14 @@ class _InicioEstado extends State<InicioTela> {
         child: Text(g, style: const TextStyle(fontSize: 13)),
       );
 
-  BoxDecoration get _decCard => BoxDecoration(
+  /// Borda desenhada POR CIMA da foto, para fechar os cantos arredondados.
+  BoxDecoration get _bordaCard => BoxDecoration(
         borderRadius: BorderRadius.circular(28),
         border: Border.all(color: branco(.14)),
+      );
+
+  BoxDecoration get _decCard => BoxDecoration(
+        borderRadius: BorderRadius.circular(28),
         gradient: const LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
@@ -1024,6 +1029,7 @@ class _InicioEstado extends State<InicioTela> {
       return Container(
         clipBehavior: Clip.antiAlias,
         decoration: _decCard,
+        foregroundDecoration: _bordaCard,
         child: Stack(
           children: [
             Positioned.fill(
@@ -1135,6 +1141,7 @@ class _InicioEstado extends State<InicioTela> {
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: _decCard,
+      foregroundDecoration: _bordaCard,
       child: Stack(
         children: [
           if (foto != null) ...[
@@ -1510,6 +1517,9 @@ class _TreinoTelaEstado extends State<TreinoTela> {
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: const Color(0xFF0B0B0D),
+        borderRadius: BorderRadius.circular(28),
+      ),
+      foregroundDecoration: BoxDecoration(
         borderRadius: BorderRadius.circular(28),
         border: Border.all(color: branco(.14)),
       ),

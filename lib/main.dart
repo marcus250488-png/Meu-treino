@@ -71,7 +71,8 @@ class Shell extends StatefulWidget {
   State<Shell> createState() => _ShellEstado();
 }
 
-class _ShellEstado extends State<Shell> with SingleTickerProviderStateMixin {
+class _ShellEstado extends State<Shell>
+    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   int i = 0;
   bool _compacto = false;
   late final AnimationController _pulso;
@@ -81,6 +82,7 @@ class _ShellEstado extends State<Shell> with SingleTickerProviderStateMixin {
     super.initState();
     _pulso = AnimationController(vsync: this, duration: const Duration(milliseconds: 900))..repeat(reverse: true);
     app.xpAviso.addListener(_aoXp);
+    WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
       // Treino em andamento? Volta direto para ele.
@@ -93,7 +95,14 @@ class _ShellEstado extends State<Shell> with SingleTickerProviderStateMixin {
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState estado) {
+    // Ao sair ou voltar para o app, confirma que os dados foram para a nuvem.
+    app.sincronizarSeNecessario();
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     app.xpAviso.removeListener(_aoXp);
     _pulso.dispose();
     super.dispose();
