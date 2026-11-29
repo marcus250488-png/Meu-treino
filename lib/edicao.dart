@@ -5,14 +5,6 @@ import 'fotos.dart';
 import 'cardio.dart';
 import 'dialogos.dart';
 
-final _estiloContornoPlano = OutlinedButton.styleFrom(
-  foregroundColor: Colors.white,
-  minimumSize: const Size.fromHeight(56),
-  shape: const StadiumBorder(),
-  side: const BorderSide(color: Color(0xFF0050E6), width: 0.8),
-  textStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
-);
-
 const _nomesDiaSemana = {
   1: 'Segunda-feira',
   2: 'Terça-feira',
@@ -339,11 +331,11 @@ class _EditarDiaEstado extends State<EditarDiaTela> {
           const SizedBox(height: 10),
           ListaItensEditavel(itens: dia.itens, onChanged: _mudou),
           const SizedBox(height: 8),
-          OutlinedButton.icon(
-            style: _estiloContornoPlano,
-            onPressed: () => adicionarExercicioA(context, dia.itens, _mudou),
-            icon: const Icon(Icons.add),
-            label: const Text('Adicionar exercício'),
+          ItemAcao(
+            icone: Icons.add_circle_outline,
+            tit: 'Adicionar exercício',
+            subtitulo: 'Inclua mais um exercício neste dia',
+            onTap: () => adicionarExercicioA(context, dia.itens, _mudou),
           ),
         ],
       ),
@@ -448,13 +440,13 @@ class _EditarPlanoEstado extends State<EditarPlanoTela> {
             footer: Column(
               children: [
                 const SizedBox(height: 14),
-                _ItemAcao(
+                ItemAcao(
                   icone: Icons.add_circle_outline,
                   tit: 'Adicionar dia',
                   subtitulo: 'Crie um novo dia de treino no plano',
                   onTap: () => _novoDia(context),
                 ),
-                _ItemAcao(
+                ItemAcao(
                   icone: Icons.picture_as_pdf_outlined,
                   tit: 'Importar novo PDF',
                   subtitulo: 'Atualize sua ficha a partir de um arquivo',
@@ -658,69 +650,6 @@ class _CartaoDiaPlano extends StatelessWidget {
   }
 }
 
-// ---------- Item de ação (mesmo visual da tela "Mais") ----------
-class _ItemAcao extends StatelessWidget {
-  final IconData icone;
-  final String tit;
-  final String subtitulo;
-  final VoidCallback onTap;
-  const _ItemAcao({
-    required this.icone,
-    required this.tit,
-    required this.subtitulo,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Material(
-        color: branco(.055),
-        borderRadius: BorderRadius.circular(20),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(20),
-          onTap: onTap,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: branco(.10)),
-            ),
-            child: Row(children: [
-              Container(
-                width: 46,
-                height: 46,
-                decoration: BoxDecoration(
-                  color: kAzul.withOpacity(.16),
-                  borderRadius: BorderRadius.circular(15),
-                ),
-                child: Icon(icone, color: kAzul, size: 23),
-              ),
-              const SizedBox(width: 13),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(tit, style: titulo(21)),
-                    const SizedBox(height: 3),
-                    Text(subtitulo,
-                        style: const TextStyle(
-                            color: kMudo, fontSize: 12, height: 1.25)),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 6),
-              Icon(Icons.arrow_forward_ios_rounded,
-                  size: 15, color: branco(.48)),
-            ]),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 // ---------- Treino livre ----------
 class TreinoLivreTela extends StatefulWidget {
   const TreinoLivreTela({super.key});
@@ -810,11 +739,11 @@ class _TreinoLivreEstado extends State<TreinoLivreTela> {
           ),
           const SizedBox(height: 14),
           ListaItensEditavel(itens: livre.itens, onChanged: _mudou),
-          OutlinedButton.icon(
-            style: estiloContorno,
-            onPressed: () => adicionarExercicioA(context, livre.itens, _mudou),
-            icon: const Icon(Icons.add),
-            label: const Text('Adicionar exercício'),
+          ItemAcao(
+            icone: Icons.add_circle_outline,
+            tit: 'Adicionar exercício',
+            subtitulo: 'Monte seu treino livre na hora',
+            onTap: () => adicionarExercicioA(context, livre.itens, _mudou),
           ),
         ],
       ),

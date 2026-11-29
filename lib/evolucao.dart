@@ -139,11 +139,11 @@ class _EvoEstado extends State<EvolucaoTela> {
                 _composicao(),
               ],
               const SizedBox(height: 4),
-              FilledButton.icon(
-                style: estiloPrimario,
-                onPressed: _nova,
-                icon: const Icon(Icons.add),
-                label: const Text('Nova avaliação'),
+              ItemAcao(
+                icone: Icons.add_circle_outline,
+                tit: 'Nova avaliação',
+                subtitulo: 'Registre peso e medidas de hoje',
+                onTap: _nova,
               ),
               const SizedBox(height: 20),
               if (tem) Text('Histórico por data', style: titulo(26)),

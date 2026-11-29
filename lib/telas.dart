@@ -68,6 +68,79 @@ final estiloContorno = OutlinedButton.styleFrom(
   textStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
 );
 
+/// Cartão de ação (ícone em quadrado azul, título, subtítulo e seta).
+/// Mesmo visual dos cartões "Adicionar dia" e "Importar novo PDF".
+class ItemAcao extends StatelessWidget {
+  final IconData icone;
+  final String tit;
+  final String? subtitulo;
+  final VoidCallback? onTap;
+  final double espacoAbaixo;
+  const ItemAcao({
+    super.key,
+    required this.icone,
+    required this.tit,
+    this.subtitulo,
+    required this.onTap,
+    this.espacoAbaixo = 10,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final ativo = onTap != null;
+    return Padding(
+      padding: EdgeInsets.only(bottom: espacoAbaixo),
+      child: Opacity(
+        opacity: ativo ? 1 : .45,
+        child: Material(
+          color: branco(.055),
+          borderRadius: BorderRadius.circular(20),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(20),
+            onTap: onTap,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: branco(.10)),
+              ),
+              child: Row(children: [
+                Container(
+                  width: 46,
+                  height: 46,
+                  decoration: BoxDecoration(
+                    color: kAzul.withOpacity(.16),
+                    borderRadius: BorderRadius.circular(15),
+                  ),
+                  child: Icon(icone, color: kAzul, size: 23),
+                ),
+                const SizedBox(width: 13),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(tit, style: titulo(21)),
+                      if (subtitulo != null) ...[
+                        const SizedBox(height: 3),
+                        Text(subtitulo!,
+                            style: const TextStyle(
+                                color: kMudo, fontSize: 12, height: 1.25)),
+                      ],
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Icon(Icons.arrow_forward_ios_rounded,
+                    size: 15, color: branco(.48)),
+              ]),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 const _sem = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 
 /// Anel fino com um brilho que gira em volta do dia selecionado.
@@ -1214,14 +1287,14 @@ class _TreinoTelaEstado extends State<TreinoTela> {
         ),
         footer: Padding(
           padding: const EdgeInsets.only(top: 2),
-          child: OutlinedButton.icon(
-            style: estiloContornoFino,
-            onPressed: () => adicionarExercicioA(context, dia.itens, () {
+          child: ItemAcao(
+            icone: Icons.add_circle_outline,
+            tit: 'Adicionar exercício',
+            subtitulo: 'Inclua mais um exercício neste dia',
+            onTap: () => adicionarExercicioA(context, dia.itens, () {
               setState(() {});
               app.atualizarPlano();
             }),
-            icon: const Icon(Icons.add, size: 18),
-            label: const Text('Adicionar exercício'),
           ),
         ),
         children: [
@@ -3610,17 +3683,17 @@ class _ImpEstado extends State<ImportarTela> {
         children: [
           Text('Plano de treino', style: titulo(34)),
           const SizedBox(height: 12),
-          OutlinedButton.icon(
-            onPressed: _exportarPlano,
-            icon: const Icon(Icons.picture_as_pdf),
-            label: const Text('Exportar plano atual em PDF'),
+          ItemAcao(
+            icone: Icons.picture_as_pdf_outlined,
+            tit: 'Exportar plano atual em PDF',
+            subtitulo: 'Gere um arquivo com a sua ficha',
+            onTap: _exportarPlano,
           ),
-          const SizedBox(height: 10),
-          FilledButton.icon(
-            style: estiloPrimario,
-            onPressed: _escolher,
-            icon: const Icon(Icons.upload_file),
-            label: Text(arq == null ? 'Importar treino em PDF' : 'Escolher outro PDF'),
+          ItemAcao(
+            icone: Icons.upload_file,
+            tit: arq == null ? 'Importar treino em PDF' : 'Escolher outro PDF',
+            subtitulo: 'Atualize sua ficha a partir de um arquivo',
+            onTap: _escolher,
           ),
           if (erro != null)
             Padding(
@@ -3650,11 +3723,12 @@ class _ImpEstado extends State<ImportarTela> {
                 itens: d.itens,
                 onChanged: () => setState(() {}),
               ),
-              TextButton.icon(
-                onPressed: () => adicionarExercicioA(
+              ItemAcao(
+                icone: Icons.add_circle_outline,
+                tit: 'Adicionar exercício',
+                subtitulo: 'Inclua mais um exercício neste dia',
+                onTap: () => adicionarExercicioA(
                     context, d.itens, () => setState(() {})),
-                icon: const Icon(Icons.add, size: 18),
-                label: const Text('Adicionar exercício'),
               ),
             ],
             const SizedBox(height: 20),

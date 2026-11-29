@@ -695,9 +695,11 @@ class RefeicaoTela extends StatelessWidget {
               for (var i = 0; i < entradas.length; i++)
                 _linha(context, entradas[i], i),
               const SizedBox(height: 8),
-              FilledButton.icon(
-                style: estiloPrimario,
-                onPressed: () => Navigator.push(
+              ItemAcao(
+                icone: Icons.add_circle_outline,
+                tit: 'Adicionar alimento',
+                subtitulo: 'Busque na lista de alimentos',
+                onTap: () => Navigator.push(
                   context,
                   MaterialPageRoute(
                     builder: (_) => BuscarAlimentoTela(
@@ -706,13 +708,12 @@ class RefeicaoTela extends StatelessWidget {
                     ),
                   ),
                 ),
-                icon: const Icon(Icons.add),
-                label: const Text('Adicionar alimento'),
               ),
-              const SizedBox(height: 10),
-              OutlinedButton.icon(
-                style: estiloContorno.copyWith(side: const WidgetStatePropertyAll(BorderSide(color: kAzul, width: 1.2))),
-                onPressed: () async {
+              ItemAcao(
+                icone: Icons.restaurant,
+                tit: 'Adicionar receita',
+                subtitulo: 'Escolha uma das suas receitas',
+                onTap: () async {
                   final e = await Navigator.push<Map<String, dynamic>>(
                     context,
                     MaterialPageRoute(
@@ -721,13 +722,14 @@ class RefeicaoTela extends StatelessWidget {
                   );
                   if (e != null) await app.addEntrada(_k, refId, e);
                 },
-                icon: const Icon(Icons.restaurant),
-                label: const Text('Adicionar receita'),
               ),
-              const SizedBox(height: 10),
-              OutlinedButton.icon(
-                style: estiloContorno,
-                onPressed: app.entradasCardapio(refId).isEmpty
+              ItemAcao(
+                icone: Icons.menu_book_outlined,
+                tit: app.entradasCardapio(refId).isEmpty
+                    ? 'Usar meu cardápio (vazio)'
+                    : 'Usar meu cardápio',
+                subtitulo: 'Adicione de uma vez o que você montou',
+                onTap: app.entradasCardapio(refId).isEmpty
                     ? null
                     : () async {
                         await app.usarCardapio(_k, refId);
@@ -737,10 +739,6 @@ class RefeicaoTela extends StatelessWidget {
                                   content: Text('Cardápio adicionado!')));
                         }
                       },
-                icon: const Icon(Icons.menu_book_outlined),
-                label: Text(app.entradasCardapio(refId).isEmpty
-                    ? 'Usar meu cardápio (vazio)'
-                    : 'Usar meu cardápio'),
               ),
             ],
           );

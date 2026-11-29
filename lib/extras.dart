@@ -657,35 +657,35 @@ class PrivacidadeTela extends StatelessWidget {
                     style: const TextStyle(color: kMudo),
                   ),
                   const SizedBox(height: 12),
-                  OutlinedButton.icon(
-                    style: estiloContorno,
-                    onPressed: app.uid == null ? null : () => app.sincronizar(),
-                    icon: const Icon(Icons.cloud_sync_outlined),
-                    label: const Text('Sincronizar agora'),
+                  ItemAcao(
+                    icone: Icons.cloud_sync_outlined,
+                    tit: 'Sincronizar agora',
+                    subtitulo: 'Envie seus dados para a nuvem agora',
+                    espacoAbaixo: 0,
+                    onTap: app.uid == null ? null : () => app.sincronizar(),
                   ),
                 ],
               ),
             ),
           ),
           const SizedBox(height: 16),
-          OutlinedButton.icon(
-            style: estiloContorno,
-            onPressed: () => _restaurar(context),
-            icon: const Icon(Icons.restore),
-            label: const Text('Restaurar dados (colar JSON)'),
+          ItemAcao(
+            icone: Icons.restore,
+            tit: 'Restaurar dados (colar JSON)',
+            subtitulo: 'Recupere seus dados de um backup',
+            onTap: () => _restaurar(context),
           ),
-          const SizedBox(height: 10),
-          FilledButton.icon(
-            style: estiloPrimario,
-            onPressed: () async {
+          ItemAcao(
+            icone: Icons.copy,
+            tit: 'Exportar meus dados',
+            subtitulo: 'Copie seus dados em JSON para guardar',
+            onTap: () async {
               final msg = ScaffoldMessenger.of(context);
               await Clipboard.setData(ClipboardData(text: app.exportar()));
               msg.showSnackBar(const SnackBar(
                   content: Text(
                       'Dados copiados (JSON). Cole em um app de notas para guardar.')));
             },
-            icon: const Icon(Icons.copy),
-            label: const Text('Exportar meus dados'),
           ),
         ],
       ),
@@ -833,14 +833,15 @@ class MeuPlanoTela extends StatelessWidget {
                           style: TextStyle(color: kMudo, fontSize: 11.5)),
                     ],
                     const SizedBox(height: 16),
-                    OutlinedButton.icon(
-                      style: estiloContorno,
-                      onPressed: () => Navigator.push(
+                    ItemAcao(
+                      icone: Icons.settings_outlined,
+                      tit: 'Editar meu plano de treino',
+                      subtitulo: 'Dias, exercícios e ordem da ficha',
+                      espacoAbaixo: 0,
+                      onTap: () => Navigator.push(
                         context,
                         MaterialPageRoute(builder: (_) => const EditarPlanoTela()),
                       ),
-                      icon: const Icon(Icons.settings_outlined),
-                      label: const Text('Editar meu plano de treino'),
                     ),
                   ],
                 ),
