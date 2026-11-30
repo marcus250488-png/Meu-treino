@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'insights.dart';
 import 'state.dart';
 import 'telas.dart';
 import 'cardio.dart';
@@ -242,16 +243,7 @@ Widget menuTresPontos(BuildContext context) {
           ir(const EditarPlanoTela());
           break;
         case 'resumo':
-          const p = Periodo('semana');
-          final st = calcular(p);
-          copiar(
-            'Resumo da semana (${p.rotulo})\n'
-            'Treinos: ${st.treinos}\n'
-            'Séries: ${st.series}\n'
-            'Volume: ${st.volume.round()} kg\n'
-            'Tempo: ${fmtTempo(st.seg)}',
-            'Resumo da semana copiado!',
-          );
+          ir(const ResumoSemanaTela());
           break;
         case 'exportar':
           copiar(app.exportar(), 'Dados copiados! Cole em um app de notas.');
@@ -265,7 +257,7 @@ Widget menuTresPontos(BuildContext context) {
       PopupMenuItem(value: 'historico', child: Text('Histórico de treinos')),
       PopupMenuItem(value: 'plano', child: Text('Meu plano')),
       PopupMenuItem(value: 'editar', child: Text('Editar plano')),
-      PopupMenuItem(value: 'resumo', child: Text('Copiar resumo da semana')),
+      PopupMenuItem(value: 'resumo', child: Text('Resumo da semana')),
       PopupMenuItem(value: 'exportar', child: Text('Exportar meus dados')),
       PopupMenuItem(value: 'privacidade', child: Text('Privacidade e dados')),
     ],

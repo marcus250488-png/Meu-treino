@@ -24,6 +24,7 @@ import 'sessao_detalhe.dart';
 import 'compartilhar.dart';
 import 'anatomia.dart';
 import 'dialogos.dart';
+import 'insights.dart';
 
 const kAzul = Color(0xFF0050E6);
 const kSuperf = Color(0xFF1C1C1E);
@@ -689,6 +690,10 @@ class _InicioEstado extends State<InicioTela> {
                   ],
                 ),
               ),
+              const SizedBox(height: 14),
+              const RecuperacaoCard(),
+              const PlatoCard(),
+              const ResumoSemanaCard(),
               const SizedBox(height: 14),
               const PassosCard(),
               const SizedBox(height: 14),
@@ -1622,6 +1627,7 @@ class _TreinoTelaEstado extends State<TreinoTela> {
     final fora = eHoje && !feito && exercicioForaHoje(dia, nome);
     final estilo = estiloGrupo(it.grupo);
     final ultimas = app.ultimasCargas(nome);
+    final ultimasReps = app.ultimasReps(nome);
     final sugerida = app.sugestaoCarga(nome, it.series);
     return ReorderableDelayedDragStartListener(
       key: ObjectKey(it),
@@ -1668,11 +1674,17 @@ class _TreinoTelaEstado extends State<TreinoTela> {
                           Text(_textoUltima(ultimas),
                               style:
                                   const TextStyle(color: kMudo, fontSize: 12)),
+                        if (ultimasReps != null)
+                          Text('Repetições: $ultimasReps',
+                              style:
+                                  const TextStyle(color: kMudo, fontSize: 12)),
                         if (sugerida != null)
                           Text(
-                              sugerida.subir
-                                  ? 'Tente ${fmtNum(sugerida.carga)} kg hoje'
-                                  : 'Mantenha ${fmtNum(sugerida.carga)} kg hoje',
+                              sugerida.reduzir
+                                  ? 'Recue para ${fmtNum(sugerida.carga)} kg hoje'
+                                  : sugerida.subir
+                                      ? 'Tente ${fmtNum(sugerida.carga)} kg hoje'
+                                      : 'Mantenha ${fmtNum(sugerida.carga)} kg hoje',
                               style:
                                   const TextStyle(color: kAzul, fontSize: 13)),
                       ],
@@ -1966,7 +1978,7 @@ class _DetalheExEstado extends State<_DetalheEx> {
               children: [
                 _info('${it.series}', 'séries'),
                 _info(it.reps, 'repetições'),
-                _info('${app.descanso}s', 'descanso'),
+                _info('${descansoInteligente(it)}s', 'descanso'),
               ],
             ),
             if (carga.isNotEmpty)
@@ -2375,6 +2387,7 @@ class _RunEstado extends State<RunTela> with WidgetsBindingObserver {
       if (dt <= 0) return;
       _ultimoTick = _ultimoTick.add(Duration(seconds: dt));
       if (pausado) return;
+      final descansoAntes = descanso;
       setState(() {
         seg += dt;
         descanso = descanso > dt ? descanso - dt : 0;
@@ -2383,6 +2396,11 @@ class _RunEstado extends State<RunTela> with WidgetsBindingObserver {
           if (_crescPausa == 0) HapticFeedback.heavyImpact();
         }
       });
+      if (descansoAntes > 0 && descanso == 0) {
+        // Fim do descanso: vibra duas vezes para avisar.
+        HapticFeedback.heavyImpact();
+        Future.delayed(const Duration(milliseconds: 280), HapticFeedback.heavyImpact);
+      }
       _acumPersist += dt;
       if (_acumPersist >= 5) {
         _acumPersist = 0;
@@ -2566,11 +2584,17 @@ class _RunEstado extends State<RunTela> with WidgetsBindingObserver {
     _repeticoes.text = '$padrao';
   }
 
+  /// Este exercício bateu o recorde de carga nesta sessão?
+  bool _ehRecorde(String nome) => widget.dia.itens.any((i) =>
+      _recordes.contains(i.exId) && (app.ex(i.exId)?.nome ?? i.nome) == nome);
+
   Future<void> _concluir() async {
     app.setCarga(it.exId, _carga.text.trim());
     final cg = double.tryParse(_carga.text.trim().replaceAll(',', '.')) ?? 0;
     final recAtual = app.recorde(app.ex(it.exId)?.nome ?? it.nome);
-    if (cg > 0 && recAtual != null && cg > recAtual) _recordes.add(it.exId);
+    if (cg > 0 && recAtual != null && cg > recAtual && _recordes.add(it.exId)) {
+      celebrarRecorde(context, app.ex(it.exId)?.nome ?? it.nome, cg);
+    }
     final usouCresc = _cresc;
     final repsFeitas = usouCresc
         ? 25
@@ -2594,13 +2618,13 @@ class _RunEstado extends State<RunTela> with WidgetsBindingObserver {
     if (si + 1 < seriesAtual) {
       setState(() {
         si++;
-        descanso = app.descanso;
+        descanso = descansoInteligente(it);
       });
     } else if (_fila.length > 1) {
       setState(() {
         _fila.removeAt(0);
         si = 0;
-        descanso = app.descanso;
+        descanso = descansoInteligente(it);
         _restaurarProgresso();
         _carregar();
       });
@@ -2697,6 +2721,7 @@ class _RunEstado extends State<RunTela> with WidgetsBindingObserver {
             'cargas': r.cargas,
             'rpe': _rpeNome[r.nome] ?? '',
             if (r.cresc) 'cresc': true,
+            if (_ehRecorde(r.nome)) 'pr': true,
           },
       ],
     );

@@ -374,7 +374,8 @@ List<Dia> lerPlano(String bruto, List<Exercicio> lib) {
 class Sugestao {
   final double carga;
   final bool subir;
-  const Sugestao(this.carga, this.subir);
+  final bool reduzir; // duas vezes "Pesado" seguidas: recuar cerca de 10%
+  const Sugestao(this.carga, this.subir, {this.reduzir = false});
 }
 
 // ---------- XP: valores e níveis ----------
@@ -2336,7 +2337,30 @@ class AppState extends ChangeNotifier {
     return achado;
   }
 
+  /// Repetições (uma por série) da última vez que este exercício foi feito.
+  String? ultimasReps(String nome) {
+    final m = _ultimoRegistro(nome);
+    if (m == null) return null;
+    final r = '${m['reps'] ?? ''}'.trim();
+    return r.isEmpty ? null : r;
+  }
+
+  /// Registros mais recentes deste exercício (do mais novo para o mais antigo).
+  List<Map<String, dynamic>> _ultimosRegistros(String nome, int n) {
+    final achados = <MapEntry<DateTime, Map<String, dynamic>>>[];
+    for (final s in sessoes) {
+      final dt = DateTime.tryParse(s.data);
+      if (dt == null || s.detalhes == null) continue;
+      for (final m in s.detalhes!) {
+        if (m['nome'] == nome) achados.add(MapEntry(dt, m));
+      }
+    }
+    achados.sort((a, b) => b.key.compareTo(a.key));
+    return [for (final e in achados.take(n)) e.value];
+  }
+
   /// Sugestão para hoje pelo RPE da última vez: Fácil sobe; Ok/Pesado mantém.
+  /// Duas vezes "Pesado" seguidas sem subir: recua cerca de 10%.
   /// Sem RPE: sobe se todas as séries saíram com a mesma carga.
   Sugestao? sugestaoCarga(String nome, int series) {
     final m = _ultimoRegistro(nome);
@@ -2345,6 +2369,17 @@ class AppState extends ChangeNotifier {
     if (u.isEmpty || u.first <= 0) return null;
     final passo = u.last >= 20 ? 2.5 : 1.0;
     final rpe = (m['rpe'] ?? '') as String;
+    final regs = _ultimosRegistros(nome, 2);
+    if (rpe == 'Pesado' && regs.length >= 2) {
+      final u2 = _cargasDe(regs[1]);
+      final rpe2 = (regs[1]['rpe'] ?? '') as String;
+      if (rpe2 == 'Pesado' && u2.isNotEmpty && u2.last >= u.last) {
+        final novo = ((u.last * 0.9) / passo).floor() * passo;
+        if (novo > 0 && novo < u.last) {
+          return Sugestao(novo, false, reduzir: true);
+        }
+      }
+    }
     if (rpe == 'Fácil') return Sugestao(u.last + passo, true);
     if (rpe == 'Ok' || rpe == 'Pesado') return Sugestao(u.last, false);
     if (u.length < series || !u.every((c) => c == u.first)) return null;

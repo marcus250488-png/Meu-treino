@@ -538,8 +538,11 @@ class ConfigTela extends StatelessWidget {
                 children: [
                   Text('Descanso entre séries', style: titulo(26)),
                   const SizedBox(height: 4),
-                  Text('${app.descanso} segundos',
+                  Text('${app.descanso} segundos (base)',
                       style: const TextStyle(color: kMudo)),
+                  const Text(
+                      'O app ajusta por exercício: pesado descansa mais, leve descansa menos.',
+                      style: TextStyle(color: kMudo, fontSize: 12)),
                   Slider(
                     min: 30,
                     max: 180,

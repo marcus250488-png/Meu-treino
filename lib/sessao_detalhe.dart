@@ -277,7 +277,7 @@ class _SessaoDetalheEstado extends State<SessaoDetalheTela> {
                 Row(
                   children: [
                     Expanded(
-                      child: Text('${e['nome']}',
+                      child: Text('${e['nome']}${e['pr'] == true ? '  🏆' : ''}',
                           style: const TextStyle(fontWeight: FontWeight.w700)),
                     ),
                     IconButton(
@@ -502,6 +502,8 @@ class _EditarExercicioHistoricoState extends State<_EditarExercicioHistorico> {
                       'nome': nome.text.trim(), 'grupo': grupo.text.trim(),
                       'reps': reps.text.trim(), 'cargas': cs,
                       'rpe': widget.e['rpe'] ?? '',
+                      if (widget.e['cresc'] == true) 'cresc': true,
+                      if (widget.e['pr'] == true) 'pr': true,
                     });
                   },
                   child: const Text('Salvar alterações',
