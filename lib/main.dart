@@ -52,9 +52,12 @@ class TreinoApp extends StatelessWidget {
           backgroundColor: Colors.transparent,
           elevation: 0,
           scrolledUnderElevation: 0,
+          // Deixa o canto superior direito livre para a logo (marca d'água).
+          actionsPadding: EdgeInsetsDirectional.only(end: 68),
         ),
       ),
-      builder: (context, child) => Fundo(child: child ?? const SizedBox()),
+      builder: (context, child) =>
+          Fundo(child: MarcaDagua(child: child ?? const SizedBox())),
       home: ListenableBuilder(
         listenable: app,
         builder: (context, _) => (app.logado || app.pulouLogin)
@@ -240,6 +243,42 @@ class _ShellEstado extends State<Shell>
           ),
         ],
       ),
+    );
+  }
+}
+
+
+/// Logo do app como marca d'água no canto superior direito de todas as telas.
+/// Fica no mesmo lugar em qualquer tela e não bloqueia toques.
+class MarcaDagua extends StatelessWidget {
+  final Widget child;
+  const MarcaDagua({super.key, required this.child});
+
+  static const double tamanho = 44;
+
+  @override
+  Widget build(BuildContext context) {
+    final topo = MediaQuery.of(context).padding.top;
+    return Stack(
+      children: [
+        Positioned.fill(child: child),
+        Positioned(
+          top: topo + 10,
+          right: 16,
+          width: tamanho,
+          height: tamanho,
+          child: IgnorePointer(
+            child: Opacity(
+              opacity: .5,
+              child: Image.asset(
+                'assets/marca/logo_mt.png',
+                fit: BoxFit.contain,
+                filterQuality: FilterQuality.medium,
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

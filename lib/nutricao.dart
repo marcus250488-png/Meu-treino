@@ -92,9 +92,11 @@ class _NutricaoEstado extends State<NutricaoTela> {
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 130),
             children: [
+              // Ícones ao lado do título: o canto direito fica livre para a logo.
               Row(
                 children: [
-                  Expanded(child: Text('Nutrição', style: titulo(36))),
+                  Text('Nutrição', style: titulo(36)),
+                  const SizedBox(width: 6),
                   IconButton(
                     tooltip: 'Como a meta é calculada',
                     onPressed: _info,
@@ -105,6 +107,8 @@ class _NutricaoEstado extends State<NutricaoTela> {
                     onPressed: () => _push(const PerfilTela()),
                     icon: const Icon(Icons.tune),
                   ),
+                  const Spacer(),
+                  const SizedBox(width: 60),
                 ],
               ),
               const SizedBox(height: 8),

@@ -37,6 +37,7 @@ flutter:
     - assets/youtube.json
     - assets/exercicios/
     - assets/fotos/
+    - assets/marca/
     - assets/videos/
     - assets/nutri/
     - assets/nutricao.json

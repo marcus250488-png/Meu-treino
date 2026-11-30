@@ -2891,6 +2891,11 @@ class _RunEstado extends State<RunTela> with WidgetsBindingObserver {
                   onPressed: () => Navigator.pop(context),
                   icon: const Icon(Icons.keyboard_arrow_down, size: 32),
                 ),
+                IconButton(
+                  tooltip: 'Finalizar treino',
+                  onPressed: _encerrar,
+                  icon: const Icon(Icons.stop_circle_outlined, size: 30),
+                ),
                 const Spacer(),
                 Vidro(
                   padding:
@@ -2909,11 +2914,7 @@ class _RunEstado extends State<RunTela> with WidgetsBindingObserver {
                   ),
                 ),
                 const Spacer(),
-                IconButton(
-                  tooltip: 'Finalizar treino',
-                  onPressed: _encerrar,
-                  icon: const Icon(Icons.stop_circle_outlined, size: 30),
-                ),
+                const SizedBox(width: 60),
               ],
             ),
             const SizedBox(height: 16),
