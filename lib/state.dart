@@ -449,6 +449,7 @@ class AppState extends ChangeNotifier {
   bool manterTela = true; // não desligar a tela com o app aberto
   Map<String, dynamic> anatomia = {}; // id do exercício -> músculos, execução, dicas
   bool aquecimento = false; // bloco de aquecimento no topo do treino
+  bool avisoBanco = true; // avisa para ajustar o banco (exercícios com Banco no equipamento)
   late SharedPreferences _p;
 
   // Passos e academia
@@ -620,6 +621,7 @@ class AppState extends ChangeNotifier {
       manterTela = _p.getBool(_k('manter_tela')) ?? true;
     }
     aquecimento = _p.getBool(_k('aquecimento')) ?? false;
+    avisoBanco = _p.getBool(_k('aviso_banco')) ?? true;
     if (_inicioAjustado && inicioPlano != null) {
       await _p.setString(_k('inicio_plano'), inicioPlano!.toIso8601String());
       _inicioAjustado = false;
@@ -2275,6 +2277,12 @@ class AppState extends ChangeNotifier {
     } catch (_) {
       // Sem canal nativo (ex.: teste): segue sem travar a tela.
     }
+  }
+
+  Future<void> setAvisoBanco(bool v) async {
+    avisoBanco = v;
+    await _p.setBool(_k('aviso_banco'), v);
+    notifyListeners();
   }
 
   Future<void> setAquecimento(bool v) async {

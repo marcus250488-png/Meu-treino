@@ -24,6 +24,7 @@ import 'sessao_detalhe.dart';
 import 'compartilhar.dart';
 import 'anatomia.dart';
 import 'dialogos.dart';
+import 'banco.dart';
 import 'insights.dart';
 
 const kAzul = Color(0xFF0050E6);
@@ -2918,6 +2919,7 @@ class _RunEstado extends State<RunTela> with WidgetsBindingObserver {
               ],
             ),
             const SizedBox(height: 16),
+            cartaoBanco(context, it, prox, descanso),
             Vidro(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

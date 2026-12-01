@@ -128,7 +128,7 @@ class _ExEditEstado extends State<ExercicioEditTela> {
             ],
           ),
           const SizedBox(height: 14),
-          _campo(_equip, 'Equipamento', dica: 'ex.: Máquina, Barra, Halter'),
+          _campo(_equip, 'Equipamento', dica: 'ex.: Máquina, Barra, Halter, Banco (ativa o nível do banco no treino)'),
           _campo(_apelidos, 'Outros nomes (separe por vírgula)',
               dica: 'ex.: supino, bench press'),
           const Text(

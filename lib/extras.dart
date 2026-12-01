@@ -565,6 +565,18 @@ class ConfigTela extends StatelessWidget {
                 onChanged: (v) => app.setManterTela(v),
               ),
             ),
+            const SizedBox(height: 12),
+            Vidro(
+              child: SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text('Aviso do banco', style: titulo(22)),
+                subtitle: const Text(
+                    'Em exercícios com "Banco" no equipamento, mostra o atalho do nível para ajustar o ângulo',
+                    style: TextStyle(color: kMudo)),
+                value: app.avisoBanco,
+                onChanged: (v) => app.setAvisoBanco(v),
+              ),
+            ),
           ],
         ),
       ),
