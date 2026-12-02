@@ -1152,11 +1152,16 @@ class _InicioEstado extends State<InicioTela> {
       child: Stack(
         children: [
           if (foto != null) ...[
-            Positioned.fill(
+            // Foto um pouco mais baixa para liberar a faixa de cima ao selo.
+            Positioned(
+              top: 34,
+              left: 0,
+              right: 0,
+              bottom: 0,
               child: Image.asset(
                 fotoAsset(foto),
                 fit: BoxFit.cover,
-                alignment: Alignment(foto.ax, (foto.ay + .14).clamp(-1.0, 1.0).toDouble()),
+                alignment: Alignment(foto.ax, foto.ay),
                 gaplessPlayback: true,
                 errorBuilder: (_, __, ___) => const SizedBox.shrink(),
               ),
@@ -1186,33 +1191,6 @@ class _InicioEstado extends State<InicioTela> {
               child: Icon(Icons.fitness_center,
                   size: 150, color: Color.fromRGBO(0, 80, 230, .25)),
             ),
-          Positioned(
-            top: 14,
-            left: 0,
-            right: 0,
-            child: Center(
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                decoration: BoxDecoration(
-                  color: kAzul.withOpacity(.92),
-                  borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: Colors.white.withOpacity(.22)),
-                  boxShadow: [
-                    BoxShadow(color: kAzul.withOpacity(.28), blurRadius: 14),
-                  ],
-                ),
-                child: Text(
-                  rotulo,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: .2,
-                  ),
-                ),
-              ),
-            ),
-          ),
           Positioned.fill(
             child: Padding(
               padding: const EdgeInsets.all(20),
@@ -1222,6 +1200,25 @@ class _InicioEstado extends State<InicioTela> {
                   alignment: Alignment.bottomCenter,
                   child: SizedBox(width: cons.maxWidth, child: conteudo),
                 ),
+              ),
+            ),
+          ),
+          // Selo (Treino do dia / Programado / Concluído): pequeno, no topo.
+          Positioned(
+            top: 8,
+            left: 0,
+            right: 0,
+            child: Center(
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 11, vertical: 3),
+                decoration: BoxDecoration(
+                  color: kAzul,
+                  borderRadius: BorderRadius.circular(30),
+                ),
+                child: Text(rotulo,
+                    style: const TextStyle(
+                        fontSize: 11, fontWeight: FontWeight.w600)),
               ),
             ),
           ),

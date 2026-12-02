@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
@@ -25,7 +26,10 @@ class Notificacoes {
   static final NotifConfig config = NotifConfig();
   static bool _pronto = false;
 
-  static const _icone = 'ic_notificacao';
+  static String _icone = 'ic_notificacao';
+  static bool _iconeProprio = true;
+  static String erroInit = '';
+  static String erroAgenda = '';
   static const _cor = Color(0xFF0A57E8);
 
   // Identificadores
@@ -39,12 +43,22 @@ class Notificacoes {
     if (_pronto) return;
     try {
       tzdata.initializeTimeZones();
-      await _plugin.initialize(const InitializationSettings(
-        android: AndroidInitializationSettings(_icone),
-      ));
+      try {
+        await _plugin.initialize(InitializationSettings(
+          android: AndroidInitializationSettings(_icone),
+        ));
+      } catch (_) {
+        // Ícone próprio não encontrado: usa o ícone do app para não ficar mudo.
+        _iconeProprio = false;
+        _icone = '@mipmap/ic_launcher';
+        await _plugin.initialize(InitializationSettings(
+          android: AndroidInitializationSettings(_icone),
+        ));
+      }
       await _carregar();
       _pronto = true;
-    } catch (_) {
+    } catch (e) {
+      erroInit = '$e';
       _pronto = false;
     }
   }
@@ -109,7 +123,7 @@ class Notificacoes {
         nomeCanal,
         importance: imp,
         priority: imp == Importance.high ? Priority.high : Priority.defaultPriority,
-        icon: _icone,
+        icon: _iconeProprio ? _icone : null,
         color: _cor,
       ),
     );
@@ -151,7 +165,9 @@ class Notificacoes {
     } catch (_) {
       try {
         await tentar(AndroidScheduleMode.inexactAllowWhileIdle);
-      } catch (_) {}
+      } catch (e) {
+        erroAgenda = '$e';
+      }
     }
   }
 
@@ -250,16 +266,48 @@ class Notificacoes {
     } catch (_) {}
   }
 
-  /// Notificação imediata para o usuário conferir se está funcionando.
-  static Future<void> testar() async {
+  /// Notificação imediata para conferir. Devolve um diagnóstico em texto
+  /// e [liberada] indica se o Android está bloqueando as notificações do app.
+  static Future<({String msg, bool bloqueada})> testar() async {
     await init();
-    if (!_pronto) return;
-    await _plugin.show(
-      999,
-      'Meu treino',
-      'Pronto! As notificações estão funcionando.',
-      _detalhes('treino', 'Treino', imp: Importance.high),
-    );
+    if (!_pronto) {
+      return (
+        msg: 'Não foi possível iniciar as notificações.\n$erroInit',
+        bloqueada: false
+      );
+    }
+    final a = _plugin.resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin>();
+    try {
+      var on = await a?.areNotificationsEnabled() ?? true;
+      if (!on) {
+        await a?.requestNotificationsPermission();
+        on = await a?.areNotificationsEnabled() ?? true;
+      }
+      if (!on) {
+        return (
+          msg:
+              'O Android está bloqueando as notificações do Meu Treino. Abra as configurações do app e ligue "Notificações".',
+          bloqueada: true
+        );
+      }
+      await reagendar();
+      await _plugin.show(
+        999,
+        'Meu treino',
+        'Pronto! As notificações estão funcionando.',
+        _detalhes('treino', 'Treino', imp: Importance.high),
+      );
+      final pend = await _plugin.pendingNotificationRequests();
+      final extra = erroAgenda.isEmpty ? '' : '\nAviso: $erroAgenda';
+      return (
+        msg:
+            'Enviada. Se você viu a notificação, está tudo certo.\nLembretes agendados: ${pend.length}.$extra',
+        bloqueada: false
+      );
+    } catch (e) {
+      return (msg: 'Falhou ao enviar: $e', bloqueada: false);
+    }
   }
 }
 
@@ -287,40 +335,8 @@ class _NotificacoesEstado extends State<NotificacoesTela> {
   }
 
   Future<void> _hora(int atual, void Function(int) set) async {
-    final tema = Theme.of(context);
-    final r = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay(hour: atual ~/ 60, minute: atual % 60),
-      helpText: 'Escolha o horário',
-      builder: (context, child) => Theme(
-        data: tema.copyWith(
-          colorScheme: const ColorScheme.dark(
-            primary: Color(0xFF0865FF),
-            onPrimary: Colors.white,
-            secondary: Color(0xFF0865FF),
-            onSecondary: Colors.white,
-            surface: Color(0xFF101827),
-            onSurface: Colors.white,
-          ),
-          timePickerTheme: const TimePickerThemeData(
-            backgroundColor: Color(0xFF101827),
-            dialBackgroundColor: Color(0xFF1B2940),
-            dialHandColor: Color(0xFF0865FF),
-            hourMinuteColor: Color(0xFF172A49),
-            hourMinuteTextColor: Colors.white,
-            dayPeriodColor: Color(0xFF173B75),
-            dayPeriodTextColor: Colors.white,
-            entryModeIconColor: Color(0xFF7DB8FF),
-            helpTextStyle: TextStyle(
-              color: Color(0xFFB9C9E3),
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ),
-        child: child ?? const SizedBox.shrink(),
-      ),
-    );
-    if (r != null) await _mudar(() => set(r.hour * 60 + r.minute));
+    final r = await escolherHorario(context, atual);
+    if (r != null) await _mudar(() => set(r));
   }
 
   Widget _linha({
@@ -445,17 +461,154 @@ class _NotificacoesEstado extends State<NotificacoesTela> {
             tit: 'Testar notificação',
             subtitulo: 'Envia uma agora para conferir o ícone e o som',
             onTap: () async {
-              final ok = await Notificacoes.pedirPermissao();
-              if (!ok && context.mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                    content: Text(
-                        'Libere as notificações do Meu Treino nas configurações do celular.')));
-                return;
-              }
-              await Notificacoes.testar();
+              final r = await Notificacoes.testar();
+              if (!context.mounted) return;
+              await showDialog<void>(
+                context: context,
+                builder: (_) => AlertDialog(
+                  title: const Text('Teste de notificação'),
+                  content: Text(r.msg),
+                  actions: [
+                    if (r.bloqueada)
+                      TextButton(
+                        onPressed: () {
+                          openAppSettings();
+                          Navigator.pop(context);
+                        },
+                        child: const Text('Abrir configurações'),
+                      ),
+                    TextButton(
+                      onPressed: () => Navigator.pop(context),
+                      child: const Text('OK'),
+                    ),
+                  ],
+                ),
+              );
             },
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Seletor de horário limpo: duas rodas grandes (hora e minuto), sem o
+/// mostrador analógico que ficava apertado e com números sobrepostos.
+Future<int?> escolherHorario(BuildContext context, int minutos) {
+  return showDialog<int>(
+    context: context,
+    builder: (_) => _HorarioDialogo(minutos),
+  );
+}
+
+class _HorarioDialogo extends StatefulWidget {
+  final int inicial;
+  const _HorarioDialogo(this.inicial);
+  @override
+  State<_HorarioDialogo> createState() => _HorarioEstado();
+}
+
+class _HorarioEstado extends State<_HorarioDialogo> {
+  late int h = (widget.inicial ~/ 60) % 24;
+  late int m = widget.inicial % 60;
+  late final FixedExtentScrollController _ch =
+      FixedExtentScrollController(initialItem: h);
+  late final FixedExtentScrollController _cm =
+      FixedExtentScrollController(initialItem: m);
+
+  @override
+  void dispose() {
+    _ch.dispose();
+    _cm.dispose();
+    super.dispose();
+  }
+
+  Widget _roda(FixedExtentScrollController c, int n, int atual,
+      ValueChanged<int> aoMudar) {
+    return SizedBox(
+      width: 84,
+      height: 210,
+      child: ListWheelScrollView.useDelegate(
+        controller: c,
+        itemExtent: 56,
+        diameterRatio: 1.8,
+        perspective: .004,
+        physics: const FixedExtentScrollPhysics(),
+        onSelectedItemChanged: (i) => aoMudar(i % n),
+        childDelegate: ListWheelChildLoopingListDelegate(
+          children: [
+            for (var i = 0; i < n; i++)
+              Center(
+                child: Text(
+                  i.toString().padLeft(2, '0'),
+                  style: TextStyle(
+                    fontSize: i == atual ? 40 : 28,
+                    fontWeight: i == atual ? FontWeight.w700 : FontWeight.w400,
+                    color: i == atual ? Colors.white : kMudo,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Dialog(
+      backgroundColor: kSuperf,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(24, 22, 24, 12),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('Escolha o horário',
+                style: TextStyle(color: kMudo, fontSize: 13)),
+            const SizedBox(height: 14),
+            Stack(
+              alignment: Alignment.center,
+              children: [
+                Container(
+                  height: 60,
+                  decoration: BoxDecoration(
+                    color: kAzul.withOpacity(.22),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                ),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _roda(_ch, 24, h, (v) => setState(() => h = v)),
+                    const Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 6),
+                      child: Text(':',
+                          style: TextStyle(
+                              fontSize: 40, fontWeight: FontWeight.w700)),
+                    ),
+                    _roda(_cm, 60, m, (v) => setState(() => m = v)),
+                  ],
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text('Cancelar'),
+                ),
+                TextButton(
+                  onPressed: () => Navigator.pop(context, h * 60 + m),
+                  child: const Text('OK'),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
