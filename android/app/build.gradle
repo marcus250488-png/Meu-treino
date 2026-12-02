@@ -12,6 +12,8 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_1_8
         targetCompatibility = JavaVersion.VERSION_1_8
+        // Necessário para as notificações agendadas (flutter_local_notifications).
+        coreLibraryDesugaringEnabled = true
     }
 
     kotlinOptions {
@@ -44,6 +46,10 @@ android {
             signingConfig = chaveFixa.exists() ? signingConfigs.release : signingConfigs.debug
         }
     }
+}
+
+dependencies {
+    coreLibraryDesugaring "com.android.tools:desugar_jdk_libs:2.1.5"
 }
 
 flutter {

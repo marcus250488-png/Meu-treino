@@ -114,7 +114,7 @@ class _NivelBancoEstado extends State<_NivelBanco> {
     final cor = dentro ? const Color(0xFF30D158) : Colors.white;
     final txt = _angulo.toStringAsFixed(1).replaceAll('.', ',');
     return SafeArea(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -172,32 +172,20 @@ class _NivelBancoEstado extends State<_NivelBanco> {
               ),
             ],
             const SizedBox(height: 14),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    style: estiloContorno,
-                    onPressed: _semSensor
-                        ? null
-                        : () => setState(() => _offset = _bruto),
-                    child: const Text('Zerar aqui'),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: FilledButton(
-                    style: estiloPrimario,
-                    onPressed: () => Navigator.pop(context),
-                    child: const Text('Pronto'),
-                  ),
-                ),
-              ],
+            ItemAcao(
+              icone: Icons.adjust_rounded,
+              tit: 'Zerar aqui',
+              subtitulo:
+                  'Calibrar: deite o celular numa superfície plana e toque',
+              onTap: _semSensor ? null : () => setState(() => _offset = _bruto),
             ),
-            const SizedBox(height: 8),
-            const Text(
-              'Dica: para calibrar, deite o celular em uma superfície plana e toque em "Zerar aqui".',
-              textAlign: TextAlign.center,
-              style: TextStyle(color: kMudo, fontSize: 11),
+            ItemAcao(
+              icone: Icons.check_circle_outline_rounded,
+              tit: 'Pronto',
+              subtitulo: 'Fechar o nível do banco',
+              destaque: true,
+              espacoAbaixo: 0,
+              onTap: () => Navigator.pop(context),
             ),
           ],
         ),

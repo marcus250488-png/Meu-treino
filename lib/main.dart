@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'extras.dart';
+import 'notificacoes.dart';
 import 'evolucao.dart';
 import 'state.dart';
 import 'telas.dart';
@@ -86,6 +87,7 @@ class _ShellEstado extends State<Shell>
     _pulso = AnimationController(vsync: this, duration: const Duration(milliseconds: 900))..repeat(reverse: true);
     app.xpAviso.addListener(_aoXp);
     WidgetsBinding.instance.addObserver(this);
+    Notificacoes.iniciar();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
       // Treino em andamento? Volta direto para ele.
@@ -101,6 +103,8 @@ class _ShellEstado extends State<Shell>
   void didChangeAppLifecycleState(AppLifecycleState estado) {
     // Ao sair ou voltar para o app, confirma que os dados foram para a nuvem.
     app.sincronizarSeNecessario();
+    // Ao sair, atualiza os lembretes (o plano pode ter mudado).
+    if (estado == AppLifecycleState.paused) Notificacoes.reagendar();
   }
 
   @override

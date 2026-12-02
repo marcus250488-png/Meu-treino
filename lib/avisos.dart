@@ -206,7 +206,7 @@ class AvisosTela extends StatelessWidget {
                 ),
               const SizedBox(height: 6),
               const Text(
-                'Notificações no celular (com o app fechado) ainda não estão ativas.',
+                'Lembretes no celular (sono, treino, água) ficam em Mais > Notificações.',
                 style: TextStyle(color: kMudo, fontSize: 12),
               ),
             ],

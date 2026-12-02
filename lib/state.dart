@@ -320,53 +320,222 @@ int _weekday(String n) {
   return 7;
 }
 
+// Série x repetições em vários formatos: "3x10", "4 x 8-12", "3 séries de 10",
+// "3 séries • 10 repetições", "3 sets of 12", e linhas de tabela ("Supino | 4 | 8-12").
+const _faixaReps = r'(\d{1,3}(?:(?:\s*[–\-]\s*|\s+a\s+)\d{1,3})?)';
+final _reSerieX = RegExp(r'(\d{1,2})\s*[xX×]\s*' + _faixaReps);
+final _reSerieTxt = RegExp(
+    r'(\d{1,2})\s*(?:s[eé]ries?|sets?)\s*(?:de\s+|of\s+|x\s*)?[•·|:,/\-–—]*\s*' +
+        _faixaReps);
+final _reTabela = RegExp(r'[|;\t]\s*(\d{1,2})\s*[|;\t]\s*' + _faixaReps);
+final _reTabelaEsp = RegExp(r'\s{2,}(\d{1,2})\s{2,}' + _faixaReps);
+
+class _SerieRep {
+  final int inicio, series;
+  final String reps;
+  const _SerieRep(this.inicio, this.series, this.reps);
+}
+
+_SerieRep? _acharSerieRep(String line) {
+  for (final re in [_reSerieX, _reSerieTxt, _reTabela, _reTabelaEsp]) {
+    final m = re.firstMatch(line);
+    if (m == null) continue;
+    final series = int.parse(m.group(1)!);
+    if (series < 1 || series > 12) continue;
+    final reps = m
+        .group(2)!
+        .replaceAll(RegExp(r'\s+a\s+'), '-')
+        .replaceAll(RegExp(r'\s'), '')
+        .replaceAll('–', '-');
+    return _SerieRep(m.start, series, reps);
+  }
+  return null;
+}
+
+String _limparNome(String s) {
+  var t = s.trim();
+  t = t.replaceFirst(RegExp(r'^[\s•\-–—\*·▪●○◦>]+'), '');
+  t = t.replaceFirst(RegExp(r'^\d{1,2}\s*[\.\)\-–]\s+'), '');
+  t = t.replaceFirst(RegExp(r'[\s\-–—:|•·,;]+$'), '');
+  return t.trim();
+}
+
+bool _pareceNome(String nome) {
+  if (RegExp(r'[A-Za-zÀ-ÿ]').allMatches(nome).length < 3) return false;
+  final n = norm(nome);
+  return !RegExp(r'^(semana|descanso|intervalo|aquecimento|alongamento|obs|observac|orientac|cardio$|total|tempo|carga)')
+      .hasMatch(n);
+}
+
+final _reDiaSemana = RegExp(
+    r'^(?:treino [a-z0-9] )?(segunda|terca|quarta|quinta|sexta|sabado|domingo)\b( feira)?(.*)$');
+final _reDiaAbrev = RegExp(r'^(seg|ter|qua|qui|sex|sab|dom)( |$)');
+final _reDiaLetra = RegExp(r'^(treino|dia|ficha)\s+([a-z]|\d{1,2})\b');
+
+int _weekdayAbrev(String n) {
+  if (n.startsWith('seg')) return 1;
+  if (n.startsWith('ter')) return 2;
+  if (n.startsWith('qua')) return 3;
+  if (n.startsWith('qui')) return 4;
+  if (n.startsWith('sex')) return 5;
+  if (n.startsWith('sab')) return 6;
+  return 7;
+}
+
+/// Lê o texto de um PDF de treino. Aceita o PDF exportado pelo próprio app,
+/// o modelo antigo ("• Supino — 3x10") e formatos comuns: dias da semana ou
+/// "Treino A/B/C", "3x10", "3 séries de 10", tabelas e listas numeradas.
 List<Dia> lerPlano(String bruto, List<Exercicio> lib) {
-  final texto = bruto
-      .replaceAll(RegExp(r'PLANO DE TREINO.*?P[áa]gina\s*\d+'), '\n')
-      .replaceAll('•', '\n•');
-  final diaRe =
-      RegExp(r'^(segunda|terca|quarta|quinta|sexta|sabado|domingo)( feira)?$');
-  final exRe = RegExp(
-      r'^[•\-\*]\s*(.+?)\s*[—–-]\s*(\d+)\s*[x×X]\s*(\d+(?:\s*[–-]\s*\d+)?)');
+  final texto = bruto.replaceAll(
+      RegExp(r'PLANO DE TREINO.*?P[áa]gina\s*\d+', dotAll: true), '\n');
   final dias = <Dia>[];
   Dia? atual;
   var grupo = '';
+  String? pendNome; // nome visto numa linha e detalhes (séries/reps) na seguinte
+  var pendVida = 0;
+
+  Dia novoDia(int wd, String foco) {
+    final ja = dias.where((d) => d.weekday == wd);
+    if (ja.isNotEmpty) {
+      final d = ja.first;
+      if (foco.isNotEmpty && d.foco.isEmpty) d.foco = foco;
+      return d;
+    }
+    final d = Dia(nome: _nomesDia[wd]!, weekday: wd, foco: foco, itens: []);
+    dias.add(d);
+    return d;
+  }
+
+  int proximoWeekdayLivre() {
+    for (var wd = 1; wd <= 7; wd++) {
+      if (!dias.any((d) => d.weekday == wd)) return wd;
+    }
+    return 7;
+  }
+
+  String focoDe(String line) {
+    var t = line.trim();
+    t = t.replaceFirst(
+        RegExp(r'^(treino|dia|ficha)\s+([A-Za-z]|\d{1,2})\b\s*[–—\-:|]?\s*',
+            caseSensitive: false),
+        '');
+    t = t.replaceFirst(
+        RegExp(
+            r'^(segunda|ter[çc]a|quarta|quinta|sexta|s[áa]bado|domingo)(?:[\s\-]*feira)?|^(seg|ter|qua|qui|sex|s[áa]b|dom)\b',
+            caseSensitive: false),
+        '');
+    return t.replaceFirst(RegExp(r'^[\s–—\-:|]+'), '').trim();
+  }
+
+  final linhas = <String>[];
   for (final l in texto.split(RegExp(r'\r?\n'))) {
     final line = l.trim();
     if (line.isEmpty) continue;
+    // Várias linhas de exercício coladas com "•": separa.
+    final qtd = [_reSerieX, _reSerieTxt]
+        .fold<int>(0, (s, re) => s + re.allMatches(line).length);
+    if (qtd >= 2 && line.contains('•')) {
+      for (final p in line.split('•')) {
+        if (p.trim().isNotEmpty) linhas.add('• ${p.trim()}');
+      }
+    } else {
+      linhas.add(line);
+    }
+  }
+
+  for (final line in linhas) {
     final n = norm(line);
+    if (n.isEmpty) continue;
     if (n.startsWith('orientacoes gerais')) break;
-    if (diaRe.hasMatch(n)) {
-      final wd = _weekday(n);
-      atual = Dia(nome: _nomesDia[wd]!, weekday: wd, itens: []);
-      dias.add(atual);
-      grupo = '';
+    if (n == 'meu treino' ||
+        n.startsWith('plano semanal') ||
+        n.startsWith('plano de treino') ||
+        RegExp(r'^pagina \d+').hasMatch(n) ||
+        n.startsWith('exportado em')) {
       continue;
     }
+    final sr = _acharSerieRep(line);
+
+    // Cabeçalho de dia (só quando a linha não é um exercício).
+    if (sr == null) {
+      final md = _reDiaSemana.firstMatch(n);
+      if (md != null && n.split(' ').length <= 8) {
+        atual = novoDia(_weekday(md.group(1)!), focoDe(line));
+        grupo = '';
+        pendNome = null;
+        continue;
+      }
+      if (_reDiaAbrev.hasMatch(n) && n.split(' ').length <= 5) {
+        atual = novoDia(_weekdayAbrev(n), focoDe(line));
+        grupo = '';
+        pendNome = null;
+        continue;
+      }
+      if (_reDiaLetra.hasMatch(n) && n.split(' ').length <= 8) {
+        atual = novoDia(proximoWeekdayLivre(), focoDe(line));
+        grupo = '';
+        pendNome = null;
+        continue;
+      }
+    }
     if (atual == null) continue;
-    if (n.startsWith('foco')) {
+    if (sr == null && n.startsWith('foco')) {
       atual.foco = line.replaceFirst(RegExp(r'^[Ff]oco:\s*'), '');
       continue;
     }
-    final m = exRe.firstMatch(line);
-    if (m != null) {
-      final nome = m.group(1)!.trim();
+
+    if (sr != null) {
+      final prefixo = _limparNome(line.substring(0, sr.inicio));
+      String nome;
+      var grp = grupo;
+      if (pendNome != null && pendVida > 0 && !_pareceNomeComDetalhe(prefixo)) {
+        // Formato do PDF exportado: "1. Nome" e, na linha seguinte,
+        // "Grupo • 3 séries • 10 repetições".
+        nome = pendNome;
+        if (prefixo.isNotEmpty) grp = prefixo;
+      } else {
+        nome = prefixo;
+      }
+      pendNome = null;
+      if (!_pareceNome(nome)) continue;
       final r = melhor(nome, lib);
       atual.itens.add(Item(
         exId: (r.ex != null && r.score >= 0.6) ? r.ex!.id : '',
         nome: nome,
-        grupo: grupo.isEmpty ? 'Outros' : grupo,
-        series: int.parse(m.group(2)!),
-        reps: m.group(3)!.replaceAll(RegExp(r'\s'), ''),
+        grupo: grp.isEmpty
+            ? ((r.ex != null && r.score >= 0.6) ? r.ex!.grupo : 'Outros')
+            : grp,
+        series: sr.series,
+        reps: sr.reps,
       ));
       continue;
     }
+
+    // Linha sem séries/reps: título de grupo (MAIÚSCULAS) ou nome à espera de detalhes.
     if (line == line.toUpperCase() && RegExp(r'[A-ZÀ-Ú]').hasMatch(line)) {
       final t = line.toLowerCase();
       grupo = t[0].toUpperCase() + t.substring(1);
+      pendNome = null;
+      continue;
+    }
+    final cand = _limparNome(line);
+    final item = RegExp(r'^\s*(?:\d{1,2}\s*[\.\)\-–]\s+|[•\-\*·▪●○◦>]\s*)').hasMatch(line);
+    if (item && _pareceNome(cand)) {
+      pendNome = cand;
+      pendVida = 2;
+    } else if (pendVida > 0) {
+      pendVida--;
     }
   }
   return dias.where((d) => d.itens.isNotEmpty).toList();
+}
+
+/// O prefixo antes de "3 séries..." é um nome de exercício completo (e não só o
+/// grupo muscular da linha de detalhes)? Grupos são curtos e sem números.
+bool _pareceNomeComDetalhe(String prefixo) {
+  if (prefixo.isEmpty) return false;
+  final palavras = prefixo.split(RegExp(r'\s+'));
+  return palavras.length >= 4 || RegExp(r'\d').hasMatch(prefixo);
 }
 
 // ---------- Estado do app ----------

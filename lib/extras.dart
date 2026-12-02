@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'notificacoes.dart';
 import 'state.dart';
 import 'nivel.dart';
 import 'telas.dart';
@@ -496,6 +497,9 @@ class MaisTela extends StatelessWidget {
             _item(Icons.tune_rounded, 'Configurações',
                 'Descanso e comportamento do aplicativo',
                 () => _abrir(context, const ConfigTela())),
+            _item(Icons.notifications_active_outlined, 'Notificações',
+                'Sono, treino, água e resumo da semana',
+                () => _abrir(context, const NotificacoesTela())),
             _item(Icons.privacy_tip_outlined, 'Privacidade e dados',
                 'Veja o que fica salvo e exporte seus dados',
                 () => _abrir(context, const PrivacidadeTela())),

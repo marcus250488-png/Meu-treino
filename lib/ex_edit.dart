@@ -42,23 +42,86 @@ class _ExEditEstado extends State<ExercicioEditTela> {
   }
 
   Widget _campo(TextEditingController c, String rotulo, {String? dica}) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: TextField(
-        controller: c,
-        onChanged: (_) => setState(() {}),
-        decoration: InputDecoration(
-          labelText: rotulo,
-          hintText: dica,
-          filled: true,
-          fillColor: branco(.08),
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(16),
-            borderSide: BorderSide.none,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 4, bottom: 6),
+          child: Text(rotulo,
+              style: const TextStyle(color: kMudo, fontSize: 13)),
+        ),
+        TextField(
+          controller: c,
+          onChanged: (_) => setState(() {}),
+          decoration: InputDecoration(
+            hintText: dica,
+            hintStyle: TextStyle(color: branco(.3)),
+            filled: true,
+            fillColor: branco(.08),
+            contentPadding:
+                const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(16),
+              borderSide: BorderSide.none,
+            ),
           ),
+        ),
+      ],
+    );
+  }
+
+  Widget _secao(String tit, IconData icone, List<Widget> filhos) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Vidro(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(children: [
+              Icon(icone, color: kAzul, size: 20),
+              const SizedBox(width: 8),
+              Text(tit, style: titulo(22)),
+            ]),
+            const SizedBox(height: 12),
+            ...filhos,
+          ],
         ),
       ),
     );
+  }
+
+  // Equipamentos comuns: tocar liga/desliga na lista do campo.
+  static const _equipsRapidos = [
+    'Barra',
+    'Halter',
+    'Máquina',
+    'Polia',
+    'Smith',
+    'Banco',
+    'Peso do corpo',
+    'Elástico',
+    'Kettlebell',
+  ];
+
+  List<String> get _equipLista => _equip.text
+      .split(',')
+      .map((e) => e.trim())
+      .where((e) => e.isNotEmpty)
+      .toList();
+
+  bool _temEquip(String e) =>
+      _equipLista.any((x) => norm(x) == norm(e) || (norm(e) == 'banco' && norm(x).contains('banco')));
+
+  void _alternarEquip(String e) {
+    final l = _equipLista;
+    if (_temEquip(e)) {
+      l.removeWhere(
+          (x) => norm(x) == norm(e) || (norm(e) == 'banco' && norm(x).contains('banco')));
+    } else {
+      l.add(e);
+    }
+    setState(() => _equip.text = l.join(', '));
   }
 
   Future<void> _salvar() async {
@@ -109,58 +172,98 @@ class _ExEditEstado extends State<ExercicioEditTela> {
   @override
   Widget build(BuildContext context) {
     final e = widget.exercicio;
+    final grupoAtual = norm(_grupo.text);
     return Scaffold(
       appBar: AppBar(title: Text('Editar exercício', style: titulo(26))),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 40),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
         children: [
-          _campo(_nome, 'Nome'),
-          _campo(_grupo, 'Grupo muscular'),
-          Wrap(
-            spacing: 8,
-            runSpacing: 4,
-            children: [
-              for (final g in _grupos)
-                ActionChip(
-                  label: Text(g, style: const TextStyle(fontSize: 12)),
-                  onPressed: () => setState(() => _grupo.text = g),
-                ),
+          _secao('Exercício', Icons.fitness_center_rounded, [
+            _campo(_nome, 'Nome'),
+            const SizedBox(height: 14),
+            _campo(_grupo, 'Grupo muscular'),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              runSpacing: 0,
+              children: [
+                for (final g in _grupos)
+                  ChoiceChip(
+                    label: Text(g, style: const TextStyle(fontSize: 12)),
+                    selected: norm(g) == grupoAtual,
+                    onSelected: (_) => setState(() => _grupo.text = g),
+                  ),
+              ],
+            ),
+          ]),
+          _secao('Equipamento', Icons.hardware_rounded, [
+            _campo(_equip, 'Equipamentos (separe por vírgula)',
+                dica: 'ex.: Halter, Banco'),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              runSpacing: 0,
+              children: [
+                for (final q in _equipsRapidos)
+                  FilterChip(
+                    label: Text(q, style: const TextStyle(fontSize: 12)),
+                    selected: _temEquip(q),
+                    onSelected: (_) => _alternarEquip(q),
+                  ),
+              ],
+            ),
+            if (_temEquip('Banco')) ...[
+              const SizedBox(height: 12),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Icon(Icons.straighten_rounded, color: kAzul, size: 18),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'Com banco, o treino mostra o atalho do nível para conferir o ângulo.',
+                      style: const TextStyle(color: kMudo, fontSize: 12),
+                    ),
+                  ),
+                ],
+              ),
             ],
+          ]),
+          _secao('Outros nomes', Icons.label_outline_rounded, [
+            _campo(_apelidos, 'Separe por vírgula',
+                dica: 'ex.: supino, bench press'),
+          ]),
+          const Padding(
+            padding: EdgeInsets.fromLTRB(4, 0, 4, 14),
+            child: Text(
+              'Ao salvar, os treinos que usam este exercício também são atualizados.',
+              style: TextStyle(color: kMudo, fontSize: 12),
+            ),
           ),
-          const SizedBox(height: 14),
-          _campo(_equip, 'Equipamento', dica: 'ex.: Máquina, Barra, Halter, Banco (ativa o nível do banco no treino)'),
-          _campo(_apelidos, 'Outros nomes (separe por vírgula)',
-              dica: 'ex.: supino, bench press'),
-          const Text(
-            'Ao salvar, os treinos que usam este exercício também são atualizados.',
-            style: TextStyle(color: kMudo, fontSize: 12),
+          ItemAcao(
+            icone: Icons.save_outlined,
+            tit: 'Salvar',
+            subtitulo: 'Guardar as alterações deste exercício',
+            destaque: true,
+            onTap: _salvar,
           ),
-          const SizedBox(height: 16),
-          FilledButton(
-            style: estiloPrimario,
-            onPressed: _salvar,
-            child: const Text('Salvar'),
-          ),
-          if (!e.custom && app.exOver.containsKey(e.id)) ...[
-            const SizedBox(height: 10),
-            OutlinedButton(
-              style: estiloContorno,
-              onPressed: () async {
+          if (!e.custom && app.exOver.containsKey(e.id))
+            ItemAcao(
+              icone: Icons.restore,
+              tit: 'Restaurar original',
+              subtitulo: 'Voltar ao nome e dados originais',
+              onTap: () async {
                 await app.restaurarExercicio(e.id);
                 if (mounted) Navigator.pop(context);
               },
-              child: const Text('Restaurar original'),
             ),
-          ],
-          ...[
-            const SizedBox(height: 10),
-            OutlinedButton(
-              style: estiloContorno,
-              onPressed: _excluir,
-              child: const Text('Excluir exercício',
-                  style: TextStyle(color: Colors.redAccent)),
-            ),
-          ],
+          ItemAcao(
+            icone: Icons.delete_outline_rounded,
+            tit: 'Excluir exercício',
+            subtitulo: 'Remove da biblioteca (os treinos mantêm o nome)',
+            perigo: true,
+            onTap: _excluir,
+          ),
         ],
       ),
     );

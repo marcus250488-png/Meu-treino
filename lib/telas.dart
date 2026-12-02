@@ -26,6 +26,7 @@ import 'anatomia.dart';
 import 'dialogos.dart';
 import 'banco.dart';
 import 'insights.dart';
+import 'notificacoes.dart';
 
 const kAzul = Color(0xFF0050E6);
 const kSuperf = Color(0xFF1C1C1E);
@@ -78,6 +79,8 @@ class ItemAcao extends StatelessWidget {
   final String? subtitulo;
   final VoidCallback? onTap;
   final double espacoAbaixo;
+  final bool destaque; // ação principal: fundo azulado
+  final bool perigo; // ação destrutiva: vermelho
   const ItemAcao({
     super.key,
     required this.icone,
@@ -85,17 +88,20 @@ class ItemAcao extends StatelessWidget {
     this.subtitulo,
     required this.onTap,
     this.espacoAbaixo = 10,
+    this.destaque = false,
+    this.perigo = false,
   });
 
   @override
   Widget build(BuildContext context) {
     final ativo = onTap != null;
+    final cor = perigo ? const Color(0xFFFF453A) : kAzul;
     return Padding(
       padding: EdgeInsets.only(bottom: espacoAbaixo),
       child: Opacity(
         opacity: ativo ? 1 : .45,
         child: Material(
-          color: branco(.055),
+          color: destaque ? kAzul.withOpacity(.16) : branco(.055),
           borderRadius: BorderRadius.circular(20),
           child: InkWell(
             borderRadius: BorderRadius.circular(20),
@@ -104,24 +110,28 @@ class ItemAcao extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: branco(.10)),
+                border: Border.all(
+                    color: destaque ? kAzul.withOpacity(.55) : branco(.10)),
               ),
               child: Row(children: [
                 Container(
                   width: 46,
                   height: 46,
                   decoration: BoxDecoration(
-                    color: kAzul.withOpacity(.16),
+                    color: cor.withOpacity(.16),
                     borderRadius: BorderRadius.circular(15),
                   ),
-                  child: Icon(icone, color: kAzul, size: 23),
+                  child: Icon(icone, color: cor, size: 23),
                 ),
                 const SizedBox(width: 13),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(tit, style: titulo(21)),
+                      Text(tit,
+                          style: perigo
+                              ? titulo(21).copyWith(color: cor)
+                              : titulo(21)),
                       if (subtitulo != null) ...[
                         const SizedBox(height: 3),
                         Text(subtitulo!,
@@ -2564,6 +2574,12 @@ class _RunEstado extends State<RunTela> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState estado) {
     if (estado != AppLifecycleState.resumed) _persistir();
+    // Em descanso e o app foi para segundo plano: avisa quando o descanso acabar.
+    if (estado == AppLifecycleState.paused && descanso > 0 && !pausado) {
+      Notificacoes.agendarDescanso(descanso);
+    } else if (estado == AppLifecycleState.resumed) {
+      Notificacoes.cancelarDescanso();
+    }
   }
 
   @override
@@ -3622,14 +3638,43 @@ class _ImpEstado extends State<ImportarTela> {
       );
       if (r == null || r.files.single.bytes == null) return;
       final doc = PdfDocument(inputBytes: r.files.single.bytes!);
-      final texto = PdfTextExtractor(doc).extractText(layoutText: true);
+      final ext = PdfTextExtractor(doc);
+      // Tenta várias formas de extrair o texto até achar o treino.
+      var lido = <Dia>[];
+      final tentativas = <String Function()>[
+        () => ext.extractText(layoutText: true),
+        () => ext.extractText(),
+        () {
+          final b = StringBuffer();
+          for (var i = 0; i < doc.pages.count; i++) {
+            b.writeln(ext.extractText(
+                startPageIndex: i, endPageIndex: i, layoutText: true));
+          }
+          return b.toString();
+        },
+        () {
+          final b = StringBuffer();
+          for (final l in ext.extractTextLines()) {
+            b.writeln(l.text);
+          }
+          return b.toString();
+        },
+      ];
+      for (final t in tentativas) {
+        try {
+          lido = lerPlano(t(), app.lib);
+        } catch (_) {
+          lido = [];
+        }
+        if (lido.isNotEmpty) break;
+      }
       doc.dispose();
-      final lido = lerPlano(texto, app.lib);
       setState(() {
         arq = r.files.single.name;
         dias = lido;
         if (lido.isEmpty) {
-          erro = 'Não encontrei exercícios nesse PDF.';
+          erro =
+              'Não encontrei exercícios nesse PDF. Ele precisa ter texto (não pode ser foto/imagem escaneada) com os dias e exercícios, como "Supino 4x10" ou "4 séries de 10".';
         }
       });
     } catch (e) {
