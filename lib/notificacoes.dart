@@ -287,10 +287,38 @@ class _NotificacoesEstado extends State<NotificacoesTela> {
   }
 
   Future<void> _hora(int atual, void Function(int) set) async {
+    final tema = Theme.of(context);
     final r = await showTimePicker(
       context: context,
       initialTime: TimeOfDay(hour: atual ~/ 60, minute: atual % 60),
       helpText: 'Escolha o horário',
+      builder: (context, child) => Theme(
+        data: tema.copyWith(
+          colorScheme: const ColorScheme.dark(
+            primary: Color(0xFF0865FF),
+            onPrimary: Colors.white,
+            secondary: Color(0xFF0865FF),
+            onSecondary: Colors.white,
+            surface: Color(0xFF101827),
+            onSurface: Colors.white,
+          ),
+          timePickerTheme: const TimePickerThemeData(
+            backgroundColor: Color(0xFF101827),
+            dialBackgroundColor: Color(0xFF1B2940),
+            dialHandColor: Color(0xFF0865FF),
+            hourMinuteColor: Color(0xFF172A49),
+            hourMinuteTextColor: Colors.white,
+            dayPeriodColor: Color(0xFF173B75),
+            dayPeriodTextColor: Colors.white,
+            entryModeIconColor: Color(0xFF7DB8FF),
+            helpTextStyle: TextStyle(
+              color: Color(0xFFB9C9E3),
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+        child: child ?? const SizedBox.shrink(),
+      ),
     );
     if (r != null) await _mudar(() => set(r.hour * 60 + r.minute));
   }

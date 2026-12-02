@@ -1105,15 +1105,6 @@ class _InicioEstado extends State<InicioTela> {
     final conteudo = Column(
       mainAxisAlignment: MainAxisAlignment.end,
       children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-          decoration: BoxDecoration(
-            color: kAzul,
-            borderRadius: BorderRadius.circular(30),
-          ),
-          child: Text(rotulo),
-        ),
-        const SizedBox(height: 10),
         Text(_nomeDia(data), style: titulo(46), textAlign: TextAlign.center),
         if (dia.foco.isNotEmpty)
           Text(dia.foco,
@@ -1165,7 +1156,7 @@ class _InicioEstado extends State<InicioTela> {
               child: Image.asset(
                 fotoAsset(foto),
                 fit: BoxFit.cover,
-                alignment: Alignment(foto.ax, foto.ay),
+                alignment: Alignment(foto.ax, (foto.ay + .14).clamp(-1.0, 1.0).toDouble()),
                 gaplessPlayback: true,
                 errorBuilder: (_, __, ___) => const SizedBox.shrink(),
               ),
@@ -1195,6 +1186,33 @@ class _InicioEstado extends State<InicioTela> {
               child: Icon(Icons.fitness_center,
                   size: 150, color: Color.fromRGBO(0, 80, 230, .25)),
             ),
+          Positioned(
+            top: 14,
+            left: 0,
+            right: 0,
+            child: Center(
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                decoration: BoxDecoration(
+                  color: kAzul.withOpacity(.92),
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(color: Colors.white.withOpacity(.22)),
+                  boxShadow: [
+                    BoxShadow(color: kAzul.withOpacity(.28), blurRadius: 14),
+                  ],
+                ),
+                child: Text(
+                  rotulo,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: .2,
+                  ),
+                ),
+              ),
+            ),
+          ),
           Positioned.fill(
             child: Padding(
               padding: const EdgeInsets.all(20),

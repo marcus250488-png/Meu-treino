@@ -1,0 +1,17 @@
+MEU TREINO — CORREÇÕES CONSOLIDADAS
+
+Base utilizada:
+- Projeto-fonte Meu_Treino_projeto.zip
+- Pacote completo de código e Android (pacote-completo.zip), que substitui os pacotes de correção anteriores conforme a captura enviada
+- Correção posterior de agendamento de notificações (correcao-notificacoes.zip)
+
+Alterações específicas desta revisão:
+1. Seletor de horário das notificações com tema azul elétrico e fundo escuro, em vez do destaque roxo do tema do sistema.
+2. Dependência flutter_local_notifications fixada em 18.0.1 para corresponder à API usada pela correção de zonedSchedule.
+3. Mantida a configuração Android de desugaring e as permissões/receivers de notificações do pacote completo.
+4. Etiqueta Concluído/Programado/Treino do dia movida para a faixa superior do cartão, em tamanho menor.
+5. Foto do cartão do dia deslocada ligeiramente para baixo para reduzir a sobreposição da etiqueta com a cabeça do atleta.
+6. Marca-d'água MT no canto superior direito com um brilho discreto que atravessa a marca em cerca de 1,2 s e descansa antes de repetir (ciclo de 3,6 s).
+
+Observação de validação:
+O ambiente desta montagem não possui Flutter/Dart instalado; por isso o APK não foi compilado aqui. Faça o push para disparar o workflow Build Android APK e confira o resultado no GitHub Actions antes de instalar.

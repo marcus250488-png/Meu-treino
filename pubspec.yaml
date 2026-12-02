@@ -18,7 +18,7 @@ dependencies:
   geolocator: '>=11.0.0'
   pedometer: '>=4.0.0'
   sensors_plus: '>=6.0.0 <8.0.0'
-  flutter_local_notifications: '>=18.0.1 <20.0.0'
+  flutter_local_notifications: 18.0.1
   timezone: '>=0.9.4'
   firebase_core: '>=3.0.0'
   firebase_auth: '>=5.0.0'

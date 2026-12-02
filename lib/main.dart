@@ -253,32 +253,98 @@ class _ShellEstado extends State<Shell>
 
 
 /// Logo do app como marca d'água no canto superior direito de todas as telas.
-/// Fica no mesmo lugar em qualquer tela e não bloqueia toques.
-class MarcaDagua extends StatelessWidget {
+/// Um brilho discreto percorre a marca e descansa antes de repetir.
+class MarcaDagua extends StatefulWidget {
   final Widget child;
   const MarcaDagua({super.key, required this.child});
 
+  @override
+  State<MarcaDagua> createState() => _MarcaDaguaEstado();
+}
+
+class _MarcaDaguaEstado extends State<MarcaDagua>
+    with SingleTickerProviderStateMixin {
   static const double tamanho = 44;
+  late final AnimationController _brilho;
+
+  @override
+  void initState() {
+    super.initState();
+    // 1,2 s de passagem + aproximadamente 2,4 s de pausa.
+    _brilho = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 3600),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _brilho.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final topo = MediaQuery.of(context).padding.top;
     return Stack(
       children: [
-        Positioned.fill(child: child),
+        Positioned.fill(child: widget.child),
         Positioned(
           top: topo + 10,
           right: 16,
           width: tamanho,
           height: tamanho,
           child: IgnorePointer(
-            child: Opacity(
-              opacity: .5,
-              child: Image.asset(
-                'assets/marca/logo_mt.png',
-                fit: BoxFit.contain,
-                filterQuality: FilterQuality.medium,
-              ),
+            child: AnimatedBuilder(
+              animation: _brilho,
+              builder: (context, _) {
+                final ciclo = _brilho.value;
+                final ativo = ciclo < .34;
+                final progresso = (ciclo / .34).clamp(0.0, 1.0);
+                final intensidade = ativo
+                    ? (0.28 * (1 - (2 * progresso - 1).abs())).clamp(0.0, .28).toDouble()
+                    : 0.0;
+                return Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    Opacity(
+                      opacity: .5,
+                      child: Image.asset(
+                        'assets/marca/logo_mt.png',
+                        fit: BoxFit.contain,
+                        filterQuality: FilterQuality.medium,
+                      ),
+                    ),
+                    if (ativo)
+                      Opacity(
+                        opacity: intensidade,
+                        child: ShaderMask(
+                          blendMode: BlendMode.srcATop,
+                          shaderCallback: (bounds) {
+                            final x = -1.5 + progresso * 5.0;
+                            return LinearGradient(
+                              begin: Alignment(x - .35, -1),
+                              end: Alignment(x + .35, 1),
+                              colors: const [
+                                Colors.transparent,
+                                Color(0x00FFFFFF),
+                                Color(0xFFFFFFFF),
+                                Color(0x00FFFFFF),
+                                Colors.transparent,
+                              ],
+                              stops: const [0, .38, .5, .62, 1],
+                            ).createShader(bounds);
+                          },
+                          child: Image.asset(
+                            'assets/marca/logo_mt.png',
+                            fit: BoxFit.contain,
+                            filterQuality: FilterQuality.medium,
+                          ),
+                        ),
+                      ),
+                  ],
+                );
+              },
             ),
           ),
         ),
