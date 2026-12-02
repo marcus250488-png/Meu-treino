@@ -16,6 +16,11 @@ class Noticia {
     required this.internacional});
 }
 
+class _Previa {
+  final String? imagem, texto;
+  const _Previa(this.imagem, this.texto);
+}
+
 class NoticiasTela extends StatefulWidget {
   const NoticiasTela({super.key});
   @override
@@ -33,8 +38,14 @@ class _NoticiasTelaState extends State<NoticiasTela> {
   @override
   void initState() { super.initState(); _buscar(); }
 
-  String _limpar(String s) => htmlUnescape(s.replaceAll(RegExp(r'<[^>]*>'), ' '))
-      .replaceAll(RegExp(r'\s+'), ' ').trim();
+  String _limpar(String s) {
+    // O texto do RSS vem com o HTML escapado (&lt;a href=...&gt;): primeiro
+    // desfaz o escape, depois tira as tags e desfaz de novo.
+    var t = htmlUnescape(s);
+    t = t.replaceAll(RegExp(r'<[^>]*>'), ' ');
+    t = htmlUnescape(t);
+    return t.replaceAll(RegExp(r'\s+'), ' ').trim();
+  }
 
   String htmlUnescape(String s) {
     const entidades = {'&amp;':'&','&quot;':'"','&#39;':"'",'&apos;':"'",'&lt;':'<','&gt;':'>','&#8217;':'’','&#8211;':'–','&#8220;':'“','&#8221;':'”','&nbsp;':' '};
@@ -63,7 +74,9 @@ class _NoticiasTelaState extends State<NoticiasTela> {
       final link = _tag(body, 'link');
       if (title.isEmpty || link.isEmpty) continue;
       final source = _tag(body, 'source');
-      final desc = _tag(body, 'description');
+      var desc = _tag(body, 'description');
+      final ini = title.length < 20 ? title : title.substring(0, 20);
+      if (desc.toLowerCase().contains(ini.toLowerCase())) desc = ''; // só repete o título
       final date = DateTime.tryParse(_tag(body, 'pubDate')) ?? _parseData(_tag(body, 'pubDate'));
       items.add(Noticia(titulo: title, link: link, fonte: source.isEmpty ? 'Google Notícias' : source,
         resumo: desc, categoria: categoria, data: date, internacional: internacional));
@@ -72,7 +85,119 @@ class _NoticiasTelaState extends State<NoticiasTela> {
   }
 
   DateTime? _parseData(String s) {
-    try { return DateTime.parse(s); } catch (_) { return null; }
+    try { return DateTime.parse(s); } catch (_) {}
+    // Formato do RSS: "Wed, 02 Dec 2026 15:00:00 GMT"
+    final m = RegExp(r'(\d{1,2})\s+(\w{3})\s+(\d{4})\s+(\d{2}):(\d{2}):(\d{2})').firstMatch(s);
+    if (m == null) return null;
+    const meses = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+    final mes = meses.indexOf(m[2]!.toLowerCase()) + 1;
+    if (mes == 0) return null;
+    return DateTime.utc(int.parse(m[3]!), mes, int.parse(m[1]!), int.parse(m[4]!), int.parse(m[5]!), int.parse(m[6]!));
+  }
+
+  // ---------- Prévia da matéria (imagem e texto da página original) ----------
+  static const _ua = 'Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36';
+  static final Map<String, Future<_Previa>> _cachePrevia = {};
+  static int _ativos = 0;
+  static final List<Completer<void>> _fila = [];
+
+  Future<T> _limitado<T>(Future<T> Function() f) async {
+    if (_ativos >= 3) {
+      final c = Completer<void>();
+      _fila.add(c);
+      await c.future;
+    }
+    _ativos++;
+    try {
+      return await f();
+    } finally {
+      _ativos--;
+      if (_fila.isNotEmpty) _fila.removeAt(0).complete();
+    }
+  }
+
+  Future<_Previa> _previa(Noticia n) =>
+      _cachePrevia.putIfAbsent(n.link, () => _limitado(() => _carregarPrevia(n.link)));
+
+  /// Os links do Google Notícias são codificados; pede ao Google o endereço real.
+  Future<String?> _resolverGoogle(String link) async {
+    final id = RegExp(r'/articles/([^/?]+)').firstMatch(link)?[1];
+    if (id == null) return null;
+    final p = await http.get(
+      Uri.parse('https://news.google.com/rss/articles/$id?hl=pt-BR&gl=BR&ceid=BR:pt-419'),
+      headers: {'User-Agent': _ua},
+    ).timeout(const Duration(seconds: 12));
+    final sg = RegExp(r'data-n-a-sg="([^"]+)"').firstMatch(p.body)?[1];
+    final ts = RegExp(r'data-n-a-ts="([^"]+)"').firstMatch(p.body)?[1];
+    if (sg == null || ts == null) return null;
+    final interno = '["garturlreq",[["X","X",["X","X"],null,null,1,1,"US:en",null,1,null,null,null,null,null,0,1],"X","X",1,[1,1,1],1,1,null,0,0,null,0],"$id",$ts,"$sg"]';
+    final corpo = 'f.req=${Uri.encodeQueryComponent(jsonEncode([[['Fbv4je', interno]]]))}';
+    final r = await http.post(
+      Uri.parse('https://news.google.com/_/DotsSplashUi/data/batchexecute'),
+      headers: {'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8', 'User-Agent': _ua},
+      body: corpo,
+    ).timeout(const Duration(seconds: 12));
+    if (r.statusCode != 200) return null;
+    final texto = utf8.decode(r.bodyBytes, allowMalformed: true);
+    try {
+      final lista = jsonDecode(texto.split('\n\n')[1]) as List;
+      final dentro = jsonDecode((lista[0] as List)[2] as String) as List;
+      final u = dentro[1] as String;
+      if (u.startsWith('http')) return u;
+    } catch (_) {}
+    final m = RegExp(r'garturlres\\*"\s*,\s*\\*"(https?:[^"\\]+)').firstMatch(texto);
+    if (m == null) return null;
+    return m[1]!.replaceAll(r'\/', '/').replaceAll(r'\u003d', '=').replaceAll(r'\u0026', '&');
+  }
+
+  String? _meta(String html, List<String> nomes) {
+    for (final nome in nomes) {
+      final padroes = [
+        RegExp(r'''<meta[^>]+(?:property|name)=["']''' + nome + r'''["'][^>]*content=["']([^"']*)["']''', caseSensitive: false),
+        RegExp(r'''<meta[^>]+content=["']([^"']*)["'][^>]*(?:property|name)=["']''' + nome + r'''["']''', caseSensitive: false),
+      ];
+      for (final re in padroes) {
+        final m = re.firstMatch(html);
+        if (m != null && m[1]!.trim().isNotEmpty) return htmlUnescape(m[1]!).trim();
+      }
+    }
+    return null;
+  }
+
+  Future<_Previa> _carregarPrevia(String link) async {
+    const vazia = _Previa(null, null);
+    try {
+      var url = link;
+      if (link.contains('news.google.com')) {
+        final real = await _resolverGoogle(link);
+        if (real == null) return vazia;
+        url = real;
+      }
+      final r = await http.get(Uri.parse(url), headers: {
+        'User-Agent': _ua,
+        'Accept-Language': 'pt-BR,pt;q=0.9,en;q=0.7',
+      }).timeout(const Duration(seconds: 12));
+      if (r.statusCode != 200) return vazia;
+      final bytes = r.bodyBytes.length > 300000 ? r.bodyBytes.sublist(0, 300000) : r.bodyBytes;
+      final html = utf8.decode(bytes, allowMalformed: true);
+      var img = _meta(html, ['og:image', 'twitter:image', 'og:image:url']);
+      if (img != null) {
+        try {
+          img = Uri.parse(url).resolve(img).toString();
+        } catch (_) {
+          img = null;
+        }
+      }
+      var txt = _meta(html, ['og:description', 'twitter:description', 'description']);
+      if (txt != null) {
+        txt = _limpar(txt);
+        if (txt.length > 400) txt = '${txt.substring(0, 397)}...';
+        if (txt.isEmpty) txt = null;
+      }
+      return _Previa(img, txt);
+    } catch (_) {
+      return vazia;
+    }
   }
 
   Future<void> _buscar() async {
@@ -106,24 +231,125 @@ class _NoticiasTelaState extends State<NoticiasTela> {
   }
 
   Future<void> _abrir(Noticia n) async {
-    showModalBottomSheet(context: context, isScrollControlled: true, backgroundColor: const Color(0xFF111A29),
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: const Color(0xFF111A29),
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(26))),
-      builder: (ctx) => SafeArea(child: Padding(padding: const EdgeInsets.fromLTRB(22, 16, 22, 24), child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Center(child: Container(width: 42, height: 4, decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(4))),),
-        const SizedBox(height: 22), _tagPill(n.categoria), const SizedBox(height: 12),
-        Text(n.titulo, style: const TextStyle(fontSize: 21, height: 1.25, fontWeight: FontWeight.w800, color: Colors.white)),
-        const SizedBox(height: 12), Text('${n.fonte}  •  ${_tempo(n.data)}', style: const TextStyle(color: Colors.white54, fontSize: 12)),
-        if (n.resumo.isNotEmpty) ...[const SizedBox(height: 16), Text(n.resumo, style: const TextStyle(color: Colors.white70, height: 1.45))],
-        const SizedBox(height: 20), const Text('Você será direcionado à publicação original para ler a matéria completa.', style: TextStyle(color: Colors.white54, fontSize: 12)),
-        const SizedBox(height: 16), SizedBox(width: double.infinity, child: FilledButton.icon(onPressed: () async { final u = Uri.tryParse(n.link); if (u != null) await launchUrl(u, mode: LaunchMode.externalApplication); }, icon: const Icon(Icons.open_in_new), label: const Text('Ler notícia na fonte'))),
-      ]))));
+      builder: (ctx) => SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(22, 16, 22, 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(child: Container(width: 42, height: 4, decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(4)))),
+              const SizedBox(height: 18),
+              FutureBuilder<_Previa>(
+                future: _previa(n),
+                builder: (_, s) {
+                  final img = s.data?.imagem;
+                  if (img == null) return const SizedBox.shrink();
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 16),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(16),
+                      child: AspectRatio(
+                        aspectRatio: 16 / 9,
+                        child: Image.network(img, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const SizedBox.shrink()),
+                      ),
+                    ),
+                  );
+                },
+              ),
+              _tagPill(n.categoria),
+              const SizedBox(height: 12),
+              Text(n.titulo, style: const TextStyle(fontSize: 21, height: 1.25, fontWeight: FontWeight.w800, color: Colors.white)),
+              const SizedBox(height: 12),
+              Text('${n.fonte}  •  ${_tempo(n.data)}', style: const TextStyle(color: Colors.white54, fontSize: 12)),
+              FutureBuilder<_Previa>(
+                future: _previa(n),
+                builder: (_, s) {
+                  final texto = s.data?.texto ?? (n.resumo.isNotEmpty ? n.resumo : null);
+                  if (texto == null) {
+                    if (s.connectionState != ConnectionState.done) {
+                      return const Padding(
+                        padding: EdgeInsets.only(top: 16),
+                        child: LinearProgressIndicator(minHeight: 2, color: _azulNoticias, backgroundColor: Colors.white10),
+                      );
+                    }
+                    return const SizedBox.shrink();
+                  }
+                  return Padding(
+                    padding: const EdgeInsets.only(top: 16),
+                    child: Text(texto, style: const TextStyle(color: Colors.white70, height: 1.45)),
+                  );
+                },
+              ),
+              const SizedBox(height: 20),
+              const Text('Você será direcionado à publicação original para ler a matéria completa.', style: TextStyle(color: Colors.white54, fontSize: 12)),
+              const SizedBox(height: 16),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: const Color(0xFF0A57E8),
+                    foregroundColor: Colors.white,
+                    iconColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                  ),
+                  onPressed: () async {
+                    final u = Uri.tryParse(n.link);
+                    if (u != null) await launchUrl(u, mode: LaunchMode.externalApplication);
+                  },
+                  icon: const Icon(Icons.open_in_new, color: Colors.white),
+                  label: const Text('Ler notícia na fonte', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _tagPill(String s) => Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6), decoration: BoxDecoration(color: _azulNoticias.withOpacity(.16), borderRadius: BorderRadius.circular(20), border: Border.all(color: _azulNoticias.withOpacity(.45))), child: Text(s.toUpperCase(), style: const TextStyle(color: Color(0xFF69B5FF), fontSize: 10, letterSpacing: 1.1, fontWeight: FontWeight.w800)));
 
-  Widget _destaque(Noticia n) => GestureDetector(onTap: () => _abrir(n), child: Container(height: 220, decoration: BoxDecoration(borderRadius: BorderRadius.circular(22), gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF123B68), Color(0xFF101827), Color(0xFF080D17)]), border: Border.all(color: _azulNoticias.withOpacity(.42)), boxShadow: [BoxShadow(color: _azulNoticias.withOpacity(.12), blurRadius: 22)]), child: Stack(children: [Positioned(right: -12, top: 2, child: Icon(Icons.fitness_center, size: 170, color: Colors.white.withOpacity(.055))), Positioned(left: 18, right: 18, bottom: 18, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [_tagPill(n.categoria), const SizedBox(height: 12), Text(n.titulo, maxLines: 3, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 19, height: 1.2, fontWeight: FontWeight.w800)), const SizedBox(height: 10), Text('${n.internacional ? 'INTERNACIONAL' : n.fonte.toUpperCase()}  •  ${_tempo(n.data)}', style: const TextStyle(color: Colors.white60, fontSize: 10, letterSpacing: .7))]))])));
+  Widget _fundoDestaque(Noticia n) => FutureBuilder<_Previa>(
+        future: _previa(n),
+        builder: (_, s) {
+          final img = s.data?.imagem;
+          if (img == null) {
+            return Stack(children: [Positioned(right: -12, top: 2, child: Icon(Icons.fitness_center, size: 170, color: Colors.white.withOpacity(.055)))]);
+          }
+          return Stack(fit: StackFit.expand, children: [
+            Image.network(img, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const SizedBox.shrink()),
+            const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, stops: [0.2, 1.0], colors: [Color(0x33080D17), Color(0xF2080D17)]))),
+          ]);
+        },
+      );
 
-  Widget _cartao(Noticia n) => InkWell(onTap: () => _abrir(n), borderRadius: BorderRadius.circular(18), child: Container(margin: const EdgeInsets.only(bottom: 12), padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: const Color(0xFF111927).withOpacity(.92), borderRadius: BorderRadius.circular(18), border: Border.all(color: Colors.white.withOpacity(.075))), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Container(width: 76, height: 82, decoration: BoxDecoration(borderRadius: BorderRadius.circular(13), gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF174B7D), Color(0xFF101827)])), child: Icon(n.categoria == 'Nutrição' ? Icons.restaurant : n.categoria == 'Saúde' ? Icons.favorite : Icons.fitness_center, color: Colors.white70, size: 30)), const SizedBox(width: 13), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [_tagPill(n.categoria), const SizedBox(height: 8), Text(n.titulo, maxLines: 3, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, height: 1.25, fontSize: 14)), const SizedBox(height: 8), Text('${n.fonte}  •  ${_tempo(n.data)}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white54, fontSize: 10))])), IconButton(onPressed: () => setState(() { if (!_favoritas.add(n.link)) _favoritas.remove(n.link); }), icon: Icon(_favoritas.contains(n.link) ? Icons.bookmark : Icons.bookmark_border, color: _favoritas.contains(n.link) ? _azulNoticias : Colors.white54, size: 20))])));
+  Widget _miniatura(Noticia n) {
+    final icone = Center(child: Icon(n.categoria == 'Nutrição' ? Icons.restaurant : n.categoria == 'Saúde' ? Icons.favorite : Icons.fitness_center, color: Colors.white70, size: 30));
+    return Container(
+      width: 76,
+      height: 82,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(13), gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF174B7D), Color(0xFF101827)])),
+      child: FutureBuilder<_Previa>(
+        future: _previa(n),
+        builder: (_, s) {
+          final img = s.data?.imagem;
+          if (img == null) return icone;
+          return Image.network(img, width: 76, height: 82, fit: BoxFit.cover, errorBuilder: (_, __, ___) => icone);
+        },
+      ),
+    );
+  }
+
+  Widget _destaque(Noticia n) => GestureDetector(onTap: () => _abrir(n), child: Container(height: 220, clipBehavior: Clip.antiAlias, decoration: BoxDecoration(borderRadius: BorderRadius.circular(22), gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF123B68), Color(0xFF101827), Color(0xFF080D17)]), border: Border.all(color: _azulNoticias.withOpacity(.42)), boxShadow: [BoxShadow(color: _azulNoticias.withOpacity(.12), blurRadius: 22)]), child: Stack(children: [Positioned.fill(child: _fundoDestaque(n)), Positioned(left: 18, right: 18, bottom: 18, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [_tagPill(n.categoria), const SizedBox(height: 12), Text(n.titulo, maxLines: 3, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 19, height: 1.2, fontWeight: FontWeight.w800)), const SizedBox(height: 10), Text('${n.internacional ? 'INTERNACIONAL' : n.fonte.toUpperCase()}  •  ${_tempo(n.data)}', style: const TextStyle(color: Colors.white60, fontSize: 10, letterSpacing: .7))]))])));
+
+  Widget _cartao(Noticia n) => InkWell(onTap: () => _abrir(n), borderRadius: BorderRadius.circular(18), child: Container(margin: const EdgeInsets.only(bottom: 12), padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: const Color(0xFF111927).withOpacity(.92), borderRadius: BorderRadius.circular(18), border: Border.all(color: Colors.white.withOpacity(.075))), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [_miniatura(n), const SizedBox(width: 13), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [_tagPill(n.categoria), const SizedBox(height: 8), Text(n.titulo, maxLines: 3, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, height: 1.25, fontSize: 14)), const SizedBox(height: 8), Text('${n.fonte}  •  ${_tempo(n.data)}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white54, fontSize: 10))])), IconButton(onPressed: () => setState(() { if (!_favoritas.add(n.link)) _favoritas.remove(n.link); }), icon: Icon(_favoritas.contains(n.link) ? Icons.bookmark : Icons.bookmark_border, color: _favoritas.contains(n.link) ? _azulNoticias : Colors.white54, size: 20))])));
 
   @override
   Widget build(BuildContext context) {
