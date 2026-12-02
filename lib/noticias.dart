@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
 
+import 'telas.dart' show titulo;
+
 const _azulNoticias = Color(0xFF168BFF);
 const _fundoNoticias = Color(0xFF080D17);
 
@@ -356,9 +358,8 @@ class _NoticiasTelaState extends State<NoticiasTela> {
     final lista = _filtradas;
     return Scaffold(backgroundColor: _fundoNoticias, body: SafeArea(child: RefreshIndicator(color: _azulNoticias, onRefresh: _buscar, child: CustomScrollView(physics: const AlwaysScrollableScrollPhysics(), slivers: [
       SliverPadding(padding: const EdgeInsets.fromLTRB(18, 16, 18, 120), sliver: SliverList(delegate: SliverChildListDelegate([
-        Row(children: [Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [const Text('CENTRAL FITNESS', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 23, letterSpacing: .4)), const SizedBox(height: 4), Text('Notícias, ciência e novidades do mundo fitness', style: TextStyle(color: Colors.white.withOpacity(.56), fontSize: 11))])), const SizedBox(width: 62)]),
-        Align(alignment: Alignment.centerRight, child: TextButton.icon(onPressed: _buscar, icon: const Icon(Icons.refresh, size: 16), label: const Text('Atualizar'), style: TextButton.styleFrom(foregroundColor: const Color(0xFF69B5FF)))),
-        const SizedBox(height: 22), if (_carregando) const Center(child: Padding(padding: EdgeInsets.all(30), child: CircularProgressIndicator(color: _azulNoticias)))
+        Row(children: [Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('Central Fitness', style: titulo(36)), const SizedBox(height: 4), Text('Notícias, ciência e novidades do mundo fitness', style: TextStyle(color: Colors.white.withOpacity(.56), fontSize: 11))])), const SizedBox(width: 62)]),
+        const SizedBox(height: 14), if (_carregando) const Center(child: Padding(padding: EdgeInsets.all(30), child: CircularProgressIndicator(color: _azulNoticias)))
         else if (_erro != null) Container(padding: const EdgeInsets.all(18), decoration: BoxDecoration(color: const Color(0xFF111927), borderRadius: BorderRadius.circular(18)), child: Column(children: [const Icon(Icons.wifi_off, color: Colors.white54, size: 30), const SizedBox(height: 8), Text(_erro!, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white70)), TextButton.icon(onPressed: _buscar, icon: const Icon(Icons.refresh), label: const Text('Tentar novamente'))]))
         else if (_noticias.isNotEmpty) ...[_destaque(_noticias.first), const SizedBox(height: 22)]
         else const Text('Nenhuma notícia encontrada no momento.', style: TextStyle(color: Colors.white70)),
