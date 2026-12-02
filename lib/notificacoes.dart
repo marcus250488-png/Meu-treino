@@ -142,6 +142,8 @@ class Notificacoes {
           quando,
           det,
           androidScheduleMode: modo,
+          uiLocalNotificationDateInterpretation:
+              UILocalNotificationDateInterpretation.absoluteTime,
           matchDateTimeComponents: repetir,
         );
     try {
