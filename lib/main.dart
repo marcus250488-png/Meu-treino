@@ -166,38 +166,38 @@ class _ShellEstado extends State<Shell>
 
   Widget _btn(int n, IconData icone, String rotulo) {
     final sel = i == n;
+    final w = _compacto ? 36.0 : 42.0;
+    final h = _compacto ? 34.0 : 38.0;
     return Semantics(
       label: rotulo,
       button: true,
       child: GestureDetector(
         onTap: () => _ir(n),
-        child: AnimatedBuilder(
-          animation: _pulso,
-          builder: (context, child) {
-            final t = sel ? _pulso.value : 0.0;
-            final escala = sel ? 1.0 + (0.055 * t) : 1.0;
-            final corpo = AnimatedContainer(
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            AnimatedContainer(
               duration: const Duration(milliseconds: 220),
-              width: _compacto ? 36 : 42,
-              height: _compacto ? 34 : 38,
+              width: w,
+              height: h,
               decoration: BoxDecoration(
-                color: sel ? branco(.18 + (.05 * t)) : Colors.transparent,
+                color: sel ? branco(.18) : Colors.transparent,
                 borderRadius: BorderRadius.circular(30),
               ),
-              child: child,
-            );
-            return Transform.scale(
-              scale: escala,
-              child: sel
-                  ? AnelBrilho(
-                      cor: Colors.white,
-                      raio: 30,
-                      intensidade: 0.4,
-                      child: corpo)
-                  : corpo,
-            );
-          },
-          child: Icon(icone, size: _compacto ? 17 : 18, color: sel ? Colors.white : kMudo),
+              child: Icon(icone,
+                  size: _compacto ? 17 : 18,
+                  color: sel ? Colors.white : kMudo),
+            ),
+            // Mesmo brilho da marca d'água, percorrendo o contorno do retângulo.
+            if (sel)
+              IgnorePointer(
+                child: SizedBox(
+                  width: w,
+                  height: h,
+                  child: BrilhoRetangulo(key: ValueKey('brilho$n')),
+                ),
+              ),
+          ],
         ),
       ),
     );
@@ -419,4 +419,92 @@ class _BrilhoContorno extends CustomPainter {
 
   @override
   bool shouldRepaint(_BrilhoContorno o) => o.v != v;
+}
+
+
+/// Ponto brilhante que percorre o contorno de um retângulo arredondado
+/// (mesmo efeito e ritmo da marca d'água), usado no item selecionado do rodapé.
+class BrilhoRetangulo extends StatefulWidget {
+  const BrilhoRetangulo({super.key});
+  @override
+  State<BrilhoRetangulo> createState() => _BrilhoRetanguloEstado();
+}
+
+class _BrilhoRetanguloEstado extends State<BrilhoRetangulo>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _ctl = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 4000),
+  )..repeat();
+
+  @override
+  void dispose() {
+    _ctl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => RepaintBoundary(
+        child: AnimatedBuilder(
+          animation: _ctl,
+          builder: (_, __) =>
+              CustomPaint(painter: _BrilhoRetanguloPainter(_ctl.value)),
+        ),
+      );
+}
+
+class _BrilhoRetanguloPainter extends CustomPainter {
+  final double v;
+  _BrilhoRetanguloPainter(this.v);
+
+  static const double _fracPercurso = .33;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (v >= _fracPercurso) return;
+    final t = v / _fracPercurso;
+    final fade = t < .12 ? t / .12 : (t > .6 ? (1 - t) / .4 : 1.0);
+    if (fade <= 0) return;
+    final r = size.height / 2;
+    final path = Path()
+      ..addRRect(RRect.fromRectAndRadius(
+          (Offset.zero & size).deflate(.5), Radius.circular(r)));
+    final metrica = path.computeMetrics().first;
+    final total = metrica.length;
+    final cauda = total * .22;
+    Offset ponto(double d) {
+      final k = ((d % total) + total) % total;
+      return metrica.getTangentForOffset(k)!.position;
+    }
+
+    final cabeca = t * total;
+    const passos = 22;
+    for (var j = passos; j >= 1; j--) {
+      final a = ponto(cabeca - cauda * j / passos);
+      final b = ponto(cabeca - cauda * (j - 1) / passos);
+      final f = 1 - j / passos;
+      canvas.drawLine(
+        a,
+        b,
+        Paint()
+          ..color = Color.fromRGBO(190, 215, 255, .6 * f * f * fade)
+          ..strokeWidth = 1.0 + 1.2 * f
+          ..strokeCap = StrokeCap.round
+          ..style = PaintingStyle.stroke,
+      );
+    }
+    final c = ponto(cabeca);
+    canvas.drawCircle(
+      c,
+      4,
+      Paint()
+        ..color = Color.fromRGBO(120, 170, 255, .4 * fade)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
+    );
+    canvas.drawCircle(
+        c, 1.7, Paint()..color = Color.fromRGBO(255, 255, 255, .9 * fade));
+  }
+
+  @override
+  bool shouldRepaint(_BrilhoRetanguloPainter o) => o.v != v;
 }
