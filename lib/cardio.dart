@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'state.dart';
 import 'telas.dart';
 
@@ -48,12 +50,90 @@ class _CardioEstado extends State<CardioTela> {
   double _vel = 8.0, _inc = 0.0;
   double _kmAcum = 0, _kcalAcum = 0;
   DateTime? _ultTick;
+  DateTime? _dia;
+  // Sessão em andamento guardada no aparelho: sair da tela, bloquear o celular
+  // ou fechar o app não zera o cardio.
+  static const _chave = 'cardio_ativo_v1';
+  SharedPreferences? _prefs;
+  bool _encerrado = false;
+  DateTime _ultSalvo = DateTime.fromMillisecondsSinceEpoch(0);
+
+  @override
+  void setState(VoidCallback fn) {
+    super.setState(fn);
+    if (DateTime.now().difference(_ultSalvo).inMilliseconds > 2000) _salvar();
+  }
+
+  void _salvar() {
+    final p = _prefs;
+    if (p == null || _encerrado) return;
+    _ultSalvo = DateTime.now();
+    if (!_rodando && _acumMs == 0) {
+      p.remove(_chave);
+      return;
+    }
+    p.setString(
+      _chave,
+      jsonEncode({
+        'mod': _mod,
+        'int': _int,
+        'meta': _meta,
+        'acumMs': _acumMs,
+        'ini': _ini?.millisecondsSinceEpoch,
+        'rodando': _rodando,
+        'vel': _vel,
+        'inc': _inc,
+        'kmAcum': _kmAcum,
+        'kcalAcum': _kcalAcum,
+        'ult': _ultTick?.millisecondsSinceEpoch,
+        'metaAvisada': _metaAvisada,
+        'dia': _dia?.toIso8601String(),
+      }),
+    );
+  }
+
+  Future<void> _carregar() async {
+    final p = await SharedPreferences.getInstance();
+    _prefs = p;
+    final s = p.getString(_chave);
+    if (s == null || !mounted) return;
+    try {
+      final m = jsonDecode(s) as Map<String, dynamic>;
+      DateTime? ms(Object? v) =>
+          v == null ? null : DateTime.fromMillisecondsSinceEpoch(v as int);
+      setState(() {
+        _mod = (m['mod'] as int).clamp(0, _mods.length - 1);
+        _int = (m['int'] as int).clamp(0, _intensNomes.length - 1);
+        _meta = m['meta'] as int?;
+        _acumMs = m['acumMs'] as int;
+        _ini = ms(m['ini']);
+        _rodando = m['rodando'] as bool;
+        _vel = (m['vel'] as num).toDouble();
+        _inc = (m['inc'] as num).toDouble();
+        _kmAcum = (m['kmAcum'] as num).toDouble();
+        _kcalAcum = (m['kcalAcum'] as num).toDouble();
+        _ultTick = ms(m['ult']);
+        _metaAvisada = m['metaAvisada'] as bool? ?? false;
+        final d = m['dia'] as String?;
+        _dia = d == null ? null : DateTime.tryParse(d);
+      });
+    } catch (_) {
+      p.remove(_chave);
+    }
+  }
+
+  void _encerrar() {
+    _encerrado = true;
+    _prefs?.remove(_chave);
+  }
 
   bool get _ehEsteira => _mod == 0 || _mod == 1;
 
   @override
   void initState() {
     super.initState();
+    _dia = widget.dia;
+    _carregar();
     _t = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted || !_rodando) return;
       _acumula();
@@ -64,6 +144,7 @@ class _CardioEstado extends State<CardioTela> {
 
   @override
   void dispose() {
+    _salvar();
     _t?.cancel();
     _km.dispose();
     _fc.dispose();
@@ -148,6 +229,7 @@ class _CardioEstado extends State<CardioTela> {
       _ultTick = DateTime.now();
       _rodando = true;
     });
+    _salvar();
   }
 
   void _pausar() {
@@ -156,6 +238,7 @@ class _CardioEstado extends State<CardioTela> {
       _acumMs += DateTime.now().difference(_ini!).inMilliseconds;
     }
     setState(() => _rodando = false);
+    _salvar();
   }
 
   Future<void> _finalizar() async {
@@ -219,6 +302,7 @@ class _CardioEstado extends State<CardioTela> {
     );
     if (!mounted) return;
     if (r == 'descartar') {
+      _encerrar();
       Navigator.of(context).popUntil((x) => x.isFirst);
       return;
     }
@@ -229,7 +313,7 @@ class _CardioEstado extends State<CardioTela> {
     final nome = _mods[_mod].nome;
     final msg = ScaffoldMessenger.of(context);
     final agora = DateTime.now();
-    final d = widget.dia;
+    final d = _dia;
     final quando = d == null
         ? agora
         : DateTime(d.year, d.month, d.day, agora.hour, agora.minute, agora.second);
@@ -248,6 +332,7 @@ class _CardioEstado extends State<CardioTela> {
       kcal: (kcalDigitada != null && kcalDigitada > 0) ? kcalDigitada : _kcalDe(seg),
       fc: (fc != null && fc > 0) ? fc : null,
     ));
+    _encerrar();
     msg.showSnackBar(const SnackBar(content: Text('Cardio salvo no histórico!')));
     if (!mounted) return;
     Navigator.of(context).popUntil((x) => x.isFirst);

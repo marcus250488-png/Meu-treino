@@ -1152,12 +1152,7 @@ class _InicioEstado extends State<InicioTela> {
       child: Stack(
         children: [
           if (foto != null) ...[
-            // Foto um pouco mais baixa para liberar a faixa de cima ao selo.
-            Positioned(
-              top: 34,
-              left: 0,
-              right: 0,
-              bottom: 0,
+            Positioned.fill(
               child: Image.asset(
                 fotoAsset(foto),
                 fit: BoxFit.cover,
