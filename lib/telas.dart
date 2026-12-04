@@ -27,6 +27,8 @@ import 'dialogos.dart';
 import 'banco.dart';
 import 'insights.dart';
 import 'notificacoes.dart';
+import 'periodizacao.dart';
+import 'spotify_player.dart';
 
 const kAzul = Color(0xFF0050E6);
 const kSuperf = Color(0xFF1C1C1E);
@@ -708,6 +710,7 @@ class _InicioEstado extends State<InicioTela> {
               const SizedBox(height: 14),
               const RecuperacaoCard(),
               const PlatoCard(),
+              const PeriodizacaoCard(),
               const ResumoSemanaCard(),
               const SizedBox(height: 14),
               const PassosCard(),
@@ -1239,6 +1242,116 @@ const _diasLongos = [
 String _nomeDia(DateTime d) => _diasLongos[d.weekday % 7];
 
 // ---------- Detalhe do treino ----------
+/// Indicador da fase atual do bloco de treino (progressão ou deload),
+/// com aviso quando o app detecta queda de carga ou volume.
+class PeriodizacaoCard extends StatelessWidget {
+  const PeriodizacaoCard({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: app,
+      builder: (context, _) {
+        final fase = Periodizacao.faseAtual(app);
+        final precisa = Periodizacao.precisaDeload(app);
+        return Padding(
+          padding: const EdgeInsets.only(top: 14),
+          child: Vidro(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      width: 46,
+                      height: 46,
+                      decoration: BoxDecoration(
+                        color: (fase.deload ? Colors.amber : kAzul)
+                            .withOpacity(.2),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Icon(
+                          fase.deload
+                              ? Icons.battery_charging_full
+                              : Icons.calendar_month,
+                          color: fase.deload ? Colors.amber : kAzul),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Bloco de treino • ${fase.nome}',
+                              style: titulo(20)),
+                          const SizedBox(height: 2),
+                          Text(
+                              'Semana ${fase.semanaNoBloco} de 4 • ${fase.descricao}',
+                              style: const TextStyle(
+                                  color: kMudo, fontSize: 13)),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                if (precisa && !fase.deload) ...[
+                  const SizedBox(height: 10),
+                  const Text(
+                      'Sinais de queda de carga ou volume: considere antecipar a semana leve, com cargas perto de 60% do normal.',
+                      style: TextStyle(
+                          color: Colors.amberAccent, fontSize: 13)),
+                ],
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Cartão de sugestão de semana leve no topo da tela do treino do dia.
+class DeloadSugestaoCard extends StatelessWidget {
+  const DeloadSugestaoCard({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final fase = Periodizacao.faseAtual(app);
+    return Vidro(
+      raio: 20,
+      child: Row(
+        children: [
+          Container(
+            width: 46,
+            height: 46,
+            decoration: BoxDecoration(
+              color: Colors.amber.withOpacity(.2),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: const Icon(Icons.battery_charging_full,
+                color: Colors.amber),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Semana leve sugerida', style: titulo(20)),
+                const SizedBox(height: 2),
+                Text(
+                  fase.deload
+                      ? 'Você está na semana de deload do bloco: treine com cerca de 60% das cargas habituais.'
+                      : 'Queda de carga ou volume nas últimas 2 semanas. Vale antecipar o deload: cerca de 60% das cargas habituais hoje.',
+                  style: const TextStyle(color: kMudo, fontSize: 13),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class TreinoTela extends StatefulWidget {
   final Dia dia;
   /// Data em que este treino cai (com os ajustes de "não fui treinar").
@@ -1314,6 +1427,12 @@ class _TreinoTelaEstado extends State<TreinoTela> {
             _cabecalho(resumo),
             const SizedBox(height: 12),
             _blocoAquecimento(),
+            if (Periodizacao.precisaDeload(app) ||
+                Periodizacao.faseAtual(app).deload)
+              const Padding(
+                padding: EdgeInsets.only(bottom: 12),
+                child: DeloadSugestaoCard(),
+              ),
             if (faltam > 1)
               const Padding(
                 padding: EdgeInsets.only(left: 4, bottom: 8),
@@ -1654,6 +1773,7 @@ class _TreinoTelaEstado extends State<TreinoTela> {
     final ultimas = app.ultimasCargas(nome);
     final ultimasReps = app.ultimasReps(nome);
     final sugerida = app.sugestaoCarga(nome, it.series);
+    final rm = app.umRM(nome);
     return ReorderableDelayedDragStartListener(
       key: ObjectKey(it),
       index: i,
@@ -1712,6 +1832,10 @@ class _TreinoTelaEstado extends State<TreinoTela> {
                                       : 'Mantenha ${fmtNum(sugerida.carga)} kg hoje',
                               style:
                                   const TextStyle(color: kAzul, fontSize: 13)),
+                        if (rm != null)
+                          Text('1RM est.: ${fmtNum(rm)} kg',
+                              style: const TextStyle(
+                                  color: kMudo, fontSize: 12)),
                       ],
                     ],
                   ),
@@ -2910,8 +3034,11 @@ class _RunEstado extends State<RunTela> with WidgetsBindingObserver {
       );
     }
     final nome = app.ex(it.exId)?.nome ?? it.nome;
+    final rm = app.umRM(nome);
+    final rmSugerida = rm == null ? null : app.cargaSugerida1RM(nome);
     final prox = _fila.length > 1 ? widget.dia.itens[_fila[1]] : null;
     return Scaffold(
+      bottomNavigationBar: const SpotifyMiniPlayer(),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(16),
@@ -2958,6 +3085,17 @@ class _RunEstado extends State<RunTela> with WidgetsBindingObserver {
                   Text(
                       '${it.grupo} • exercício ${ei + 1} de ${widget.dia.itens.length}',
                       style: const TextStyle(color: kMudo)),
+                  if (rm != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Text(
+                          '1RM est.: ${fmtNum(rm)} kg'
+                          '${rmSugerida != null ? ' • sugerido: ${fmtNum(rmSugerida)} kg' : ''}',
+                          style: const TextStyle(
+                              color: kAzul,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600)),
+                    ),
                   if (_recordes.contains(it.exId))
                     Padding(
                       padding: const EdgeInsets.only(top: 8),

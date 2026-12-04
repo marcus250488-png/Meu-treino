@@ -1,7 +1,7 @@
 name: treino_app
 description: Meu treino - Fase 2
 publish_to: none
-version: 1.14.45+84
+version: 1.14.46+85
 environment:
   sdk: '>=3.3.0 <4.0.0'
 dependencies:
@@ -28,6 +28,7 @@ dependencies:
   cross_file: '>=0.3.4'
   url_launcher: '>=6.2.0'
   youtube_player_iframe: '>=5.1.0'
+  spotify_sdk: '>=2.0.0 <4.0.0'
 dev_dependencies:
   flutter_test:
     sdk: flutter

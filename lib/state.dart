@@ -2497,6 +2497,48 @@ class AppState extends ChangeNotifier {
     return r;
   }
 
+  /// 1RM estimado (fórmula de Epley: carga × (1 + reps/30)) da melhor
+  /// série já registrada para este exercício. Usa as repetições reais de
+  /// cada série quando salvas; senão, a média do campo de reps. Séries
+  /// do método crescente (3-4-5-6-7) não entram, porque usam carga leve.
+  /// null = sem carga registrada.
+  double? umRM(String nome) {
+    double? melhor;
+    for (final s in sessoes) {
+      for (final m in s.detalhes ?? const <Map<String, dynamic>>[]) {
+        if (m['nome'] != nome) continue;
+        if (m['cresc'] == true) continue;
+        final cargas = _cargasDe(m);
+        if (cargas.isEmpty) continue;
+        final repsSerie = '${m['reps'] ?? ''}'
+            .split('/')
+            .map((t) => int.tryParse(t.trim()) ?? 0)
+            .toList();
+        for (var i = 0; i < cargas.length; i++) {
+          final c = cargas[i];
+          if (c <= 0) continue;
+          final reps = i < repsSerie.length && repsSerie[i] > 0
+              ? repsSerie[i].toDouble()
+              : repsMedio('${m['reps'] ?? ''}');
+          if (reps <= 0) continue;
+          final v = c * (1 + reps / 30);
+          if (melhor == null || v > melhor) melhor = v;
+        }
+      }
+    }
+    return melhor;
+  }
+
+  /// Carga sugerida para a próxima sessão a partir do 1RM estimado
+  /// (75% do 1RM, arredondada para o passo disponível: 2,5 kg a partir
+  /// de 20 kg, 1 kg abaixo disso). null = sem 1RM estimado.
+  double? cargaSugerida1RM(String nome) {
+    final rm = umRM(nome);
+    if (rm == null || rm <= 0) return null;
+    final passo = rm >= 20 ? 2.5 : 1.0;
+    return ((rm * 0.75) / passo).round() * passo;
+  }
+
   /// Registro mais recente deste exercício (cargas e RPE).
   Map<String, dynamic>? _ultimoRegistro(String nome) {
     Map<String, dynamic>? achado;
