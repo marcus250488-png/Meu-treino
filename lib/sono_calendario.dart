@@ -1,12 +1,15 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'state.dart';
 import 'extras.dart';
 
-/// Mesma fonte dos títulos do resto do app (Barlow Condensed).
-TextStyle _fonteTitulo(double s) => GoogleFonts.barlowCondensed(
-    fontSize: s, fontWeight: FontWeight.w700, color: Colors.white);
+/// Fonte Typo Round Bold, alinhada aos demais títulos do aplicativo.
+TextStyle _fonteTitulo(double s) => TextStyle(
+    fontFamily: 'TypoRound',
+    fontSize: s,
+    fontWeight: FontWeight.w700,
+    color: Colors.white,
+  );
 
 class SonoCalendarioTela extends StatefulWidget {
   const SonoCalendarioTela({super.key});

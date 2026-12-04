@@ -27,6 +27,7 @@ class TreinoApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
+        fontFamily: 'TypoRound',
         brightness: Brightness.dark,
         pageTransitionsTheme: kTransicoes,
         chipTheme: ChipThemeData(

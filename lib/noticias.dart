@@ -36,9 +36,32 @@ class _NoticiasTelaState extends State<NoticiasTela> {
   String? _erro;
   List<Noticia> _noticias = [];
   final Set<String> _favoritas = {};
+  Timer? _timerDestaque;
+  Timer? _timerAtualizacao;
+  int _indiceDestaque = 0;
+  bool _atualizando = false;
 
   @override
-  void initState() { super.initState(); _buscar(); }
+  void initState() {
+    super.initState();
+    _buscar();
+    // O destaque troca como um painel de notícias de TV.
+    _timerDestaque = Timer.periodic(const Duration(seconds: 5), (_) {
+      if (!mounted || _noticias.length < 2) return;
+      setState(() => _indiceDestaque = (_indiceDestaque + 1) % _noticias.length);
+    });
+    // Atualiza os feeds automaticamente sem interromper a leitura.
+    _timerAtualizacao = Timer.periodic(const Duration(minutes: 5), (_) {
+      _buscar(silenciosa: true);
+    });
+  }
+
+  @override
+  void dispose() {
+    _timerDestaque?.cancel();
+    _timerAtualizacao?.cancel();
+    super.dispose();
+  }
 
   String _limpar(String s) {
     // O texto do RSS vem com o HTML escapado (&lt;a href=...&gt;): primeiro
@@ -64,7 +87,7 @@ class _NoticiasTelaState extends State<NoticiasTela> {
   }
 
   Future<List<Noticia>> _feed(String termo, String categoria, bool internacional) async {
-    final q = Uri.encodeComponent(termo);
+    final q = Uri.encodeComponent('$termo when:2d');
     final uri = Uri.parse('https://news.google.com/rss/search?q=$q&hl=pt-BR&gl=BR&ceid=BR:pt-419');
     final r = await http.get(uri, headers: {'User-Agent':'MeuTreino/1.0'}).timeout(const Duration(seconds: 14));
     if (r.statusCode != 200) throw Exception('Não foi possível consultar as notícias agora.');
@@ -202,8 +225,12 @@ class _NoticiasTelaState extends State<NoticiasTela> {
     }
   }
 
-  Future<void> _buscar() async {
-    setState(() { _carregando = true; _erro = null; });
+  Future<void> _buscar({bool silenciosa = false}) async {
+    if (_atualizando) return;
+    _atualizando = true;
+    if (!silenciosa || _noticias.isEmpty) {
+      if (mounted) setState(() { _carregando = true; _erro = null; });
+    }
     try {
       final feeds = await Future.wait([
         _feed('fitness musculação academia treino hipertrofia', 'Musculação', false),
@@ -214,12 +241,28 @@ class _NoticiasTelaState extends State<NoticiasTela> {
       final todos = feeds.expand((e) => e).toList();
       final vistos = <String>{};
       todos.removeWhere((n) => !vistos.add(n.link));
+
+      // Evita matérias antigas: mantém apenas notícias publicadas nas últimas 48 horas.
+      final limite = DateTime.now().subtract(const Duration(hours: 48));
+      todos.removeWhere((n) => n.data != null && n.data!.toLocal().isBefore(limite));
       todos.sort((a,b) => (b.data ?? DateTime(2000)).compareTo(a.data ?? DateTime(2000)));
       if (!mounted) return;
-      setState(() { _noticias = todos; _carregando = false; });
+      setState(() {
+        _noticias = todos;
+        _indiceDestaque = 0;
+        _carregando = false;
+        _erro = todos.isEmpty ? 'Nenhuma notícia recente encontrada. Tente atualizar novamente.' : null;
+      });
     } catch (e) {
       if (!mounted) return;
-      setState(() { _erro = 'Não foi possível carregar as notícias. Verifique sua conexão e tente novamente.'; _carregando = false; });
+      setState(() {
+        _erro = _noticias.isEmpty
+            ? 'Não foi possível carregar as notícias. Verifique sua conexão e tente novamente.'
+            : null;
+        _carregando = false;
+      });
+    } finally {
+      _atualizando = false;
     }
   }
 
@@ -349,7 +392,39 @@ class _NoticiasTelaState extends State<NoticiasTela> {
     );
   }
 
-  Widget _destaque(Noticia n) => GestureDetector(onTap: () => _abrir(n), child: Container(height: 220, clipBehavior: Clip.antiAlias, decoration: BoxDecoration(borderRadius: BorderRadius.circular(22), gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF123B68), Color(0xFF101827), Color(0xFF080D17)]), boxShadow: [BoxShadow(color: _azulNoticias.withOpacity(.12), blurRadius: 22)]), foregroundDecoration: BoxDecoration(borderRadius: BorderRadius.circular(22), border: Border.all(color: _azulNoticias.withOpacity(.42))), child: Stack(children: [Positioned.fill(child: _fundoDestaque(n)), Positioned(left: 18, right: 18, bottom: 18, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [_tagPill(n.categoria), const SizedBox(height: 12), Text(n.titulo, maxLines: 3, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 19, height: 1.2, fontWeight: FontWeight.w800)), const SizedBox(height: 10), Text('${n.internacional ? 'INTERNACIONAL' : n.fonte.toUpperCase()}  •  ${_tempo(n.data)}', style: const TextStyle(color: Colors.white60, fontSize: 10, letterSpacing: .7))]))])));
+  Widget _destaque(Noticia n, {Key? key}) => GestureDetector(
+    key: key,
+    onTap: () => _abrir(n),
+    child: Container(
+      height: 220,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(22),
+        gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
+          colors: [Color(0xFF182332), Color(0xFF101827), Color(0xFF080D17)]),
+        boxShadow: [BoxShadow(color: Colors.black.withOpacity(.18), blurRadius: 18)],
+      ),
+      foregroundDecoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: const Color(0xFF303846), width: 1.2),
+      ),
+      child: Stack(children: [
+        Positioned.fill(child: _fundoDestaque(n)),
+        Positioned(left: 18, right: 18, bottom: 18, child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _tagPill(n.categoria),
+            const SizedBox(height: 12),
+            Text(n.titulo, maxLines: 3, overflow: TextOverflow.ellipsis,
+              style: const TextStyle(color: Colors.white, fontSize: 19, height: 1.2, fontWeight: FontWeight.w800)),
+            const SizedBox(height: 10),
+            Text('${n.internacional ? 'INTERNACIONAL' : n.fonte.toUpperCase()}  •  ${_tempo(n.data)}',
+              style: const TextStyle(color: Colors.white60, fontSize: 10, letterSpacing: .7)),
+          ],
+        )),
+      ]),
+    ),
+  );
 
   Widget _cartao(Noticia n) => InkWell(onTap: () => _abrir(n), borderRadius: BorderRadius.circular(18), child: Container(margin: const EdgeInsets.only(bottom: 12), padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: const Color(0xFF111927).withOpacity(.92), borderRadius: BorderRadius.circular(18), border: Border.all(color: Colors.white.withOpacity(.075))), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [_miniatura(n), const SizedBox(width: 13), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [_tagPill(n.categoria), const SizedBox(height: 8), Text(n.titulo, maxLines: 3, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, height: 1.25, fontSize: 14)), const SizedBox(height: 8), Text('${n.fonte}  •  ${_tempo(n.data)}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white54, fontSize: 10))])), IconButton(onPressed: () => setState(() { if (!_favoritas.add(n.link)) _favoritas.remove(n.link); }), icon: Icon(_favoritas.contains(n.link) ? Icons.bookmark : Icons.bookmark_border, color: _favoritas.contains(n.link) ? _azulNoticias : Colors.white54, size: 20))])));
 
@@ -358,14 +433,30 @@ class _NoticiasTelaState extends State<NoticiasTela> {
     final lista = _filtradas;
     return Scaffold(backgroundColor: _fundoNoticias, body: SafeArea(child: RefreshIndicator(color: _azulNoticias, onRefresh: _buscar, child: CustomScrollView(physics: const AlwaysScrollableScrollPhysics(), slivers: [
       SliverPadding(padding: const EdgeInsets.fromLTRB(18, 16, 18, 120), sliver: SliverList(delegate: SliverChildListDelegate([
-        Row(children: [Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('Central Fitness', style: titulo(36)), const SizedBox(height: 4), Text('Notícias, ciência e novidades do mundo fitness', style: TextStyle(color: Colors.white.withOpacity(.56), fontSize: 11))])), const SizedBox(width: 62)]),
+        Row(children: [Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('Central Fitness', style: titulo(36)), const SizedBox(height: 4), Text('Notícias, ciência e novidades do mundo fitness', style: TextStyle(color: Colors.white.withOpacity(.56), fontSize: 11)),
+          const SizedBox(height: 5),
+          const Text('Destaque troca a cada 5 s  •  Atualização automática a cada 5 min',
+            style: TextStyle(color: Colors.white38, fontSize: 9, letterSpacing: .2)),
+        ])), const SizedBox(width: 62)]),
         const SizedBox(height: 14), if (_carregando) const Center(child: Padding(padding: EdgeInsets.all(30), child: CircularProgressIndicator(color: _azulNoticias)))
         else if (_erro != null) Container(padding: const EdgeInsets.all(18), decoration: BoxDecoration(color: const Color(0xFF111927), borderRadius: BorderRadius.circular(18)), child: Column(children: [const Icon(Icons.wifi_off, color: Colors.white54, size: 30), const SizedBox(height: 8), Text(_erro!, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white70)), TextButton.icon(onPressed: _buscar, icon: const Icon(Icons.refresh), label: const Text('Tentar novamente'))]))
-        else if (_noticias.isNotEmpty) ...[_destaque(_noticias.first), const SizedBox(height: 22)]
+        else if (_noticias.isNotEmpty) ...[
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 650),
+            switchInCurve: Curves.easeInOut,
+            switchOutCurve: Curves.easeInOut,
+            child: _destaque(
+              _noticias[_indiceDestaque % _noticias.length],
+              key: ValueKey(_noticias[_indiceDestaque % _noticias.length].link),
+            ),
+          ),
+          const SizedBox(height: 22),
+        ]
         else const Text('Nenhuma notícia encontrada no momento.', style: TextStyle(color: Colors.white70)),
         SizedBox(height: 36, child: ListView.separated(scrollDirection: Axis.horizontal, itemCount: _categorias.length, separatorBuilder: (_,__) => const SizedBox(width: 8), itemBuilder: (_,i) { final c = _categorias[i]; final sel = c == _categoria; return ChoiceChip(label: Text(c), selected: sel, onSelected: (_) => setState(() => _categoria = c), selectedColor: _azulNoticias.withOpacity(.28), backgroundColor: const Color(0xFF151D2B), side: BorderSide(color: sel ? _azulNoticias : Colors.white12), labelStyle: TextStyle(color: sel ? Colors.white : Colors.white70, fontSize: 12, fontWeight: sel ? FontWeight.w700 : FontWeight.w500)); })),
         const SizedBox(height: 24), Row(children: [const Expanded(child: Text('Últimas notícias', style: TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w800))), Text('${lista.length} matérias', style: const TextStyle(color: Colors.white38, fontSize: 11))]), const SizedBox(height: 14),
-        if (!_carregando && _erro == null) ...lista.skip(_categoria == 'Todas' ? 1 : 0).take(30).map(_cartao),
+        if (!_carregando && _erro == null)
+          ...lista.where((n) => n.link != (_noticias.isEmpty ? null : _noticias[_indiceDestaque % _noticias.length].link)).take(30).map(_cartao),
         if (!_carregando && _erro == null && lista.isEmpty) const Padding(padding: EdgeInsets.all(24), child: Text('Não há matérias nesta categoria agora.', style: TextStyle(color: Colors.white54))),
         const SizedBox(height: 10), const Text('Notícias e links fornecidos por Google Notícias. As matérias completas permanecem nos sites das fontes originais.', style: TextStyle(color: Colors.white30, fontSize: 10, height: 1.4)),
       ])))

@@ -1,7 +1,7 @@
 name: treino_app
 description: Meu treino - Fase 2
 publish_to: none
-version: 1.14.44+83
+version: 1.14.45+84
 environment:
   sdk: '>=3.3.0 <4.0.0'
 dependencies:
@@ -44,3 +44,27 @@ flutter:
     - assets/videos/
     - assets/nutri/
     - assets/nutricao.json
+
+  fonts:
+    - family: TypoRound
+      fonts:
+        - asset: assets/fonts/Typo_Round_Thin_Demo.otf
+          weight: 100
+        - asset: assets/fonts/Typo_Round_Light_Demo.otf
+          weight: 300
+        - asset: assets/fonts/Typo_Round_Regular_Demo.otf
+          weight: 400
+        - asset: assets/fonts/Typo_Round_Bold_Demo.otf
+          weight: 700
+        - asset: assets/fonts/Typo_Round_Thin_Italic_Demo.otf
+          weight: 100
+          style: italic
+        - asset: assets/fonts/Typo_Round_Light_Italic_Demo.otf
+          weight: 300
+          style: italic
+        - asset: assets/fonts/Typo_Round_Italic_Demo.otf
+          weight: 400
+          style: italic
+        - asset: assets/fonts/Typo_Round_Bold_Italic_Demo.otf
+          weight: 700
+          style: italic

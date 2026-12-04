@@ -33,8 +33,12 @@ const kSuperf = Color(0xFF1C1C1E);
 const kMudo = Color(0xFFA1A1A6);
 Color branco(double o) => Color.fromRGBO(255, 255, 255, o);
 
-TextStyle titulo(double s) => GoogleFonts.barlowCondensed(
-    fontSize: s, fontWeight: FontWeight.w700, color: Colors.white);
+TextStyle titulo(double s) => TextStyle(
+    fontFamily: 'TypoRound',
+    fontSize: s,
+    fontWeight: FontWeight.w700,
+    color: Colors.white,
+  );
 
 final estiloPrimario = FilledButton.styleFrom(
   backgroundColor: kAzul,

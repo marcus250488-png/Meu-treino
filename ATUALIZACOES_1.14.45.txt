@@ -1,0 +1,18 @@
+MEU TREINO — ATUALIZAÇÃO 1.14.45
+
+Central Fitness / Notícias
+- Borda do cartão de notícia em cinza grafite, seguindo os contornos dos demais cartões.
+- Notícia em destaque alterna automaticamente a cada 5 segundos, com transição suave.
+- Feeds são consultados automaticamente a cada 5 minutos sem limpar a tela durante a atualização.
+- Consulta solicita notícias recentes e remove matérias com mais de 48 horas quando a data de publicação está disponível.
+- Atualização manual continua disponível ao puxar a tela para baixo.
+
+Tipografia
+- Incluída a família Typo Round com as oito variações enviadas (Thin, Light, Regular e Bold, normal e itálico).
+- Texto geral usa Typo Round Regular; títulos usam Typo Round Bold.
+- Ajustados também os títulos da tela de calendário do sono.
+
+Observações
+- Mantidos os arquivos e dependências existentes do projeto, incluindo a integração de vídeos via YouTube.
+- O pacote de fontes recebido identifica os arquivos como versão Demo/limitada. Antes de distribuir comercialmente o aplicativo, confirme a licença comercial com o Studio Typo.
+- Este ambiente não possui Flutter/Dart instalado; o APK não foi compilado aqui. Execute o workflow Build Android APK no GitHub Actions para validar a compilação.
