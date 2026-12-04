@@ -46,7 +46,9 @@ String _milhar(num v) {
   final s = v.round().toString();
   final b = StringBuffer();
   for (var i = 0; i < s.length; i++) {
-    if (i > 0 && (s.length - i) % 3 == 0) b.write('.');
+    // Espaço em vez de '.' — o '.' na Typo Round Demo é a marca d'água
+    // "Personal Use Only" da StudioTypo, não um ponto.
+    if (i > 0 && (s.length - i) % 3 == 0) b.write(' ');
     b.write(s[i]);
   }
   return b.toString();
