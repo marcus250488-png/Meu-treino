@@ -46,16 +46,16 @@ String _milhar(num v) {
   final s = v.round().toString();
   final b = StringBuffer();
   for (var i = 0; i < s.length; i++) {
-    // Espaço em vez de '.' — o '.' na Typo Round Demo é a marca d'água
-    // "Personal Use Only" da StudioTypo, não um ponto.
-    if (i > 0 && (s.length - i) % 3 == 0) b.write(' ');
+    // Com a Baloo 2 o '.' é um ponto de verdade, então volta o separador
+    // de milhar brasileiro (2.042 ml).
+    if (i > 0 && (s.length - i) % 3 == 0) b.write('.');
     b.write(s[i]);
   }
   return b.toString();
 }
 
 String _abrevNum(double v) =>
-    v >= 1000 ? '${(v / 1000).toStringAsFixed(1)}k' : fmtNum(v);
+    v >= 1000 ? '${(v / 1000).toStringAsFixed(1).replaceAll('.', ',')}k' : fmtNum(v);
 
 // ---------- Período ----------
 class Periodo {

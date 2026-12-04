@@ -3,9 +3,9 @@ import 'package:flutter/material.dart';
 import 'state.dart';
 import 'extras.dart';
 
-/// Fonte Typo Round Bold, alinhada aos demais títulos do aplicativo.
+/// Fonte Baloo 2 Bold, alinhada aos demais títulos do aplicativo.
 TextStyle _fonteTitulo(double s) => TextStyle(
-    fontFamily: 'TypoRound',
+    fontFamily: 'Baloo2',
     fontSize: s,
     fontWeight: FontWeight.w700,
     color: Colors.white,
@@ -293,7 +293,7 @@ class _SonoCalendarioTelaState extends State<SonoCalendarioTela> {
           ),
           Row(children: [
             resumoCard('Média de sono (7 dias)', mediaSono == 0 ? '--' : duracao(mediaSono.round()), Icons.bedtime),
-            resumoCard('Qualidade média', mediaQualidade == 0 ? '--' : '${mediaQualidade.toStringAsFixed(1)}/5', Icons.star),
+            resumoCard('Qualidade média', mediaQualidade == 0 ? '--' : '${mediaQualidade.toStringAsFixed(1).replaceAll('.', ',')}/5', Icons.star),
             resumoCard('Registros (30 dias)', '${ultimos30.length}', Icons.calendar_month),
           ]),
           Card(child: Padding(padding: const EdgeInsets.all(12), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

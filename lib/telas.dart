@@ -34,7 +34,7 @@ const kMudo = Color(0xFFA1A1A6);
 Color branco(double o) => Color.fromRGBO(255, 255, 255, o);
 
 TextStyle titulo(double s) => TextStyle(
-    fontFamily: 'TypoRound',
+    fontFamily: 'Baloo2',
     fontSize: s,
     fontWeight: FontWeight.w700,
     color: Colors.white,
