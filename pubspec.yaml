@@ -43,6 +43,7 @@ flutter:
     - assets/marca/
     - assets/videos/
     - assets/nutri/
+    - assets/noticias/
     - assets/nutricao.json
 
   fonts:

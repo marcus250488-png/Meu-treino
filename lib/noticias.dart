@@ -32,6 +32,8 @@ class NoticiasTela extends StatefulWidget {
 class _NoticiasTelaState extends State<NoticiasTela> {
   static const _categorias = ['Todas', 'Musculação', 'Nutrição', 'Ciência', 'Saúde', 'Mercado'];
   String _categoria = 'Todas';
+  String _busca = '';
+  final _buscaCtrl = TextEditingController();
   bool _carregando = true;
   String? _erro;
   List<Noticia> _noticias = [];
@@ -60,7 +62,24 @@ class _NoticiasTelaState extends State<NoticiasTela> {
   void dispose() {
     _timerDestaque?.cancel();
     _timerAtualizacao?.cancel();
+    _buscaCtrl.dispose();
     super.dispose();
+  }
+
+  /// Imagem de reserva por categoria: usada sempre que a capa da matéria
+  /// não puder ser baixada, para o destaque e os cartões nunca ficarem vazios.
+  String _capaReserva(String categoria) {
+    switch (categoria) {
+      case 'Nutrição':
+        return 'assets/noticias/capa_nutricao.webp';
+      case 'Ciência':
+        return 'assets/noticias/capa_ciencia.webp';
+      case 'Saúde':
+        return 'assets/noticias/capa_saude.webp';
+      case 'Musculação':
+      default:
+        return 'assets/noticias/capa_musculacao.webp';
+    }
   }
 
   String _limpar(String s) {
@@ -189,6 +208,22 @@ class _NoticiasTelaState extends State<NoticiasTela> {
     return null;
   }
 
+  /// Último recurso quando a página não traz og:image: a primeira imagem
+  /// de conteúdo do artigo, ignorando logos, ícones, avatares e pixels.
+  String? _primeiraImagem(String html, String base) {
+    const ignorar = ['logo', 'icon', 'avatar', 'pixel', 'ads', 'sprite', '1x1', 'favicon'];
+    for (final m in RegExp(r'''<img[^>]+src=["']([^"']+)["']''', caseSensitive: false).allMatches(html)) {
+      var src = htmlUnescape(m[1]!).trim();
+      if (src.isEmpty || src.startsWith('data:')) continue;
+      if (ignorar.any((p) => src.toLowerCase().contains(p))) continue;
+      try {
+        final abs = Uri.parse(base).resolve(src).toString();
+        if (abs.startsWith('http')) return abs;
+      } catch (_) {}
+    }
+    return null;
+  }
+
   Future<_Previa> _carregarPrevia(String link) async {
     const vazia = _Previa(null, null);
     try {
@@ -205,7 +240,8 @@ class _NoticiasTelaState extends State<NoticiasTela> {
       if (r.statusCode != 200) return vazia;
       final bytes = r.bodyBytes.length > 300000 ? r.bodyBytes.sublist(0, 300000) : r.bodyBytes;
       final html = utf8.decode(bytes, allowMalformed: true);
-      var img = _meta(html, ['og:image', 'twitter:image', 'og:image:url']);
+      var img = _meta(html, ['og:image', 'og:image:secure_url', 'twitter:image', 'twitter:image:src', 'og:image:url'])
+          ?? _primeiraImagem(html, url);
       if (img != null) {
         try {
           img = Uri.parse(url).resolve(img).toString();
@@ -266,7 +302,16 @@ class _NoticiasTelaState extends State<NoticiasTela> {
     }
   }
 
-  List<Noticia> get _filtradas => _categoria == 'Todas' ? _noticias : _noticias.where((n) => n.categoria == _categoria).toList();
+  List<Noticia> get _filtradas {
+    var lista = _categoria == 'Todas' ? _noticias : _noticias.where((n) => n.categoria == _categoria).toList();
+    final q = _busca.trim().toLowerCase();
+    if (q.isNotEmpty) {
+      lista = lista.where((n) =>
+          n.titulo.toLowerCase().contains(q) || n.fonte.toLowerCase().contains(q)).toList();
+    }
+    return lista;
+  }
+
   String _tempo(DateTime? d) {
     if (d == null) return 'Agora';
     final h = DateTime.now().difference(d.toLocal()).inHours;
@@ -294,15 +339,15 @@ class _NoticiasTelaState extends State<NoticiasTela> {
                 future: _previa(n),
                 builder: (_, s) {
                   final img = s.data?.imagem;
-                  if (img == null) return const SizedBox.shrink();
+                  final Widget capa = img == null
+                      ? Image.asset(_capaReserva(n.categoria), fit: BoxFit.cover)
+                      : Image.network(img, fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) => Image.asset(_capaReserva(n.categoria), fit: BoxFit.cover));
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 16),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(16),
-                      child: AspectRatio(
-                        aspectRatio: 16 / 9,
-                        child: Image.network(img, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const SizedBox.shrink()),
-                      ),
+                      child: AspectRatio(aspectRatio: 16 / 9, child: capa),
                     ),
                   );
                 },
@@ -360,77 +405,134 @@ class _NoticiasTelaState extends State<NoticiasTela> {
 
   Widget _tagPill(String s) => Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6), decoration: BoxDecoration(color: _azulNoticias.withOpacity(.16), borderRadius: BorderRadius.circular(20), border: Border.all(color: _azulNoticias.withOpacity(.45))), child: Text(s.toUpperCase(), style: const TextStyle(color: Color(0xFF69B5FF), fontSize: 10, letterSpacing: 1.1, fontWeight: FontWeight.w800)));
 
+  /// Fundo do destaque: foto real da matéria quando existe; enquanto carrega
+  /// ou se falhar, a capa de reserva da categoria, nunca o fundo vazio.
   Widget _fundoDestaque(Noticia n) => FutureBuilder<_Previa>(
         future: _previa(n),
         builder: (_, s) {
           final img = s.data?.imagem;
-          if (img == null) {
-            return Stack(children: [Positioned(right: -12, top: 2, child: Icon(Icons.fitness_center, size: 170, color: Colors.white.withOpacity(.055)))]);
-          }
+          final Widget foto = img == null
+              ? Image.asset(_capaReserva(n.categoria), fit: BoxFit.cover)
+              : Image.network(img, fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => Image.asset(_capaReserva(n.categoria), fit: BoxFit.cover));
           return Stack(fit: StackFit.expand, children: [
-            Image.network(img, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const SizedBox.shrink()),
+            foto,
             const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, stops: [0.2, 1.0], colors: [Color(0x33080D17), Color(0xF2080D17)]))),
           ]);
         },
       );
 
-  Widget _miniatura(Noticia n) {
-    final icone = Center(child: Icon(n.categoria == 'Nutrição' ? Icons.restaurant : n.categoria == 'Saúde' ? Icons.favorite : Icons.fitness_center, color: Colors.white70, size: 30));
-    return Container(
-      width: 76,
-      height: 82,
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(13), gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF174B7D), Color(0xFF101827)])),
-      child: FutureBuilder<_Previa>(
-        future: _previa(n),
-        builder: (_, s) {
-          final img = s.data?.imagem;
-          if (img == null) return icone;
-          return Image.network(img, width: 76, height: 82, fit: BoxFit.cover, errorBuilder: (_, __, ___) => icone);
-        },
+  Widget _destaque(Noticia n, {Key? key}) {
+    final totalPontos = _noticias.length < 6 ? _noticias.length : 6;
+    return GestureDetector(
+      key: key,
+      onTap: () => _abrir(n),
+      child: Container(
+        height: 250,
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(22),
+          gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
+            colors: [Color(0xFF182332), Color(0xFF101827), Color(0xFF080D17)]),
+          boxShadow: [BoxShadow(color: Colors.black.withOpacity(.18), blurRadius: 18)],
+        ),
+        foregroundDecoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: const Color(0xFF303846), width: 1.2),
+        ),
+        child: Stack(children: [
+          Positioned.fill(child: _fundoDestaque(n)),
+          Positioned(left: 18, right: 18, bottom: 16, child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _tagPill(n.categoria),
+              const SizedBox(height: 10),
+              Text(n.titulo, maxLines: 3, overflow: TextOverflow.ellipsis,
+                style: const TextStyle(color: Colors.white, fontSize: 19, height: 1.2, fontWeight: FontWeight.w800)),
+              const SizedBox(height: 8),
+              Text('${n.internacional ? 'INTERNACIONAL' : n.fonte.toUpperCase()}  •  ${_tempo(n.data)}',
+                style: const TextStyle(color: Colors.white60, fontSize: 10, letterSpacing: .7)),
+              const SizedBox(height: 10),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: List.generate(totalPontos, (i) => Container(
+                  width: 6, height: 6, margin: const EdgeInsets.symmetric(horizontal: 3),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: i == _indiceDestaque % totalPontos ? _azulNoticias : Colors.white38,
+                  ),
+                )),
+              ),
+            ],
+          )),
+        ]),
       ),
     );
   }
 
-  Widget _destaque(Noticia n, {Key? key}) => GestureDetector(
-    key: key,
-    onTap: () => _abrir(n),
-    child: Container(
-      height: 220,
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(22),
-        gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
-          colors: [Color(0xFF182332), Color(0xFF101827), Color(0xFF080D17)]),
-        boxShadow: [BoxShadow(color: Colors.black.withOpacity(.18), blurRadius: 18)],
+  /// Cartão da grade: foto em cima (real ou de reserva), título e fonte embaixo.
+  Widget _cartaoGrade(Noticia n) {
+    final favorita = _favoritas.contains(n.link);
+    return InkWell(
+      onTap: () => _abrir(n),
+      borderRadius: BorderRadius.circular(18),
+      child: Container(
+        decoration: BoxDecoration(
+          color: const Color(0xFF111927).withOpacity(.92),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: Colors.white.withOpacity(.075)),
+        ),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Stack(children: [
+            ClipRRect(
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(18)),
+              child: AspectRatio(
+                aspectRatio: 16 / 10,
+                child: FutureBuilder<_Previa>(
+                  future: _previa(n),
+                  builder: (_, s) {
+                    final img = s.data?.imagem;
+                    if (img == null) return Image.asset(_capaReserva(n.categoria), fit: BoxFit.cover);
+                    return Image.network(img, fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => Image.asset(_capaReserva(n.categoria), fit: BoxFit.cover));
+                  },
+                ),
+              ),
+            ),
+            Positioned(
+              top: 8, right: 8,
+              child: GestureDetector(
+                onTap: () => setState(() { if (!_favoritas.add(n.link)) _favoritas.remove(n.link); }),
+                child: Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(color: Colors.black.withOpacity(.45), shape: BoxShape.circle),
+                  child: Icon(favorita ? Icons.bookmark : Icons.bookmark_border, color: favorita ? _azulNoticias : Colors.white, size: 17),
+                ),
+              ),
+            ),
+          ]),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              _tagPill(n.categoria),
+              const SizedBox(height: 8),
+              Text(n.titulo, maxLines: 3, overflow: TextOverflow.ellipsis,
+                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, height: 1.25, fontSize: 13)),
+              const SizedBox(height: 8),
+              Text('${n.fonte}  •  ${_tempo(n.data)}', maxLines: 1, overflow: TextOverflow.ellipsis,
+                style: const TextStyle(color: Colors.white54, fontSize: 10)),
+            ]),
+          ),
+        ]),
       ),
-      foregroundDecoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: const Color(0xFF303846), width: 1.2),
-      ),
-      child: Stack(children: [
-        Positioned.fill(child: _fundoDestaque(n)),
-        Positioned(left: 18, right: 18, bottom: 18, child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _tagPill(n.categoria),
-            const SizedBox(height: 12),
-            Text(n.titulo, maxLines: 3, overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: Colors.white, fontSize: 19, height: 1.2, fontWeight: FontWeight.w800)),
-            const SizedBox(height: 10),
-            Text('${n.internacional ? 'INTERNACIONAL' : n.fonte.toUpperCase()}  •  ${_tempo(n.data)}',
-              style: const TextStyle(color: Colors.white60, fontSize: 10, letterSpacing: .7)),
-          ],
-        )),
-      ]),
-    ),
-  );
-
-  Widget _cartao(Noticia n) => InkWell(onTap: () => _abrir(n), borderRadius: BorderRadius.circular(18), child: Container(margin: const EdgeInsets.only(bottom: 12), padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: const Color(0xFF111927).withOpacity(.92), borderRadius: BorderRadius.circular(18), border: Border.all(color: Colors.white.withOpacity(.075))), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [_miniatura(n), const SizedBox(width: 13), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [_tagPill(n.categoria), const SizedBox(height: 8), Text(n.titulo, maxLines: 3, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, height: 1.25, fontSize: 14)), const SizedBox(height: 8), Text('${n.fonte}  •  ${_tempo(n.data)}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white54, fontSize: 10))])), IconButton(onPressed: () => setState(() { if (!_favoritas.add(n.link)) _favoritas.remove(n.link); }), icon: Icon(_favoritas.contains(n.link) ? Icons.bookmark : Icons.bookmark_border, color: _favoritas.contains(n.link) ? _azulNoticias : Colors.white54, size: 20))])));
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final lista = _filtradas;
+    final destaqueLink = _noticias.isEmpty ? null : _noticias[_indiceDestaque % _noticias.length].link;
+    final grade = lista.where((n) => n.link != destaqueLink).take(30).toList();
     return Scaffold(backgroundColor: _fundoNoticias, body: SafeArea(child: RefreshIndicator(color: _azulNoticias, onRefresh: _buscar, child: CustomScrollView(physics: const AlwaysScrollableScrollPhysics(), slivers: [
       SliverPadding(padding: const EdgeInsets.fromLTRB(18, 16, 18, 120), sliver: SliverList(delegate: SliverChildListDelegate([
         Row(children: [Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('Central Fitness', style: titulo(36)), const SizedBox(height: 4), Text('Notícias, ciência e novidades do mundo fitness', style: TextStyle(color: Colors.white.withOpacity(.56), fontSize: 11)),
@@ -438,7 +540,28 @@ class _NoticiasTelaState extends State<NoticiasTela> {
           const Text('Destaque troca a cada 5 s  •  Atualização automática a cada 5 min',
             style: TextStyle(color: Colors.white38, fontSize: 9, letterSpacing: .2)),
         ])), const SizedBox(width: 62)]),
-        const SizedBox(height: 14), if (_carregando) const Center(child: Padding(padding: EdgeInsets.all(30), child: CircularProgressIndicator(color: _azulNoticias)))
+        const SizedBox(height: 14),
+        // Busca
+        Container(
+          decoration: BoxDecoration(color: const Color(0xFF151D2B), borderRadius: BorderRadius.circular(16), border: Border.all(color: Colors.white.withOpacity(.08))),
+          child: TextField(
+            controller: _buscaCtrl,
+            style: const TextStyle(color: Colors.white, fontSize: 14),
+            decoration: InputDecoration(
+              hintText: 'Buscar notícias, treinos, nutrição...',
+              hintStyle: TextStyle(color: Colors.white.withOpacity(.4), fontSize: 14),
+              prefixIcon: const Icon(Icons.search, color: _azulNoticias),
+              suffixIcon: _busca.isEmpty
+                  ? null
+                  : IconButton(icon: const Icon(Icons.close, color: Colors.white54, size: 20), onPressed: () { _buscaCtrl.clear(); setState(() => _busca = ''); }),
+              border: InputBorder.none,
+              contentPadding: const EdgeInsets.symmetric(vertical: 14),
+            ),
+            onChanged: (v) => setState(() => _busca = v),
+          ),
+        ),
+        const SizedBox(height: 14),
+        if (_carregando) const Center(child: Padding(padding: EdgeInsets.all(30), child: CircularProgressIndicator(color: _azulNoticias)))
         else if (_erro != null) Container(padding: const EdgeInsets.all(18), decoration: BoxDecoration(color: const Color(0xFF111927), borderRadius: BorderRadius.circular(18)), child: Column(children: [const Icon(Icons.wifi_off, color: Colors.white54, size: 30), const SizedBox(height: 8), Text(_erro!, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white70)), TextButton.icon(onPressed: _buscar, icon: const Icon(Icons.refresh), label: const Text('Tentar novamente'))]))
         else if (_noticias.isNotEmpty) ...[
           AnimatedSwitcher(
@@ -453,10 +576,18 @@ class _NoticiasTelaState extends State<NoticiasTela> {
           const SizedBox(height: 22),
         ]
         else const Text('Nenhuma notícia encontrada no momento.', style: TextStyle(color: Colors.white70)),
-        SizedBox(height: 36, child: ListView.separated(scrollDirection: Axis.horizontal, itemCount: _categorias.length, separatorBuilder: (_,__) => const SizedBox(width: 8), itemBuilder: (_,i) { final c = _categorias[i]; final sel = c == _categoria; return ChoiceChip(label: Text(c), selected: sel, onSelected: (_) => setState(() => _categoria = c), selectedColor: _azulNoticias.withOpacity(.28), backgroundColor: const Color(0xFF151D2B), side: BorderSide(color: sel ? _azulNoticias : Colors.white12), labelStyle: TextStyle(color: sel ? Colors.white : Colors.white70, fontSize: 12, fontWeight: sel ? FontWeight.w700 : FontWeight.w500)); })),
+        // Categorias: retângulos cinza pouco arredondados, como os cartões do Histórico.
+        SizedBox(height: 38, child: ListView.separated(scrollDirection: Axis.horizontal, itemCount: _categorias.length, separatorBuilder: (_,__) => const SizedBox(width: 8), itemBuilder: (_,i) { final c = _categorias[i]; final sel = c == _categoria; return ChoiceChip(label: Text(c), selected: sel, onSelected: (_) => setState(() => _categoria = c), selectedColor: const Color(0xFF1E3A5F), backgroundColor: const Color(0xFF151D2B), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10), side: BorderSide(color: sel ? _azulNoticias : Colors.white12)), labelStyle: TextStyle(color: sel ? Colors.white : Colors.white70, fontSize: 12, fontWeight: sel ? FontWeight.w700 : FontWeight.w500)); })),
         const SizedBox(height: 24), Row(children: [const Expanded(child: Text('Últimas notícias', style: TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w800))), Text('${lista.length} matérias', style: const TextStyle(color: Colors.white38, fontSize: 11))]), const SizedBox(height: 14),
-        if (!_carregando && _erro == null)
-          ...lista.where((n) => n.link != (_noticias.isEmpty ? null : _noticias[_indiceDestaque % _noticias.length].link)).take(30).map(_cartao),
+        if (!_carregando && _erro == null && grade.isNotEmpty)
+          GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2, crossAxisSpacing: 12, mainAxisSpacing: 12, childAspectRatio: 0.62),
+            itemCount: grade.length,
+            itemBuilder: (_, i) => _cartaoGrade(grade[i]),
+          ),
         if (!_carregando && _erro == null && lista.isEmpty) const Padding(padding: EdgeInsets.all(24), child: Text('Não há matérias nesta categoria agora.', style: TextStyle(color: Colors.white54))),
         const SizedBox(height: 10), const Text('Notícias e links fornecidos por Google Notícias. As matérias completas permanecem nos sites das fontes originais.', style: TextStyle(color: Colors.white30, fontSize: 10, height: 1.4)),
       ])))
