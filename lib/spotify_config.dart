@@ -14,7 +14,7 @@
 /// por outro app exige conta Spotify Premium. Não há Client Secret: a
 /// autenticação usa Authorization Code com PKCE.
 class SpotifyConfig {
-  static const String clientId = '';
+  static const String clientId = '814b2febd98f4b1ea59cf1bb7ecb13a6';
   static const String redirectUrl = 'treinoapp://spotify-callback';
 
   static bool get configurado => clientId.isNotEmpty && redirectUrl.isNotEmpty;
