@@ -1,21 +1,21 @@
 /// Configuração do Spotify para o player da tela de execução do treino.
 ///
 /// Para ativar o player de verdade, é preciso criar um app no painel de
-/// desenvolvedor do Spotify (https://developer.spotify.com/dashboard):
+/// desenvolvedor do Spotify (https://developer.spotify.com/dashboard)
+/// e copiar o Client ID para [clientId] abaixo.
 ///
-/// 1. Crie um app e copie o Client ID para [clientId] abaixo.
-/// 2. No mesmo painel, cadastre um Redirect URI (por exemplo
-///    `treinoapp://spotify-callback`) e cole o mesmo endereço em
-///    [redirectUrl] abaixo.
-/// 3. No AndroidManifest do app, registre o esquema do Redirect URI
-///    (intent-filter), como orienta a documentação do pacote spotify_sdk.
+/// O [redirectUrl] já está definido: cadastre exatamente
+/// `treinoapp://spotify-callback` como Redirect URI no painel do app.
+/// O login abre no navegador e volta para o Meu Treino por esse endereço
+/// (o AndroidManifest já tem o intent-filter do esquema `treinoapp`).
 ///
 /// Enquanto [clientId] estiver vazio, o player mostra "Conectar Spotify"
 /// e o treino funciona normalmente, sem música. O controle de reprodução
-/// por outro app exige conta Spotify Premium.
+/// por outro app exige conta Spotify Premium. Não há Client Secret: a
+/// autenticação usa Authorization Code com PKCE.
 class SpotifyConfig {
   static const String clientId = '';
-  static const String redirectUrl = '';
+  static const String redirectUrl = 'treinoapp://spotify-callback';
 
   static bool get configurado => clientId.isNotEmpty && redirectUrl.isNotEmpty;
 }

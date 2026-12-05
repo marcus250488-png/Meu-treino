@@ -1,8 +1,12 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:math';
 
+import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_web_auth_2/flutter_web_auth_2.dart';
+import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:spotify_sdk/spotify_sdk.dart';
 
 import 'spotify_config.dart';
 
@@ -17,28 +21,45 @@ enum SpotifyEstado {
   /// Tentando conectar.
   conectando,
 
-  /// Conectado ao app do Spotify: dá para tocar, pausar e pular faixas.
+  /// Conectado ao Spotify: dá para tocar, pausar e pular faixas.
   conectado,
 
-  /// Spotify indisponível (app não instalado, sem Premium, erro de conexão).
+  /// Spotify indisponível (sem login, sem Premium, sem dispositivo ativo,
+  /// erro de conexão).
   indisponivel,
 }
 
-/// Serviço do player do Spotify.
+/// Serviço do player do Spotify, pela Web API oficial
+/// (https://api.spotify.com/v1).
 ///
-/// O som sai do próprio app do Spotify instalado no celular; o Meu Treino
-/// funciona como controle remoto (tocar, pausar, pular, escolher playlist).
-/// Nenhum erro aqui pode quebrar o treino: qualquer falha só deixa o
-/// player no estado [SpotifyEstado.indisponivel].
+/// A reprodução acontece no dispositivo ativo do Spotify do usuário
+/// (normalmente o próprio app do Spotify no celular); o Meu Treino
+/// funciona como controle remoto (tocar, pausar, pular, escolher
+/// playlist). A autenticação usa Authorization Code com PKCE: o login
+/// abre no navegador uma única vez e o refresh token fica guardado para
+/// as próximas sessões. Nenhum Client Secret é usado nem guardado.
+///
+/// Não há dependência nativa: o pacote spotify_sdk foi removido porque
+/// exigia o módulo `:spotify-app-remote` (.aar baixado à parte), que
+/// quebrava o build no CI. Nenhum erro aqui pode quebrar o treino:
+/// qualquer falha só deixa o player no estado
+/// [SpotifyEstado.indisponivel].
 class SpotifyService extends ChangeNotifier {
   SpotifyService() {
     estado = SpotifyConfig.configurado
         ? SpotifyEstado.desconectado
         : SpotifyEstado.naoConfigurado;
-    _carregarSalva();
+    _carregarSalvo();
   }
 
   static const _chavePlaylist = 'spotify_playlist_uri';
+  static const _chaveAccessToken = 'spotify_access_token';
+  static const _chaveRefreshToken = 'spotify_refresh_token';
+  static const _chaveExpiracao = 'spotify_token_expiracao_ms';
+
+  static const _escopos =
+      'user-read-playback-state user-modify-playback-state '
+      'user-read-currently-playing';
 
   SpotifyEstado estado = SpotifyEstado.desconectado;
   String? musica;
@@ -48,22 +69,261 @@ class SpotifyService extends ChangeNotifier {
   /// URI da playlist de treino escolhida (ex.: `spotify:playlist:...`).
   String? playlistUri;
 
-  StreamSubscription<PlayerState>? _inscricao;
+  String? _accessToken;
+  String? _refreshToken;
+  DateTime? _expiraEm;
+  Timer? _poll;
+  bool _autenticando = false;
 
   bool get configurado => SpotifyConfig.configurado;
   bool get conectado => estado == SpotifyEstado.conectado;
 
-  Future<void> _carregarSalva() async {
+  Future<void> _carregarSalvo() async {
     try {
       final p = await SharedPreferences.getInstance();
       playlistUri = p.getString(_chavePlaylist);
+      _accessToken = p.getString(_chaveAccessToken);
+      _refreshToken = p.getString(_chaveRefreshToken);
+      final exp = p.getInt(_chaveExpiracao);
+      if (exp != null) {
+        _expiraEm = DateTime.fromMillisecondsSinceEpoch(exp);
+      }
       notifyListeners();
     } catch (_) {
-      // Sem acesso ao armazenamento: segue sem playlist salva.
+      // Sem acesso ao armazenamento: segue sem playlist nem tokens salvos.
     }
   }
 
-  /// Conecta ao app do Spotify e, se houver playlist de treino salva,
+  Future<void> _salvarTokens() async {
+    try {
+      final p = await SharedPreferences.getInstance();
+      if (_accessToken != null) {
+        await p.setString(_chaveAccessToken, _accessToken!);
+      }
+      if (_refreshToken != null) {
+        await p.setString(_chaveRefreshToken, _refreshToken!);
+      }
+      if (_expiraEm != null) {
+        await p.setInt(_chaveExpiracao, _expiraEm!.millisecondsSinceEpoch);
+      }
+    } catch (_) {
+      // Sem acesso ao armazenamento: os tokens valem só nesta sessão.
+    }
+  }
+
+  static String _gerarVerifier() {
+    const chars =
+        'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~';
+    final r = Random.secure();
+    return List.generate(64, (_) => chars[r.nextInt(chars.length)]).join();
+  }
+
+  static String _challenge(String verifier) {
+    final hash = sha256.convert(utf8.encode(verifier)).bytes;
+    return base64Url.encode(hash).replaceAll('=', '');
+  }
+
+  /// Troca um código de autorização (ou um refresh token) por tokens.
+  /// Retorna true em caso de sucesso e guarda os tokens recebidos.
+  Future<bool> _trocarToken(Map<String, String> corpo) async {
+    try {
+      final r = await http
+          .post(
+            Uri.https('accounts.spotify.com', '/api/token'),
+            headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+            body: corpo,
+          )
+          .timeout(const Duration(seconds: 15));
+      if (r.statusCode != 200) return false;
+      final j = jsonDecode(r.body) as Map<String, dynamic>;
+      final access = j['access_token'] as String?;
+      if (access == null || access.isEmpty) return false;
+      _accessToken = access;
+      final refresh = j['refresh_token'] as String?;
+      if (refresh != null && refresh.isNotEmpty) _refreshToken = refresh;
+      final expiraEmSeg = j['expires_in'] as num?;
+      _expiraEm = expiraEmSeg == null
+          ? DateTime.now().add(const Duration(minutes: 55))
+          : DateTime.now().add(Duration(seconds: expiraEmSeg.toInt()));
+      await _salvarTokens();
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Abre o login do Spotify no navegador e troca o código recebido por
+  /// tokens (Authorization Code com PKCE; não usa Client Secret).
+  Future<bool> _autenticar() async {
+    if (_autenticando) return false;
+    _autenticando = true;
+    try {
+      final verifier = _gerarVerifier();
+      final url = Uri.https('accounts.spotify.com', '/authorize', {
+        'client_id': SpotifyConfig.clientId,
+        'response_type': 'code',
+        'redirect_uri': SpotifyConfig.redirectUrl,
+        'scope': _escopos,
+        'code_challenge_method': 'S256',
+        'code_challenge': _challenge(verifier),
+      });
+      final resultado = await FlutterWebAuth2.authenticate(
+        url: url.toString(),
+        callbackUrlScheme: 'treinoapp',
+      );
+      final uri = Uri.parse(resultado);
+      if (uri.queryParameters['error'] != null) return false;
+      final code = uri.queryParameters['code'];
+      if (code == null || code.isEmpty) return false;
+      return _trocarToken({
+        'grant_type': 'authorization_code',
+        'code': code,
+        'redirect_uri': SpotifyConfig.redirectUrl,
+        'client_id': SpotifyConfig.clientId,
+        'code_verifier': verifier,
+      });
+    } catch (_) {
+      return false;
+    } finally {
+      _autenticando = false;
+    }
+  }
+
+  /// Devolve um access token válido, renovando com o refresh token quando
+  /// precisar. Retorna null quando não há como autenticar sem login.
+  Future<String?> _tokenValido() async {
+    if (_accessToken != null &&
+        _expiraEm != null &&
+        DateTime.now().isBefore(
+            _expiraEm!.subtract(const Duration(seconds: 60)))) {
+      return _accessToken;
+    }
+    if (_refreshToken != null && _refreshToken!.isNotEmpty) {
+      final ok = await _trocarToken({
+        'grant_type': 'refresh_token',
+        'refresh_token': _refreshToken!,
+        'client_id': SpotifyConfig.clientId,
+      });
+      if (ok) return _accessToken;
+    }
+    return null;
+  }
+
+  /// Chama um endpoint do player da Web API. Renova o token uma vez
+  /// quando recebe 401. Retorna a resposta ou null em erro de rede.
+  Future<http.Response?> _chamarPlayer({
+    required String metodo,
+    required String caminho,
+    Map<String, dynamic>? corpo,
+  }) async {
+    var token = await _tokenValido();
+    if (token == null) return null;
+    http.Response r;
+    try {
+      r = await _enviar(metodo, caminho, token, corpo);
+    } catch (_) {
+      return null;
+    }
+    if (r.statusCode == 401) {
+      final renovou = await _trocarToken({
+        'grant_type': 'refresh_token',
+        'refresh_token': _refreshToken ?? '',
+        'client_id': SpotifyConfig.clientId,
+      });
+      if (!renovou) return r;
+      token = _accessToken;
+      if (token == null) return r;
+      try {
+        r = await _enviar(metodo, caminho, token, corpo);
+      } catch (_) {
+        return null;
+      }
+    }
+    return r;
+  }
+
+  Future<http.Response> _enviar(String metodo, String caminho, String token,
+      Map<String, dynamic>? corpo) {
+    final uri = Uri.https('api.spotify.com', '/v1$caminho');
+    final headers = {
+      'Authorization': 'Bearer $token',
+      'Content-Type': 'application/json',
+    };
+    final body = corpo == null ? null : jsonEncode(corpo);
+    switch (metodo) {
+      case 'PUT':
+        return http.put(uri, headers: headers, body: body);
+      case 'POST':
+        return http.post(uri, headers: headers, body: body);
+      case 'GET':
+      default:
+        return http.get(uri, headers: headers);
+    }
+  }
+
+  void _iniciarPoll() {
+    _poll?.cancel();
+    _poll = Timer.periodic(const Duration(seconds: 5), (_) {
+      _atualizarEstadoPlayer();
+    });
+  }
+
+  void _pararPoll() {
+    _poll?.cancel();
+    _poll = null;
+  }
+
+  /// Lê o estado atual da reprodução (faixa, artista, tocando).
+  /// 204 significa que não há nada tocando no momento.
+  Future<void> _atualizarEstadoPlayer() async {
+    if (!conectado) return;
+    final r = await _chamarPlayer(metodo: 'GET', caminho: '/me/player');
+    if (r == null) return;
+    if (r.statusCode == 204) {
+      if (musica != null || artista != null || tocando) {
+        musica = null;
+        artista = null;
+        tocando = false;
+        notifyListeners();
+      }
+      return;
+    }
+    if (r.statusCode != 200) return;
+    try {
+      final j = jsonDecode(r.body) as Map<String, dynamic>;
+      final item = j['item'] as Map<String, dynamic>?;
+      final nome = item?['name'] as String?;
+      String? nomeArtista;
+      final artistas = item?['artists'] as List?;
+      if (artistas != null && artistas.isNotEmpty) {
+        nomeArtista =
+            (artistas.first as Map<String, dynamic>)['name'] as String?;
+      }
+      final estaTocando = j['is_playing'] as bool? ?? false;
+      if (nome != musica || nomeArtista != artista || estaTocando != tocando) {
+        musica = nome;
+        artista = nomeArtista;
+        tocando = estaTocando;
+        notifyListeners();
+      }
+    } catch (_) {
+      // Resposta inesperada: mantém o último estado conhecido.
+    }
+  }
+
+  /// Começa a tocar uma playlist/URI no dispositivo ativo do Spotify.
+  /// Retorna false quando não há dispositivo ativo ou a chamada falha.
+  Future<bool> _tocarContexto(String uri) async {
+    final r = await _chamarPlayer(
+      metodo: 'PUT',
+      caminho: '/me/player/play',
+      corpo: {'context_uri': uri},
+    );
+    if (r == null) return false;
+    return r.statusCode >= 200 && r.statusCode < 300;
+  }
+
+  /// Conecta ao Spotify e, se houver playlist de treino salva,
   /// começa a tocá-la. Retorna true quando a conexão funcionou.
   Future<bool> conectar() async {
     if (!configurado) {
@@ -75,46 +335,28 @@ class SpotifyService extends ChangeNotifier {
     estado = SpotifyEstado.conectando;
     notifyListeners();
     try {
-      final ok = await SpotifySdk.connectToSpotifyRemote(
-        clientId: SpotifyConfig.clientId,
-        redirectUrl: SpotifyConfig.redirectUrl,
-      );
-      if (!ok) {
+      var token = await _tokenValido();
+      if (token == null) {
+        final ok = await _autenticar();
+        if (ok) token = _accessToken;
+      }
+      if (token == null) {
         estado = SpotifyEstado.indisponivel;
         notifyListeners();
         return false;
       }
       estado = SpotifyEstado.conectado;
       notifyListeners();
-      await _assinarEstado();
+      _iniciarPoll();
+      await _atualizarEstadoPlayer();
       if (playlistUri != null && playlistUri!.isNotEmpty) {
-        await SpotifySdk.play(spotifyUri: playlistUri!);
+        await _tocarContexto(playlistUri!);
       }
       return true;
     } catch (_) {
       estado = SpotifyEstado.indisponivel;
       notifyListeners();
       return false;
-    }
-  }
-
-  Future<void> _assinarEstado() async {
-    await _inscricao?.cancel();
-    try {
-      _inscricao = SpotifySdk.subscribePlayerState().listen(
-        (s) {
-          musica = s.track?.name;
-          artista = s.track?.artist?.name;
-          tocando = !(s.isPaused ?? true);
-          notifyListeners();
-        },
-        onError: (_) {
-          estado = SpotifyEstado.indisponivel;
-          notifyListeners();
-        },
-      );
-    } catch (_) {
-      // Sem inscrição: o player segue com os botões, sem faixa atual.
     }
   }
 
@@ -126,13 +368,22 @@ class SpotifyService extends ChangeNotifier {
       if (!ok) return;
     }
     try {
-      if (tocando) {
-        await SpotifySdk.pause();
-      } else {
-        await SpotifySdk.resume();
+      final r = await _chamarPlayer(
+        metodo: 'PUT',
+        caminho: tocando ? '/me/player/pause' : '/me/player/play',
+      );
+      if (r == null || r.statusCode < 200 || r.statusCode >= 300) {
+        estado = SpotifyEstado.indisponivel;
+        _pararPoll();
+        notifyListeners();
+        return;
       }
+      tocando = !tocando;
+      notifyListeners();
+      await _atualizarEstadoPlayer();
     } catch (_) {
       estado = SpotifyEstado.indisponivel;
+      _pararPoll();
       notifyListeners();
     }
   }
@@ -140,9 +391,17 @@ class SpotifyService extends ChangeNotifier {
   Future<void> proxima() async {
     if (!conectado) return;
     try {
-      await SpotifySdk.skipNext();
+      final r = await _chamarPlayer(metodo: 'POST', caminho: '/me/player/next');
+      if (r == null || r.statusCode < 200 || r.statusCode >= 300) {
+        estado = SpotifyEstado.indisponivel;
+        _pararPoll();
+        notifyListeners();
+        return;
+      }
+      await _atualizarEstadoPlayer();
     } catch (_) {
       estado = SpotifyEstado.indisponivel;
+      _pararPoll();
       notifyListeners();
     }
   }
@@ -150,9 +409,18 @@ class SpotifyService extends ChangeNotifier {
   Future<void> anterior() async {
     if (!conectado) return;
     try {
-      await SpotifySdk.skipPrevious();
+      final r =
+          await _chamarPlayer(metodo: 'POST', caminho: '/me/player/previous');
+      if (r == null || r.statusCode < 200 || r.statusCode >= 300) {
+        estado = SpotifyEstado.indisponivel;
+        _pararPoll();
+        notifyListeners();
+        return;
+      }
+      await _atualizarEstadoPlayer();
     } catch (_) {
       estado = SpotifyEstado.indisponivel;
+      _pararPoll();
       notifyListeners();
     }
   }
@@ -173,10 +441,10 @@ class SpotifyService extends ChangeNotifier {
       // Sem acesso ao armazenamento: a playlist vale só nesta sessão.
     }
     if (conectado) {
-      try {
-        await SpotifySdk.play(spotifyUri: uri);
-      } catch (_) {
+      final ok = await _tocarContexto(uri);
+      if (!ok) {
         estado = SpotifyEstado.indisponivel;
+        _pararPoll();
         notifyListeners();
       }
     }
@@ -194,12 +462,13 @@ class SpotifyService extends ChangeNotifier {
   }
 
   Future<void> desconectar() async {
-    await _inscricao?.cancel();
-    _inscricao = null;
+    _pararPoll();
+    _accessToken = null;
     try {
-      await SpotifySdk.disconnect();
+      final p = await SharedPreferences.getInstance();
+      await p.remove(_chaveAccessToken);
     } catch (_) {
-      // Já desconectado ou indisponível: nada a fazer.
+      // Sem acesso ao armazenamento: o token só sai da memória.
     }
     estado = configurado
         ? SpotifyEstado.desconectado
@@ -212,7 +481,7 @@ class SpotifyService extends ChangeNotifier {
 
   @override
   void dispose() {
-    _inscricao?.cancel();
+    _pararPoll();
     super.dispose();
   }
 }

@@ -146,9 +146,11 @@ class SpotifyMiniPlayer extends StatelessWidget {
           title: const Text('Conectar Spotify'),
           content: const Text(
               'Para o player funcionar, falta criar um app no painel de '
-              'desenvolvedor do Spotify e preencher o Client ID e o '
-              'Redirect URI em lib/spotify_config.dart. O controle de '
-              'reprodução exige conta Spotify Premium.'),
+              'desenvolvedor do Spotify e preencher o Client ID em '
+              'lib/spotify_config.dart. O Redirect URI já está pronto '
+              '(treinoapp://spotify-callback): basta cadastrá-lo no '
+              'painel do app. O controle de reprodução exige conta '
+              'Spotify Premium.'),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(c),
