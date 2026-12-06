@@ -367,7 +367,10 @@ class _EditarPlanoEstado extends State<EditarPlanoTela> {
       subtitulo: 'Escolha o dia do novo treino',
       opcoes: [
         for (final w in livres)
-          OpcaoMenu<int>(w, Icons.calendar_today_rounded, _nomesDiaSemana[w]!),
+          OpcaoMenu<int>(
+              valor: w,
+              icone: Icons.calendar_today_rounded,
+              rotulo: _nomesDiaSemana[w]!),
       ],
     );
     if (wd == null) return;
@@ -387,7 +390,7 @@ class _EditarPlanoEstado extends State<EditarPlanoTela> {
       subtitulo: 'Escolha seu objetivo e o app monta o plano semanal',
       opcoes: [
         for (final p in kPlanosProntos)
-          OpcaoMenu<String>(p.id, Icons.flag_rounded, p.nome),
+          OpcaoMenu<String>(valor: p.id, icone: Icons.flag_rounded, rotulo: p.nome),
       ],
     );
     if (id == null || !context.mounted) return;

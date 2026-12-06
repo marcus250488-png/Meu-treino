@@ -3590,7 +3590,7 @@ class _BibEstado extends State<BibliotecaTela> {
     final nome = TextEditingController();
     final grupo = TextEditingController();
     mostrarPainelApp<void>(
-      context: context,
+      context,
       builder: (c) => PainelApp(
         nome: 'Novo exercício',
         icone: Icons.fitness_center_rounded,
