@@ -32,12 +32,15 @@ enum SpotifyEstado {
 /// Serviço do player do Spotify, pela Web API oficial
 /// (https://api.spotify.com/v1).
 ///
-/// A reprodução acontece no dispositivo ativo do Spotify do usuário
-/// (normalmente o próprio app do Spotify no celular); o Meu Treino
-/// funciona como controle remoto (tocar, pausar, pular, escolher
-/// playlist). A autenticação usa Authorization Code com PKCE: o login
-/// abre no navegador uma única vez e o refresh token fica guardado para
-/// as próximas sessões. Nenhum Client Secret é usado nem guardado.
+/// A reprodução acontece no aparelho do Spotify do usuário: ao conectar,
+/// o serviço procura o celular na lista de aparelhos (GET
+/// /v1/me/player/devices) e manda o play direto para ele, para a música
+/// começar sem precisar dar play no app do Spotify antes. Sem aparelho
+/// disponível, o player fica indisponível. O Meu Treino funciona como
+/// controle remoto (tocar, pausar, pular, escolher playlist). A
+/// autenticação usa Authorization Code com PKCE: o login abre no
+/// navegador uma única vez e o refresh token fica guardado para as
+/// próximas sessões. Nenhum Client Secret é usado nem guardado.
 ///
 /// Não há dependência nativa: o pacote spotify_sdk foi removido porque
 /// exigia o módulo `:spotify-app-remote` (.aar baixado à parte), que
@@ -74,6 +77,11 @@ class SpotifyService extends ChangeNotifier {
   DateTime? _expiraEm;
   Timer? _poll;
   bool _autenticando = false;
+
+  /// Id do aparelho do Spotify escolhido para tocar (o celular do
+  /// usuário). Resolvido ao conectar; limpo quando um play falha, para
+  /// a próxima tentativa buscar a lista de novo.
+  String? _deviceId;
 
   bool get configurado => SpotifyConfig.configurado;
   bool get conectado => estado == SpotifyEstado.conectado;
@@ -214,13 +222,14 @@ class SpotifyService extends ChangeNotifier {
   Future<http.Response?> _chamarPlayer({
     required String metodo,
     required String caminho,
+    Map<String, String>? query,
     Map<String, dynamic>? corpo,
   }) async {
     var token = await _tokenValido();
     if (token == null) return null;
     http.Response r;
     try {
-      r = await _enviar(metodo, caminho, token, corpo);
+      r = await _enviar(metodo, caminho, token, query, corpo);
     } catch (_) {
       return null;
     }
@@ -234,7 +243,7 @@ class SpotifyService extends ChangeNotifier {
       token = _accessToken;
       if (token == null) return r;
       try {
-        r = await _enviar(metodo, caminho, token, corpo);
+        r = await _enviar(metodo, caminho, token, query, corpo);
       } catch (_) {
         return null;
       }
@@ -243,8 +252,8 @@ class SpotifyService extends ChangeNotifier {
   }
 
   Future<http.Response> _enviar(String metodo, String caminho, String token,
-      Map<String, dynamic>? corpo) {
-    final uri = Uri.https('api.spotify.com', '/v1$caminho');
+      Map<String, String>? query, Map<String, dynamic>? corpo) {
+    final uri = Uri.https('api.spotify.com', '/v1$caminho', query);
     final headers = {
       'Authorization': 'Bearer $token',
       'Content-Type': 'application/json',
@@ -311,16 +320,54 @@ class SpotifyService extends ChangeNotifier {
     }
   }
 
-  /// Começa a tocar uma playlist/URI no dispositivo ativo do Spotify.
+  /// Busca os aparelhos disponíveis do Spotify (GET /v1/me/player/devices)
+  /// e guarda o melhor id em [_deviceId]: prefere o ativo, senão um
+  /// Smartphone, senão o primeiro da lista. Retorna o id ou null quando
+  /// não há nenhum aparelho ou a chamada falha.
+  Future<String?> _buscarDispositivo() async {
+    try {
+      final r =
+          await _chamarPlayer(metodo: 'GET', caminho: '/me/player/devices');
+      if (r == null || r.statusCode != 200) return null;
+      final j = jsonDecode(r.body) as Map<String, dynamic>;
+      final lista = j['devices'] as List?;
+      if (lista == null || lista.isEmpty) return null;
+      final aparelhos =
+          lista.map((d) => d as Map<String, dynamic>).toList();
+      Map<String, dynamic>? escolhido;
+      for (final a in aparelhos) {
+        if (a['is_active'] == true) {
+          escolhido = a;
+          break;
+        }
+      }
+      escolhido ??= aparelhos.firstWhere(
+        (a) => a['type'] == 'Smartphone',
+        orElse: () => aparelhos.first,
+      );
+      final id = escolhido['id'] as String?;
+      _deviceId = (id == null || id.isEmpty) ? null : id;
+      return _deviceId;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Começa a tocar uma playlist/URI no aparelho escolhido do Spotify.
   /// Retorna false quando não há dispositivo ativo ou a chamada falha.
   Future<bool> _tocarContexto(String uri) async {
+    _deviceId ??= await _buscarDispositivo();
     final r = await _chamarPlayer(
       metodo: 'PUT',
       caminho: '/me/player/play',
+      query: _deviceId == null ? null : {'device_id': _deviceId!},
       corpo: {'context_uri': uri},
     );
-    if (r == null) return false;
-    return r.statusCode >= 200 && r.statusCode < 300;
+    if (r == null || r.statusCode < 200 || r.statusCode >= 300) {
+      _deviceId = null;
+      return false;
+    }
+    return true;
   }
 
   /// Conecta ao Spotify e, se houver playlist de treino salva,
@@ -348,6 +395,7 @@ class SpotifyService extends ChangeNotifier {
       estado = SpotifyEstado.conectado;
       notifyListeners();
       _iniciarPoll();
+      _deviceId = await _buscarDispositivo();
       await _atualizarEstadoPlayer();
       if (playlistUri != null && playlistUri!.isNotEmpty) {
         await _tocarContexto(playlistUri!);
@@ -368,11 +416,18 @@ class SpotifyService extends ChangeNotifier {
       if (!ok) return;
     }
     try {
+      if (!tocando && _deviceId == null) {
+        _deviceId = await _buscarDispositivo();
+      }
       final r = await _chamarPlayer(
         metodo: 'PUT',
         caminho: tocando ? '/me/player/pause' : '/me/player/play',
+        query: tocando || _deviceId == null
+            ? null
+            : {'device_id': _deviceId!},
       );
       if (r == null || r.statusCode < 200 || r.statusCode >= 300) {
+        if (!tocando) _deviceId = null;
         estado = SpotifyEstado.indisponivel;
         _pararPoll();
         notifyListeners();
