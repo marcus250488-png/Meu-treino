@@ -2,6 +2,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'state.dart';
 import 'extras.dart';
+import 'dialogos.dart';
+import 'telas.dart';
 
 /// Fonte Baloo 2 Bold, alinhada aos demais títulos do aplicativo.
 TextStyle _fonteTitulo(double s) => TextStyle(
@@ -93,14 +95,11 @@ class _SonoCalendarioTelaState extends State<SonoCalendarioTela> {
           Widget campo(String label, TextEditingController ctrl, {bool numero = false, String? sufixo}) =>
             TextField(controller: ctrl, keyboardType: numero ? TextInputType.number : TextInputType.datetime,
               style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-              decoration: InputDecoration(labelText: label, suffixText: sufixo, filled: true,
-                fillColor: Theme.of(c).colorScheme.surfaceContainerHighest.withOpacity(.38),
-                contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none)));
+              decoration: campoApp(label, sufixo: sufixo));
           Widget secao(String titulo, IconData icone, List<Widget> filhos) => Container(
             width: double.infinity, margin: const EdgeInsets.only(bottom: 12), padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(color: Theme.of(c).colorScheme.surfaceContainerHighest.withOpacity(.28),
-              borderRadius: BorderRadius.circular(18), border: Border.all(color: Colors.white.withOpacity(.06))),
+            decoration: BoxDecoration(color: branco(.055),
+              borderRadius: BorderRadius.circular(20), border: Border.all(color: branco(.10))),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [Icon(icone, color: const Color(0xFF4C8DFF), size: 19), const SizedBox(width: 8),
                 Text(titulo, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14, letterSpacing: .3))]),
@@ -111,18 +110,20 @@ class _SonoCalendarioTelaState extends State<SonoCalendarioTela> {
             title: Text(label, style: const TextStyle(fontSize: 14)), value: value, onChanged: change);
           return Dialog(
             insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 22),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30),
+                side: BorderSide(color: branco(.16))),
             clipBehavior: Clip.antiAlias,
             child: SizedBox(
               width: 480, height: MediaQuery.of(c).size.height * .88,
               child: Column(children: [
                 Padding(padding: const EdgeInsets.fromLTRB(20, 18, 12, 14), child: Row(children: [
-                  Container(width: 42, height: 42, decoration: BoxDecoration(color: const Color(0xFF1A6CFF).withOpacity(.16), borderRadius: BorderRadius.circular(14)),
-                    child: const Icon(Icons.nightlight_round, color: Color(0xFF5B9AFF))),
+                  Container(width: 46, height: 46, decoration: BoxDecoration(color: kAzul.withOpacity(.16), borderRadius: BorderRadius.circular(15),
+                    border: Border.all(color: kAzul.withOpacity(.55))),
+                    child: const Icon(Icons.nightlight_round, color: kAzul, size: 25)),
                   const SizedBox(width: 12), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('Diário do sono', style: _fonteTitulo(26)),
+                    Text('Diário do sono', style: titulo(30)),
                     Text('${dia.day.toString().padLeft(2,'0')}/${dia.month.toString().padLeft(2,'0')}/${dia.year} • Registre sua noite',
-                      style: TextStyle(fontSize: 12, color: Theme.of(c).colorScheme.onSurfaceVariant)),
+                      style: const TextStyle(fontSize: 12, color: kMudo)),
                   ])),
                   IconButton(onPressed: () => Navigator.pop(c, false), icon: const Icon(Icons.close)),
                 ])),
@@ -177,17 +178,24 @@ class _SonoCalendarioTelaState extends State<SonoCalendarioTela> {
                   ]),
                   secao('OBSERVAÇÕES', Icons.notes, [
                     TextField(controller: notas, maxLines: 3, textCapitalization: TextCapitalization.sentences,
-                      decoration: InputDecoration(hintText: 'Como foi seu dia? Algo afetou seu sono?',
-                        filled: true, fillColor: Theme.of(c).colorScheme.surfaceContainerHighest.withOpacity(.38),
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none))),
+                      decoration: campoApp('Observações',
+                          dica: 'Como foi seu dia? Algo afetou seu sono?')),
                   ]),
                 ])),
                 Divider(height: 1, color: Colors.white.withOpacity(.08)),
                 Padding(padding: const EdgeInsets.fromLTRB(16, 12, 16, 14), child: Row(children: [
-                  Expanded(child: TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancelar'))),
+                  Expanded(child: OutlinedButton(
+                    style: estiloContornoFino.copyWith(
+                      minimumSize: const WidgetStatePropertyAll(Size.fromHeight(50)),
+                    ),
+                    onPressed: () => Navigator.pop(c, false), child: const Text('Cancelar'))),
                   const SizedBox(width: 10),
                   Expanded(flex: 2, child: FilledButton.icon(
-                    style: FilledButton.styleFrom(foregroundColor: Colors.white, iconColor: Colors.white, minimumSize: const Size.fromHeight(48), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15))),
+                    style: estiloPrimario.copyWith(
+                      minimumSize: const WidgetStatePropertyAll(Size.fromHeight(50)),
+                      textStyle: const WidgetStatePropertyAll(
+                          TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                    ),
                     onPressed: () => Navigator.pop(c, true), icon: const Icon(Icons.check), label: const Text('Salvar diário'))),
                 ])),
               ]),

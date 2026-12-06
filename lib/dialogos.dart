@@ -126,9 +126,17 @@ class PainelApp extends StatelessWidget {
 }
 
 /// Campo de texto no visual do app.
-InputDecoration campoApp(String rotulo, {String? dica}) => InputDecoration(
+InputDecoration campoApp(String rotulo,
+    {String? dica,
+    String? sufixo,
+    IconData? icone,
+    Widget? sufixoIcone}) =>
+    InputDecoration(
       labelText: rotulo,
       hintText: dica,
+      suffixText: sufixo,
+      suffixIcon: sufixoIcone,
+      prefixIcon: icone == null ? null : Icon(icone, size: 20),
       filled: true,
       fillColor: branco(.06),
       labelStyle: const TextStyle(color: kMudo),
@@ -147,13 +155,17 @@ InputDecoration campoApp(String rotulo, {String? dica}) => InputDecoration(
 /// Linha de botões "Cancelar" + ação principal.
 class BotoesPainel extends StatelessWidget {
   final String rotuloOk;
+  final String rotuloCancelar;
+  final bool perigo;
   final VoidCallback onOk;
   final VoidCallback onCancelar;
   const BotoesPainel(
       {super.key,
       required this.onOk,
       required this.onCancelar,
-      this.rotuloOk = 'Salvar'});
+      this.rotuloOk = 'Salvar',
+      this.rotuloCancelar = 'Cancelar',
+      this.perigo = false});
 
   @override
   Widget build(BuildContext context) {
@@ -165,7 +177,7 @@ class BotoesPainel extends StatelessWidget {
               minimumSize: const WidgetStatePropertyAll(Size.fromHeight(50)),
             ),
             onPressed: onCancelar,
-            child: const Text('Cancelar'),
+            child: Text(rotuloCancelar),
           ),
         ),
         const SizedBox(width: 12),
@@ -173,6 +185,9 @@ class BotoesPainel extends StatelessWidget {
           child: FilledButton(
             style: estiloPrimario.copyWith(
               minimumSize: const WidgetStatePropertyAll(Size.fromHeight(50)),
+              backgroundColor: perigo
+                  ? const WidgetStatePropertyAll(Color(0xFFFF453A))
+                  : null,
               textStyle: const WidgetStatePropertyAll(
                   TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
             ),
@@ -185,12 +200,107 @@ class BotoesPainel extends StatelessWidget {
   }
 }
 
+/// Confirmação no padrão dos painéis do app: título, texto e os botões
+/// Cancelar + ação. Devolve true só quando a ação é confirmada.
+Future<bool> confirmarApp(
+  BuildContext context, {
+  required String nome,
+  required String texto,
+  IconData? icone,
+  Color cor = kAzul,
+  String rotuloOk = 'Confirmar',
+  String rotuloCancelar = 'Cancelar',
+  bool perigo = false,
+  bool fechavel = true,
+}) async {
+  final ok = await mostrarPainelApp<bool>(
+    context,
+    fechavel: fechavel,
+    builder: (c) => PainelApp(
+      nome: nome,
+      icone: icone ?? Icons.help_outline_rounded,
+      cor: perigo ? Colors.redAccent : cor,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(texto, style: const TextStyle(color: kMudo, fontSize: 15)),
+          const SizedBox(height: 22),
+          BotoesPainel(
+            rotuloOk: rotuloOk,
+            rotuloCancelar: rotuloCancelar,
+            perigo: perigo,
+            onCancelar: () => Navigator.pop(c),
+            onOk: () => Navigator.pop(c, true),
+          ),
+        ],
+      ),
+    ),
+  );
+  return ok == true;
+}
+
+/// Aviso simples no padrão dos painéis do app: título, texto e um botão.
+Future<void> avisoApp(
+  BuildContext context, {
+  required String nome,
+  String? subtitulo,
+  required String texto,
+  IconData? icone,
+  Color cor = kAzul,
+  String rotuloOk = 'Entendi',
+}) async {
+  await mostrarPainelApp<void>(
+    context,
+    builder: (c) => PainelApp(
+      nome: nome,
+      subtitulo: subtitulo,
+      icone: icone,
+      cor: cor,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxHeight: 420),
+            child: SingleChildScrollView(
+              child: Text(texto,
+                  style: const TextStyle(color: kMudo, fontSize: 15)),
+            ),
+          ),
+          const SizedBox(height: 22),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton(
+              style: estiloPrimario.copyWith(
+                minimumSize:
+                    const WidgetStatePropertyAll(Size.fromHeight(50)),
+                textStyle: const WidgetStatePropertyAll(
+                    TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+              ),
+              onPressed: () => Navigator.pop(c),
+              child: Text(rotuloOk),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
 class OpcaoMenu<T> {
   final T valor;
   final IconData icone;
   final String texto;
+  final String? subtitulo;
   final Color? cor;
-  const OpcaoMenu(this.valor, this.icone, this.texto, {this.cor});
+  const OpcaoMenu(
+      {required this.valor,
+      required this.icone,
+      required String rotulo,
+      this.subtitulo,
+      this.cor})
+      : texto = rotulo;
 }
 
 /// Menu de opções no estilo do app (substitui o menu cinza padrão).
@@ -227,11 +337,22 @@ Future<T?> mostrarMenuApp<T>(
                       Icon(o.icone, color: o.cor ?? kAzul, size: 24),
                       const SizedBox(width: 14),
                       Expanded(
-                        child: Text(o.texto,
-                            style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w700,
-                                color: o.cor ?? Colors.white)),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(o.texto,
+                                style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w700,
+                                    color: o.cor ?? Colors.white)),
+                            if (o.subtitulo != null) ...[
+                              const SizedBox(height: 2),
+                              Text(o.subtitulo!,
+                                  style: const TextStyle(
+                                      color: kMudo, fontSize: 12)),
+                            ],
+                          ],
+                        ),
                       ),
                       Icon(Icons.chevron_right_rounded,
                           color: branco(.35), size: 22),

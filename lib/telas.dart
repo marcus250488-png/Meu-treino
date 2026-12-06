@@ -33,6 +33,7 @@ import 'periodizacao.dart';
 import 'spotify_player.dart';
 
 const kAzul = Color(0xFF0050E6);
+const kOuro = Color(0xFFFFB020);
 const kSuperf = Color(0xFF1C1C1E);
 const kMudo = Color(0xFFA1A1A6);
 Color branco(double o) => Color.fromRGBO(255, 255, 255, o);
@@ -1562,20 +1563,13 @@ class _TreinoTelaEstado extends State<TreinoTela> {
   }
 
   Future<void> _excluirDaFicha(Item it) async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: Text('Excluir ${_nomeItem(it)}?'),
-        content: Text('Ele sai da ficha de ${dia.nome}.'),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(c, false),
-              child: const Text('Cancelar')),
-          TextButton(
-              onPressed: () => Navigator.pop(c, true),
-              child: const Text('Excluir')),
-        ],
-      ),
+    final ok = await confirmarApp(
+      context,
+      nome: 'Excluir ${_nomeItem(it)}?',
+      texto: 'Ele sai da ficha de ${dia.nome}.',
+      icone: Icons.delete_outline_rounded,
+      rotuloOk: 'Excluir',
+      perigo: true,
     );
     if (ok != true) return;
     dia.itens.remove(it);
@@ -1600,10 +1594,18 @@ class _TreinoTelaEstado extends State<TreinoTela> {
               nome: 'Opções',
               subtitulo: it.nome,
               opcoes: const [
-                OpcaoMenu('trocar', Icons.swap_horiz_rounded, 'Trocar exercício'),
-                OpcaoMenu('series', Icons.tune_rounded, 'Editar séries e reps'),
-                OpcaoMenu('excluir', Icons.delete_outline_rounded,
-                    'Excluir da ficha',
+                OpcaoMenu(
+                    valor: 'trocar',
+                    icone: Icons.swap_horiz_rounded,
+                    rotulo: 'Trocar exercício'),
+                OpcaoMenu(
+                    valor: 'series',
+                    icone: Icons.tune_rounded,
+                    rotulo: 'Editar séries e reps'),
+                OpcaoMenu(
+                    valor: 'excluir',
+                    icone: Icons.delete_outline_rounded,
+                    rotulo: 'Excluir da ficha',
                     cor: Colors.redAccent),
               ],
             );
@@ -1633,21 +1635,13 @@ class _TreinoTelaEstado extends State<TreinoTela> {
     final messenger = ScaffoldMessenger.of(context);
     final hoje = DateTime.now();
     final amanha = DateTime(hoje.year, hoje.month, hoje.day + 1);
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: const Text('Não foi treinar hoje?'),
-        content: Text(
-            'Hoje vira dia de descanso e o treino de hoje vai para ${_nomeDia(amanha).toLowerCase()}. Os treinos seguintes também avançam um dia, até cair num dia livre.'),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(c, false),
-              child: const Text('Cancelar')),
-          TextButton(
-              onPressed: () => Navigator.pop(c, true),
-              child: const Text('Confirmar')),
-        ],
-      ),
+    final ok = await confirmarApp(
+      context,
+      nome: 'Não foi treinar hoje?',
+      texto:
+          'Hoje vira dia de descanso e o treino de hoje vai para ${_nomeDia(amanha).toLowerCase()}. Os treinos seguintes também avançam um dia, até cair num dia livre.',
+      icone: Icons.event_busy_rounded,
+      rotuloOk: 'Confirmar',
     );
     if (ok != true) return;
     final antes = await app.naoFuiTreinar(hoje);
@@ -2183,21 +2177,14 @@ class _DetalheExEstado extends State<_DetalheEx> {
                   onPressed: () async {
                     final nav = Navigator.of(context);
                     final messenger = ScaffoldMessenger.of(context);
-                    final ok = await showDialog<bool>(
-                      context: context,
-                      builder: (c) => AlertDialog(
-                        title: const Text('Excluir e finalizar treino?'),
-                        content: const Text(
-                            'Remover este exercício só de hoje e finalizar o treino?\n\nA rotina dos outros dias continua igual.'),
-                        actions: [
-                          TextButton(
-                              onPressed: () => Navigator.pop(c, false),
-                              child: const Text('Cancelar')),
-                          TextButton(
-                              onPressed: () => Navigator.pop(c, true),
-                              child: const Text('Confirmar')),
-                        ],
-                      ),
+                    final ok = await confirmarApp(
+                      context,
+                      nome: 'Excluir e finalizar treino?',
+                      texto:
+                          'Remover este exercício só de hoje e finalizar o treino?\n\nA rotina dos outros dias continua igual.',
+                      icone: Icons.delete_outline_rounded,
+                      rotuloOk: 'Confirmar',
+                      perigo: true,
                     );
                     if (ok != true) return;
                     final nome = app.ex(widget.it.exId)?.nome ?? widget.it.nome;
@@ -2807,23 +2794,24 @@ class _RunEstado extends State<RunTela> with WidgetsBindingObserver {
   /// RPE: como foi o exercício que acabou de terminar. Ajusta a sugestão da próxima vez.
   Future<void> _perguntarRpe() async {
     final nome = app.ex(it.exId)?.nome ?? it.nome;
-    final escolha = await showDialog<String>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: Text('Como foi $nome?'),
-        content: const Text('Isso ajusta a sugestão de carga da próxima vez.'),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(c, 'Fácil'),
-              child: const Text('Fácil')),
-          TextButton(
-              onPressed: () => Navigator.pop(c, 'Ok'),
-              child: const Text('Ok')),
-          TextButton(
-              onPressed: () => Navigator.pop(c, 'Pesado'),
-              child: const Text('Pesado')),
-        ],
-      ),
+    final escolha = await mostrarMenuApp(
+      context,
+      nome: 'Como foi $nome?',
+      subtitulo: 'Isso ajusta a sugestão de carga da próxima vez.',
+      opcoes: const [
+        OpcaoMenu(
+            rotulo: 'Fácil',
+            icone: Icons.sentiment_very_satisfied_rounded,
+            valor: 'Fácil'),
+        OpcaoMenu(
+            rotulo: 'Ok',
+            icone: Icons.sentiment_satisfied_rounded,
+            valor: 'Ok'),
+        OpcaoMenu(
+            rotulo: 'Pesado',
+            icone: Icons.sentiment_very_dissatisfied_rounded,
+            valor: 'Pesado'),
+      ],
     );
     if (escolha != null) _rpeNome[nome] = escolha;
   }
@@ -2888,39 +2876,80 @@ class _RunEstado extends State<RunTela> with WidgetsBindingObserver {
     if (!parcial && !widget.livre) await app.concluirDia(DateTime.now());
     if (!mounted) return;
     final nav = Navigator.of(context);
-    final acao = await showDialog<String>(
-      context: context,
-      barrierDismissible: false,
-      builder: (c) => AlertDialog(
-        title: Text(parcial ? 'Treino parcial salvo' : 'Treino concluído'),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                  'Duração: ${_fmt(seg)}\nSéries: $feitasSeries de $total\nVolume: ${volume.round()} kg'),
-              const SizedBox(height: 12),
-              for (final r in resumo)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 6),
-                  child: Text('• ${r.nome}\n   ${r.texto}',
-                      style: const TextStyle(color: kMudo, fontSize: 13)),
+    final acao = await mostrarPainelApp<String>(
+      context,
+      fechavel: false,
+      builder: (c) => PainelApp(
+        nome: parcial ? 'Treino parcial salvo' : 'Treino concluído',
+        icone: parcial
+            ? Icons.check_circle_outline_rounded
+            : Icons.emoji_events_rounded,
+        cor: parcial ? kAzul : kOuro,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+                'Duração: ${_fmt(seg)}\nSéries: $feitasSeries de $total\nVolume: ${volume.round()} kg',
+                style: const TextStyle(color: kMudo, fontSize: 15)),
+            const SizedBox(height: 12),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 240),
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (final r in resumo)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 6),
+                        child: Text('• ${r.nome}\n   ${r.texto}',
+                            style: const TextStyle(
+                                color: kMudo, fontSize: 13)),
+                      ),
+                  ],
                 ),
-            ],
-          ),
+              ),
+            ),
+            const SizedBox(height: 22),
+            Row(children: [
+              Expanded(
+                child: OutlinedButton(
+                  style: estiloContornoFino.copyWith(
+                    minimumSize:
+                        const WidgetStatePropertyAll(Size.fromHeight(50)),
+                  ),
+                  onPressed: () => Navigator.pop(c, 'cardio'),
+                  child: const Text('Fazer cardio'),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: OutlinedButton(
+                  style: estiloContornoFino.copyWith(
+                    minimumSize:
+                        const WidgetStatePropertyAll(Size.fromHeight(50)),
+                  ),
+                  onPressed: () => Navigator.pop(c, 'share'),
+                  child: const Text('Compartilhar'),
+                ),
+              ),
+            ]),
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton(
+                style: estiloPrimario.copyWith(
+                  minimumSize:
+                      const WidgetStatePropertyAll(Size.fromHeight(50)),
+                  textStyle: const WidgetStatePropertyAll(
+                      TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                ),
+                onPressed: () => Navigator.pop(c, 'ok'),
+                child: const Text('OK'),
+              ),
+            ),
+          ],
         ),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(c, 'cardio'),
-              child: const Text('Fazer cardio')),
-          TextButton(
-              onPressed: () => Navigator.pop(c, 'share'),
-              child: const Text('Compartilhar')),
-          TextButton(
-              onPressed: () => Navigator.pop(c, 'ok'),
-              child: const Text('OK')),
-        ],
       ),
     );
     nav.popUntil((r) => r.isFirst);
@@ -2937,25 +2966,18 @@ class _RunEstado extends State<RunTela> with WidgetsBindingObserver {
   /// Exercícios que não foram feitos ficam de fora de hoje.
   Future<void> _encerrar() async {
     final restantes = _fila.length - (_cargasEx.isNotEmpty ? 1 : 0);
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: const Text('Finalizar treino?'),
-        content: Text(feitasSeries == 0
-            ? 'Nenhuma série foi concluída, então nada será salvo.'
-            : 'Vamos salvar o treino com $feitasSeries séries feitas.' +
-                (restantes > 0
-                    ? '\n\n$restantes exercício(s) não feito(s) ficam de fora de hoje.'
-                    : '')),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(c, false),
-              child: const Text('Continuar treinando')),
-          TextButton(
-              onPressed: () => Navigator.pop(c, true),
-              child: Text(feitasSeries == 0 ? 'Sair' : 'Finalizar')),
-        ],
-      ),
+    final ok = await confirmarApp(
+      context,
+      nome: 'Finalizar treino?',
+      texto: feitasSeries == 0
+          ? 'Nenhuma série foi concluída, então nada será salvo.'
+          : 'Vamos salvar o treino com $feitasSeries séries feitas.' +
+              (restantes > 0
+                  ? '\n\n$restantes exercício(s) não feito(s) ficam de fora de hoje.'
+                  : ''),
+      icone: Icons.flag_rounded,
+      rotuloCancelar: 'Continuar treinando',
+      rotuloOk: feitasSeries == 0 ? 'Sair' : 'Finalizar',
     );
     if (ok == true) await _fim(parcial: feitasSeries == 0);
   }
@@ -2963,22 +2985,15 @@ class _RunEstado extends State<RunTela> with WidgetsBindingObserver {
   /// Tira o exercício atual só do treino de hoje (a ficha não muda).
   Future<void> _excluirDeHoje() async {
     final nome = _nomeItem(it);
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: Text('Excluir $nome de hoje?'),
-        content: Text(_cargasEx.isNotEmpty
-            ? 'Ele sai do treino de hoje e as ${_cargasEx.length} séries já feitas ficam salvas. A ficha continua igual.'
-            : 'Ele sai do treino de hoje. A ficha continua igual.'),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(c, false),
-              child: const Text('Cancelar')),
-          TextButton(
-              onPressed: () => Navigator.pop(c, true),
-              child: const Text('Excluir')),
-        ],
-      ),
+    final ok = await confirmarApp(
+      context,
+      nome: 'Excluir $nome de hoje?',
+      texto: _cargasEx.isNotEmpty
+          ? 'Ele sai do treino de hoje e as ${_cargasEx.length} séries já feitas ficam salvas. A ficha continua igual.'
+          : 'Ele sai do treino de hoje. A ficha continua igual.',
+      icone: Icons.delete_outline_rounded,
+      rotuloOk: 'Excluir',
+      perigo: true,
     );
     if (ok != true || !mounted) return;
     if (_cargasEx.isNotEmpty) {
@@ -3574,35 +3589,34 @@ class _BibEstado extends State<BibliotecaTela> {
   void _novo() {
     final nome = TextEditingController();
     final grupo = TextEditingController();
-    showDialog(
+    mostrarPainelApp<void>(
       context: context,
-      builder: (c) => AlertDialog(
-        title: const Text('Novo exercício'),
-        content: Column(
+      builder: (c) => PainelApp(
+        nome: 'Novo exercício',
+        icone: Icons.fitness_center_rounded,
+        child: Column(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             TextField(
-                controller: nome,
-                decoration: const InputDecoration(labelText: 'Nome')),
+                controller: nome, decoration: campoApp('Nome')),
+            const SizedBox(height: 12),
             TextField(
                 controller: grupo,
-                decoration:
-                    const InputDecoration(labelText: 'Grupo muscular')),
+                decoration: campoApp('Grupo muscular')),
+            const SizedBox(height: 22),
+            BotoesPainel(
+              rotuloOk: 'Salvar',
+              onCancelar: () => Navigator.pop(c),
+              onOk: () {
+                if (nome.text.trim().isNotEmpty) {
+                  app.addCustom(nome.text.trim(), grupo.text.trim());
+                }
+                Navigator.pop(c);
+              },
+            ),
           ],
         ),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(c), child: const Text('Cancelar')),
-          TextButton(
-            onPressed: () {
-              if (nome.text.trim().isNotEmpty) {
-                app.addCustom(nome.text.trim(), grupo.text.trim());
-              }
-              Navigator.pop(c);
-            },
-            child: const Text('Salvar'),
-          ),
-        ],
       ),
     );
   }

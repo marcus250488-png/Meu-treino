@@ -16,26 +16,17 @@ Future<void> pedirPermissoesInicial(BuildContext context) async {
   final p = await SharedPreferences.getInstance();
   if (p.getBool('perm_pedidas') ?? false) return;
   if (!context.mounted) return;
-  final ok = await showDialog<bool>(
-    context: context,
-    barrierDismissible: false,
-    builder: (c) => AlertDialog(
-      title: const Text('Permissões do app'),
-      content: const Text(
-        'Para funcionar por completo, o app precisa de:\n\n'
+  final ok = await confirmarApp(
+    context,
+    nome: 'Permissões do app',
+    texto: 'Para funcionar por completo, o app precisa de:\n\n'
         '• Localização: para você escolher a sua academia pelo GPS.\n'
         '• Atividade física: para contar os seus passos.\n\n'
         'Você pode mudar isso depois nas configurações do celular.',
-      ),
-      actions: [
-        TextButton(
-            onPressed: () => Navigator.pop(c, false),
-            child: const Text('Agora não')),
-        TextButton(
-            onPressed: () => Navigator.pop(c, true),
-            child: const Text('Permitir')),
-      ],
-    ),
+    icone: Icons.location_on_rounded,
+    rotuloCancelar: 'Agora não',
+    rotuloOk: 'Permitir',
+    fechavel: false,
   );
   await p.setBool('perm_pedidas', true);
   if (ok != true) return;
@@ -53,25 +44,16 @@ Future<void> pedirBateriaUmaVez(BuildContext context) async {
   final p = await SharedPreferences.getInstance();
   if (p.getBool('perm_bateria') ?? false) return;
   if (!context.mounted) return;
-  final ok = await showDialog<bool>(
-    context: context,
-    barrierDismissible: false,
-    builder: (c) => AlertDialog(
-      title: const Text('Manter o app ativo no treino'),
-      content: const Text(
-        'A tela do app já fica ligada enquanto ele está aberto.\n\n'
+  final ok = await confirmarApp(
+    context,
+    nome: 'Manter o app ativo no treino',
+    texto: 'A tela do app já fica ligada enquanto ele está aberto.\n\n'
         'Para o Android não fechar o app quando você bloqueia a tela no meio do '
         'treino, permita que ele rode sem restrição de bateria.',
-      ),
-      actions: [
-        TextButton(
-            onPressed: () => Navigator.pop(c, false),
-            child: const Text('Agora não')),
-        TextButton(
-            onPressed: () => Navigator.pop(c, true),
-            child: const Text('Permitir')),
-      ],
-    ),
+    icone: Icons.battery_charging_full_rounded,
+    rotuloCancelar: 'Agora não',
+    rotuloOk: 'Permitir',
+    fechavel: false,
   );
   await p.setBool('perm_bateria', true);
   if (ok != true) return;

@@ -7,6 +7,7 @@ import 'package:timezone/timezone.dart' as tz;
 
 import 'state.dart';
 import 'telas.dart';
+import 'dialogos.dart';
 
 /// Preferências de notificação (guardadas neste aparelho).
 class NotifConfig {
@@ -463,25 +464,68 @@ class _NotificacoesEstado extends State<NotificacoesTela> {
             onTap: () async {
               final r = await Notificacoes.testar();
               if (!context.mounted) return;
-              await showDialog<void>(
-                context: context,
-                builder: (_) => AlertDialog(
-                  title: const Text('Teste de notificação'),
-                  content: Text(r.msg),
-                  actions: [
-                    if (r.bloqueada)
-                      TextButton(
-                        onPressed: () {
-                          openAppSettings();
-                          Navigator.pop(context);
-                        },
-                        child: const Text('Abrir configurações'),
-                      ),
-                    TextButton(
-                      onPressed: () => Navigator.pop(context),
-                      child: const Text('OK'),
-                    ),
-                  ],
+              await mostrarPainelApp<void>(
+                context,
+                builder: (c) => PainelApp(
+                  nome: 'Teste de notificação',
+                  icone: Icons.notifications_active_outlined,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(r.msg,
+                          style:
+                              const TextStyle(color: kMudo, fontSize: 15)),
+                      const SizedBox(height: 22),
+                      if (r.bloqueada)
+                        Row(children: [
+                          Expanded(
+                            child: OutlinedButton(
+                              style: estiloContornoFino.copyWith(
+                                minimumSize: const WidgetStatePropertyAll(
+                                    Size.fromHeight(50)),
+                              ),
+                              onPressed: () {
+                                openAppSettings();
+                                Navigator.pop(c);
+                              },
+                              child: const Text('Abrir configurações'),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: FilledButton(
+                              style: estiloPrimario.copyWith(
+                                minimumSize: const WidgetStatePropertyAll(
+                                    Size.fromHeight(50)),
+                                textStyle: const WidgetStatePropertyAll(
+                                    TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w700)),
+                              ),
+                              onPressed: () => Navigator.pop(c),
+                              child: const Text('OK'),
+                            ),
+                          ),
+                        ])
+                      else
+                        SizedBox(
+                          width: double.infinity,
+                          child: FilledButton(
+                            style: estiloPrimario.copyWith(
+                              minimumSize: const WidgetStatePropertyAll(
+                                  Size.fromHeight(50)),
+                              textStyle: const WidgetStatePropertyAll(
+                                  TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w700)),
+                            ),
+                            onPressed: () => Navigator.pop(c),
+                            child: const Text('OK'),
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
               );
             },
@@ -495,8 +539,8 @@ class _NotificacoesEstado extends State<NotificacoesTela> {
 /// Seletor de horário limpo: duas rodas grandes (hora e minuto), sem o
 /// mostrador analógico que ficava apertado e com números sobrepostos.
 Future<int?> escolherHorario(BuildContext context, int minutos) {
-  return showDialog<int>(
-    context: context,
+  return mostrarPainelApp<int>(
+    context,
     builder: (_) => _HorarioDialogo(minutos),
   );
 }
@@ -556,59 +600,45 @@ class _HorarioEstado extends State<_HorarioDialogo> {
 
   @override
   Widget build(BuildContext context) {
-    return Dialog(
-      backgroundColor: kSuperf,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 22, 24, 12),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text('Escolha o horário',
-                style: TextStyle(color: kMudo, fontSize: 13)),
-            const SizedBox(height: 14),
-            Stack(
-              alignment: Alignment.center,
-              children: [
-                Container(
-                  height: 60,
-                  decoration: BoxDecoration(
-                    color: kAzul.withOpacity(.22),
-                    borderRadius: BorderRadius.circular(16),
+    return PainelApp(
+      nome: 'Escolha o horário',
+      icone: Icons.schedule_rounded,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Stack(
+            alignment: Alignment.center,
+            children: [
+              Container(
+                height: 60,
+                decoration: BoxDecoration(
+                  color: kAzul.withOpacity(.22),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+              ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _roda(_ch, 24, h, (v) => setState(() => h = v)),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 6),
+                    child: Text(':',
+                        style: TextStyle(
+                            fontSize: 40, fontWeight: FontWeight.w700)),
                   ),
-                ),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    _roda(_ch, 24, h, (v) => setState(() => h = v)),
-                    const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 6),
-                      child: Text(':',
-                          style: TextStyle(
-                              fontSize: 40, fontWeight: FontWeight.w700)),
-                    ),
-                    _roda(_cm, 60, m, (v) => setState(() => m = v)),
-                  ],
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                TextButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: const Text('Cancelar'),
-                ),
-                TextButton(
-                  onPressed: () => Navigator.pop(context, h * 60 + m),
-                  child: const Text('OK'),
-                ),
-              ],
-            ),
-          ],
-        ),
+                  _roda(_cm, 60, m, (v) => setState(() => m = v)),
+                ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 22),
+          BotoesPainel(
+            rotuloOk: 'OK',
+            onCancelar: () => Navigator.pop(context),
+            onOk: () => Navigator.pop(context, h * 60 + m),
+          ),
+        ],
       ),
     );
   }

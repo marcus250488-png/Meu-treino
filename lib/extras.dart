@@ -4,6 +4,7 @@ import 'notificacoes.dart';
 import 'state.dart';
 import 'nivel.dart';
 import 'telas.dart';
+import 'dialogos.dart';
 import 'edicao.dart';
 import 'passos.dart';
 import 'sessao_detalhe.dart';
@@ -50,8 +51,8 @@ Widget _resumo(String valor, String rotulo) => Column(
 
 Future<double?> pedirNumero(BuildContext context, String rotulo,
     {String sufixo = '', String inicial = ''}) {
-  return showDialog<double?>(
-    context: context,
+  return mostrarPainelApp<double?>(
+    context,
     builder: (c) =>
         _DialogoNumero(rotulo: rotulo, sufixo: sufixo, inicial: inicial),
   );
@@ -81,22 +82,27 @@ class _DialogoNumeroEstado extends State<_DialogoNumero> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Text(widget.rotulo),
-      content: TextField(
-        controller: _c,
-        autofocus: true,
-        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        decoration: campo(widget.rotulo, sufixo: widget.sufixo),
+    return PainelApp(
+      nome: widget.rotulo,
+      icone: Icons.numbers_rounded,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          TextField(
+            controller: _c,
+            autofocus: true,
+            keyboardType:
+                const TextInputType.numberWithOptions(decimal: true),
+            decoration: campoApp(widget.rotulo, sufixo: widget.sufixo),
+          ),
+          const SizedBox(height: 22),
+          BotoesPainel(
+            onCancelar: () => Navigator.pop(context),
+            onOk: () => Navigator.pop(context, lerNum(_c.text)),
+          ),
+        ],
       ),
-      actions: [
-        TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancelar')),
-        TextButton(
-            onPressed: () => Navigator.pop(context, lerNum(_c.text)),
-            child: const Text('Salvar')),
-      ],
     );
   }
 }
@@ -106,16 +112,14 @@ class HistoricoTela extends StatelessWidget {
   const HistoricoTela({super.key});
 
   Future<void> _excluir(BuildContext context, Sessao s) async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: Text(s.cardio ? 'Excluir este cardio?' : 'Excluir este treino?'),
-        content: Text('${s.dia} • ${fmtDataIso(s.data)}\n\nEste registro será removido do histórico e das estatísticas.'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancelar')),
-          TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Excluir')),
-        ],
-      ),
+    final ok = await confirmarApp(
+      context,
+      nome: s.cardio ? 'Excluir este cardio?' : 'Excluir este treino?',
+      texto:
+          '${s.dia} • ${fmtDataIso(s.data)}\n\nEste registro será removido do histórico e das estatísticas.',
+      icone: Icons.delete_outline_rounded,
+      rotuloOk: 'Excluir',
+      perigo: true,
     );
     if (ok == true) await app.excluirSessao(s);
   }
@@ -444,18 +448,13 @@ class MaisTela extends StatelessWidget {
       Navigator.push(context, MaterialPageRoute(builder: (_) => w));
 
   Future<void> _sair(BuildContext context) async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: const Text('Sair da conta Google?'),
-        content: const Text('Seus treinos e registros continuam no celular.'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false),
-              child: const Text('Cancelar')),
-          TextButton(onPressed: () => Navigator.pop(c, true),
-              child: const Text('Sair')),
-        ],
-      ),
+    final ok = await confirmarApp(
+      context,
+      nome: 'Sair da conta Google?',
+      texto: 'Seus treinos e registros continuam no celular.',
+      icone: Icons.logout_rounded,
+      rotuloOk: 'Sair',
+      perigo: true,
     );
     if (ok == true) await app.sair();
   }
@@ -598,45 +597,39 @@ Future<void> _backups(BuildContext context) async {
     return;
   }
   if (!context.mounted) return;
-  final id = await showDialog<String>(
-    context: context,
-    builder: (d) => AlertDialog(
-      title: const Text('Backups automáticos'),
-      content: SizedBox(
-        width: double.maxFinite,
-        child: lista.isEmpty
-            ? const Text(
-                'Ainda não há backups. Eles são criados sozinhos quando você finaliza um treino.')
-            : ListView(
-                shrinkWrap: true,
-                children: [
-                  for (final b in lista)
-                    ListTile(
-                      dense: true,
-                      title: Text(fmtDataIso('${b['criado_em']}')),
-                      subtitle: Text('${b['sessoes']} treinos no histórico'),
-                      onTap: () => Navigator.pop(d, '${b['id']}'),
-                    ),
-                ],
-              ),
-      ),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(d), child: const Text('Fechar')),
+  String? id;
+  if (lista.isEmpty) {
+    await avisoApp(
+      context,
+      nome: 'Backups automáticos',
+      texto:
+          'Ainda não há backups. Eles são criados sozinhos quando você finaliza um treino.',
+      icone: Icons.backup_rounded,
+    );
+  } else {
+    id = await mostrarMenuApp(
+      context,
+      nome: 'Backups automáticos',
+      opcoes: [
+        for (final b in lista)
+          OpcaoMenu(
+            rotulo: fmtDataIso('${b['criado_em']}'),
+            subtitulo: '${b['sessoes']} treinos no histórico',
+            icone: Icons.backup_rounded,
+            valor: '${b['id']}',
+          ),
       ],
-    ),
-  );
+    ) as String?;
+  }
   if (id == null || !context.mounted) return;
-  final ok = await showDialog<bool>(
-    context: context,
-    builder: (d) => AlertDialog(
-      title: const Text('Restaurar este backup?'),
-      content: const Text(
-          'Seus dados atuais serão trocados pelos desse backup. Isso não pode ser desfeito.'),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(d, false), child: const Text('Cancelar')),
-        TextButton(onPressed: () => Navigator.pop(d, true), child: const Text('Restaurar')),
-      ],
-    ),
+  final ok = await confirmarApp(
+    context,
+    nome: 'Restaurar este backup?',
+    texto:
+        'Seus dados atuais serão trocados pelos desse backup. Isso não pode ser desfeito.',
+    icone: Icons.restore_rounded,
+    rotuloOk: 'Restaurar',
+    perigo: true,
   );
   if (ok != true) return;
   final erro = await app.restaurarBackup(id);
@@ -648,24 +641,28 @@ Future<void> _restaurar(BuildContext context) async {
   final dados = await Clipboard.getData('text/plain');
   c.text = dados?.text ?? '';
   if (!context.mounted) return;
-  final ok = await showDialog<bool>(
-    context: context,
-    builder: (d) => AlertDialog(
-      title: const Text('Restaurar dados'),
-      content: TextField(
-        controller: c,
-        maxLines: 6,
-        decoration: const InputDecoration(
-            hintText: 'Cole aqui o JSON exportado'),
+  final ok = await mostrarPainelApp<bool>(
+    context,
+    builder: (d) => PainelApp(
+      nome: 'Restaurar dados',
+      icone: Icons.restore_rounded,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          TextField(
+            controller: c,
+            maxLines: 6,
+            decoration: campoApp('Dados', dica: 'Cole aqui o JSON exportado'),
+          ),
+          const SizedBox(height: 22),
+          BotoesPainel(
+            rotuloOk: 'Restaurar',
+            onCancelar: () => Navigator.pop(d),
+            onOk: () => Navigator.pop(d, true),
+          ),
+        ],
       ),
-      actions: [
-        TextButton(
-            onPressed: () => Navigator.pop(d, false),
-            child: const Text('Cancelar')),
-        TextButton(
-            onPressed: () => Navigator.pop(d, true),
-            child: const Text('Restaurar')),
-      ],
     ),
   );
   if (ok != true) return;
@@ -1081,24 +1078,19 @@ class MeuPlanoTela extends StatelessWidget {
   }
 
   Future<void> _escolherSemanas(BuildContext context) async {
-    final n = await showDialog<int>(
-      context: context,
-      builder: (c) => SimpleDialog(
-        title: const Text('Duração do plano'),
-        children: [
-          for (final v in const [4, 5, 6, 8, 10, 12])
-            SimpleDialogOption(
-              onPressed: () => Navigator.pop(c, v),
-              child: Text('$v semanas',
-                  style: TextStyle(
-                      fontWeight: v == app.semanasPlano
-                          ? FontWeight.w800
-                          : FontWeight.w400)),
-            ),
-        ],
-      ),
+    final n = await mostrarMenuApp(
+      context,
+      nome: 'Duração do plano',
+      opcoes: [
+        for (final v in const [4, 5, 6, 8, 10, 12])
+          OpcaoMenu(
+            rotulo: '$v semanas',
+            icone: Icons.calendar_view_week_rounded,
+            valor: v,
+          ),
+      ],
     );
-    if (n != null) await app.setSemanasPlano(n);
+    if (n != null) await app.setSemanasPlano(n as int);
   }
 
   Widget _infoChip(IconData icon, String title, String sub) {

@@ -9,6 +9,7 @@ import 'package:youtube_player_iframe/youtube_player_iframe.dart';
 import 'package:video_player/video_player.dart';
 import 'state.dart';
 import 'telas.dart';
+import 'dialogos.dart';
 
 /// Vídeos de execução.
 /// - assets/videos.json liga o id do exercício ao link do vídeo (acervo online).
@@ -541,9 +542,9 @@ class BotaoVerExecucao extends StatelessWidget {
 
 // ---------- Baixar de uma vez os vídeos do plano (use no Wi-Fi) ----------
 Future<void> abrirBaixarVideosDoPlano(BuildContext context) {
-  return showDialog<void>(
-    context: context,
-    barrierDismissible: false,
+  return mostrarPainelApp<void>(
+    context,
+    fechavel: false,
     builder: (_) => const _DialogoBaixarVideos(),
   );
 }
@@ -608,9 +609,10 @@ class _DialogoBaixarVideosEstado extends State<_DialogoBaixarVideos> {
       msg =
           'Terminou, mas $_falhas vídeo(s) não baixaram. Confira a internet e tente de novo.';
     }
-    return AlertDialog(
-      title: const Text('Baixar vídeos do plano'),
-      content: Column(
+    return PainelApp(
+      nome: 'Baixar vídeos do plano',
+      icone: Icons.download_rounded,
+      child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -619,15 +621,21 @@ class _DialogoBaixarVideosEstado extends State<_DialogoBaixarVideos> {
               value: _total == 0 ? null : _feitos / _total,
             ),
           const SizedBox(height: 12),
-          Text(msg),
+          Text(msg, style: const TextStyle(color: kMudo, fontSize: 15)),
+          const SizedBox(height: 22),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton(
+              style: estiloContornoFino.copyWith(
+                minimumSize:
+                    const WidgetStatePropertyAll(Size.fromHeight(50)),
+              ),
+              onPressed: () => Navigator.pop(context),
+              child: Text(_fim ? 'Fechar' : 'Cancelar'),
+            ),
+          ),
         ],
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(_fim ? 'Fechar' : 'Cancelar'),
-        ),
-      ],
     );
   }
 }
@@ -663,9 +671,9 @@ Future<void> apagarVideosBaixados() async {
 String _mb(int bytes) => '${(bytes / 1048576).toStringAsFixed(0)} MB';
 
 Future<void> abrirBaixarTodosVideos(BuildContext context) {
-  return showDialog<void>(
-    context: context,
-    barrierDismissible: false,
+  return mostrarPainelApp<void>(
+    context,
+    fechavel: false,
     builder: (_) => const _DialogoBaixarTodos(),
   );
 }
@@ -778,9 +786,10 @@ class _DialogoBaixarTodosEstado extends State<_DialogoBaixarTodos> {
       msg =
           'São $total vídeos. Recomendado no Wi-Fi: pode usar bastante dados e espaço.';
     }
-    return AlertDialog(
-      title: const Text('Baixar todos os vídeos'),
-      content: Column(
+    return PainelApp(
+      nome: 'Baixar todos os vídeos',
+      icone: Icons.download_rounded,
+      child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -789,7 +798,7 @@ class _DialogoBaixarTodosEstado extends State<_DialogoBaixarTodos> {
               value: total == 0 ? null : feitos / total,
             ),
           const SizedBox(height: 12),
-          Text(msg),
+          Text(msg, style: const TextStyle(color: kMudo, fontSize: 15)),
           const SizedBox(height: 8),
           Text(
             'No celular agora: $_arquivos vídeos (${_mb(_bytes)})',
@@ -802,23 +811,52 @@ class _DialogoBaixarTodosEstado extends State<_DialogoBaixarTodos> {
               style: const TextStyle(color: Colors.redAccent, fontSize: 12),
             ),
           ],
+          const SizedBox(height: 22),
+          Row(children: [
+            if (!_rodando && _arquivos > 0)
+              Expanded(
+                child: OutlinedButton(
+                  style: estiloContornoFino.copyWith(
+                    minimumSize:
+                        const WidgetStatePropertyAll(Size.fromHeight(50)),
+                  ),
+                  onPressed: _apagar,
+                  child: const Text('Apagar'),
+                ),
+              ),
+            if (!_rodando && _arquivos > 0) const SizedBox(width: 12),
+            Expanded(
+              child: OutlinedButton(
+                style: estiloContornoFino.copyWith(
+                  minimumSize:
+                      const WidgetStatePropertyAll(Size.fromHeight(50)),
+                ),
+                onPressed: _rodando
+                    ? () => setState(() => _cancelado = true)
+                    : () => Navigator.pop(context),
+                child: Text(_rodando ? 'Parar' : 'Fechar'),
+              ),
+            ),
+          ]),
+          if (!_rodando) ...[
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton(
+                style: estiloPrimario.copyWith(
+                  minimumSize:
+                      const WidgetStatePropertyAll(Size.fromHeight(50)),
+                  textStyle: const WidgetStatePropertyAll(
+                      TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                ),
+                onPressed: _pronto && total > 0 ? _baixarTodos : null,
+                child: Text(
+                    _arquivos == 0 ? 'Baixar todos' : 'Baixar os que faltam'),
+              ),
+            ),
+          ],
         ],
       ),
-      actions: [
-        if (!_rodando && _arquivos > 0)
-          TextButton(onPressed: _apagar, child: const Text('Apagar')),
-        TextButton(
-          onPressed: _rodando
-              ? () => setState(() => _cancelado = true)
-              : () => Navigator.pop(context),
-          child: Text(_rodando ? 'Parar' : 'Fechar'),
-        ),
-        if (!_rodando)
-          FilledButton(
-            onPressed: _pronto && total > 0 ? _baixarTodos : null,
-            child: Text(_arquivos == 0 ? 'Baixar todos' : 'Baixar os que faltam'),
-          ),
-      ],
     );
   }
 }

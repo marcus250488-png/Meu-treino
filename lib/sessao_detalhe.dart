@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'state.dart';
 import 'telas.dart';
+import 'dialogos.dart';
 import 'extras.dart' show fmtTempo, fmtNum;
 import 'compartilhar.dart';
 
@@ -91,21 +92,14 @@ class _SessaoDetalheEstado extends State<SessaoDetalheTela> {
           OutlinedButton.icon(
             style: estiloContornoFino,
             onPressed: () async {
-              final ok = await showDialog<bool>(
-                context: context,
-                builder: (c) => AlertDialog(
-                  title: const Text('Excluir este treino?'),
-                  content: const Text(
-                      'Ele sai do histórico e das estatísticas. Isso não pode ser desfeito.'),
-                  actions: [
-                    TextButton(
-                        onPressed: () => Navigator.pop(c, false),
-                        child: const Text('Cancelar')),
-                    TextButton(
-                        onPressed: () => Navigator.pop(c, true),
-                        child: const Text('Excluir')),
-                  ],
-                ),
+              final ok = await confirmarApp(
+                context,
+                nome: 'Excluir este treino?',
+                texto:
+                    'Ele sai do histórico e das estatísticas. Isso não pode ser desfeito.',
+                icone: Icons.delete_outline_rounded,
+                rotuloOk: 'Excluir',
+                perigo: true,
               );
               if (ok == true) {
                 await app.excluirSessao(s);
@@ -159,30 +153,47 @@ class _SessaoDetalheEstado extends State<SessaoDetalheTela> {
     final h = TextEditingController(text: (s.seg ~/ 3600).toString());
     final m = TextEditingController(text: ((s.seg % 3600) ~/ 60).toString());
     final sec = TextEditingController(text: (s.seg % 60).toString());
-    final valor = await showDialog<int>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: const Text('Editar duração do treino'),
-        content: Row(children: [
-          Expanded(child: TextField(controller: h, keyboardType: TextInputType.number,
-            decoration: const InputDecoration(labelText: 'Horas'))),
-          const SizedBox(width: 8),
-          Expanded(child: TextField(controller: m, keyboardType: TextInputType.number,
-            decoration: const InputDecoration(labelText: 'Minutos'))),
-          const SizedBox(width: 8),
-          Expanded(child: TextField(controller: sec, keyboardType: TextInputType.number,
-            decoration: const InputDecoration(labelText: 'Segundos'))),
-        ]),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(c), child: const Text('Cancelar')),
-          FilledButton(onPressed: () {
-            final hh = int.tryParse(h.text) ?? 0;
-            final mm = int.tryParse(m.text) ?? 0;
-            final ss = int.tryParse(sec.text) ?? 0;
-            if (hh < 0 || mm < 0 || ss < 0 || mm > 59 || ss > 59) return;
-            Navigator.pop(c, hh * 3600 + mm * 60 + ss);
-          }, child: const Text('Salvar')),
-        ],
+    final valor = await mostrarPainelApp<int>(
+      context,
+      builder: (c) => PainelApp(
+        nome: 'Editar duração do treino',
+        icone: Icons.timer_outlined,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(children: [
+              Expanded(
+                  child: TextField(
+                      controller: h,
+                      keyboardType: TextInputType.number,
+                      decoration: campoApp('Horas'))),
+              const SizedBox(width: 8),
+              Expanded(
+                  child: TextField(
+                      controller: m,
+                      keyboardType: TextInputType.number,
+                      decoration: campoApp('Minutos'))),
+              const SizedBox(width: 8),
+              Expanded(
+                  child: TextField(
+                      controller: sec,
+                      keyboardType: TextInputType.number,
+                      decoration: campoApp('Segundos'))),
+            ]),
+            const SizedBox(height: 22),
+            BotoesPainel(
+              onCancelar: () => Navigator.pop(c),
+              onOk: () {
+                final hh = int.tryParse(h.text) ?? 0;
+                final mm = int.tryParse(m.text) ?? 0;
+                final ss = int.tryParse(sec.text) ?? 0;
+                if (hh < 0 || mm < 0 || ss < 0 || mm > 59 || ss > 59) return;
+                Navigator.pop(c, hh * 3600 + mm * 60 + ss);
+              },
+            ),
+          ],
+        ),
       ),
     );
     h.dispose(); m.dispose(); sec.dispose();
@@ -355,33 +366,19 @@ class _EditarExercicioHistoricoState extends State<_EditarExercicioHistorico> {
     super.dispose();
   }
 
-  InputDecoration _decoracao(String label, {String? hint, IconData? icon}) =>
-      InputDecoration(
-        labelText: label, hintText: hint,
-        prefixIcon: icon == null ? null : Icon(icon, size: 19),
-        filled: true, fillColor: branco(.055),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 15),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(15),
-            borderSide: BorderSide(color: branco(.08))),
-        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(15),
-            borderSide: BorderSide(color: branco(.09))),
-        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(15),
-            borderSide: const BorderSide(color: kAzul, width: 1.5)),
-      );
-
   Widget _campo(TextEditingController c, String label,
       {String? hint, IconData? icon}) => TextField(
         controller: c,
-        decoration: _decoracao(label, hint: hint, icon: icon),
+        decoration: campoApp(label, dica: hint, icone: icon),
       );
 
   @override
   Widget build(BuildContext context) {
     return Dialog(
-      backgroundColor: const Color(0xFF101722),
+      backgroundColor: const Color(0xFF111318),
       insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 22),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(25),
-          side: BorderSide(color: kAzul.withOpacity(.35))),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30),
+          side: BorderSide(color: branco(.16))),
       child: ConstrainedBox(
         constraints: BoxConstraints(
           maxHeight: MediaQuery.of(context).size.height * .86,
@@ -393,14 +390,15 @@ class _EditarExercicioHistoricoState extends State<_EditarExercicioHistorico> {
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 18, 14, 14),
               child: Row(children: [
-                Container(width: 42, height: 42,
-                  decoration: BoxDecoration(color: kAzul.withOpacity(.14),
-                      borderRadius: BorderRadius.circular(14)),
-                  child: const Icon(Icons.tune_rounded, color: kAzul)),
+                Container(width: 46, height: 46,
+                  decoration: BoxDecoration(color: kAzul.withOpacity(.16),
+                      borderRadius: BorderRadius.circular(15),
+                      border: Border.all(color: kAzul.withOpacity(.55))),
+                  child: const Icon(Icons.tune_rounded, color: kAzul, size: 25)),
                 const SizedBox(width: 12),
                 Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Editar exercício', style: titulo(23)),
+                    Text('Editar exercício', style: titulo(30)),
                     const SizedBox(height: 2),
                     const Text('Ajuste os dados e as cargas',
                         style: TextStyle(color: kMudo, fontSize: 12)),
@@ -491,10 +489,12 @@ class _EditarExercicioHistoricoState extends State<_EditarExercicioHistorico> {
             Padding(padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
               child: Column(children: [
                 SizedBox(width: double.infinity, child: FilledButton(
-                  style: FilledButton.styleFrom(backgroundColor: kAzul,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 15),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15))),
+                  style: estiloPrimario.copyWith(
+                    minimumSize:
+                        const WidgetStatePropertyAll(Size.fromHeight(50)),
+                    textStyle: const WidgetStatePropertyAll(
+                        TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                  ),
                   onPressed: () {
                     final cs = cargas.map((c) =>
                         double.tryParse(c.text.trim().replaceAll(',', '.')) ?? 0).toList();

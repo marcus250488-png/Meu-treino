@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'state.dart';
 import 'telas.dart';
+import 'dialogos.dart';
 
 const _verde = Color(0xFF30D158);
 const _verdeFundo = Color(0xFF1B3A2A);
@@ -81,15 +82,16 @@ Future<void> abrirCaixaDoDia(BuildContext context) async {
   final xp = await app.abrirCaixa();
   if (xp == 0 || !context.mounted) return;
   final nivelDepois = nivelDoXp(app.xpTotal)[0];
-  await showDialog<void>(
-    context: context,
-    builder: (c) => AlertDialog(
-      backgroundColor: kSuperf,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-      content: Column(
+  await mostrarPainelApp<void>(
+    context,
+    builder: (c) => PainelApp(
+      nome: 'Recompensa do dia $dia',
+      icone: Icons.card_giftcard_rounded,
+      cor: _verde,
+      child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const SizedBox(height: 8),
+          const SizedBox(height: 4),
           Container(
             width: 84,
             height: 84,
@@ -100,8 +102,6 @@ Future<void> abrirCaixaDoDia(BuildContext context) async {
           const SizedBox(height: 16),
           Text('+$xp XP', style: titulo(52)),
           const SizedBox(height: 4),
-          Text('Recompensa do dia $dia',
-              style: const TextStyle(color: kMudo, fontSize: 15)),
           if (nivelDepois > nivelAntes) ...[
             const SizedBox(height: 14),
             _pilulaNivel(nivelDepois),
@@ -116,15 +116,15 @@ Future<void> abrirCaixaDoDia(BuildContext context) async {
               style: const TextStyle(color: kMudo, fontSize: 13),
             ),
           ],
-          const SizedBox(height: 18),
+          const SizedBox(height: 22),
           SizedBox(
             width: double.infinity,
             child: FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: kAzul,
-                foregroundColor: Colors.white,
-                minimumSize: const Size.fromHeight(48),
-                shape: const StadiumBorder(),
+              style: estiloPrimario.copyWith(
+                minimumSize:
+                    const WidgetStatePropertyAll(Size.fromHeight(50)),
+                textStyle: const WidgetStatePropertyAll(
+                    TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
               ),
               onPressed: () => Navigator.pop(c),
               child: const Text('Show!'),

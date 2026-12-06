@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'dialogos.dart';
+import 'telas.dart';
 import 'spotify_service.dart';
 
 const _verdeSpotify = Color(0xFF1DB954);
@@ -140,24 +142,16 @@ class SpotifyMiniPlayer extends StatelessWidget {
 
   Future<void> _aoTocarFaixa(BuildContext context) async {
     if (spotify.estado == SpotifyEstado.naoConfigurado) {
-      await showDialog<void>(
-        context: context,
-        builder: (c) => AlertDialog(
-          title: const Text('Conectar Spotify'),
-          content: const Text(
-              'Para o player funcionar, falta criar um app no painel de '
-              'desenvolvedor do Spotify e preencher o Client ID em '
-              'lib/spotify_config.dart. O Redirect URI já está pronto '
-              '(treinoapp://spotify-callback): basta cadastrá-lo no '
-              'painel do app. O controle de reprodução exige conta '
-              'Spotify Premium.'),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(c),
-              child: const Text('Entendi'),
-            ),
-          ],
-        ),
+      await avisoApp(
+        context,
+        nome: 'Conectar Spotify',
+        icone: Icons.music_note_rounded,
+        texto: 'Para o player funcionar, falta criar um app no painel de '
+            'desenvolvedor do Spotify e preencher o Client ID em '
+            'lib/spotify_config.dart. O Redirect URI já está pronto '
+            '(treinoapp://spotify-callback): basta cadastrá-lo no '
+            'painel do app. O controle de reprodução exige conta '
+            'Spotify Premium.',
       );
       return;
     }
@@ -166,37 +160,32 @@ class SpotifyMiniPlayer extends StatelessWidget {
 
   Future<void> _escolherPlaylist(BuildContext context) async {
     final ctrl = TextEditingController(text: spotify.playlistUri ?? '');
-    final salva = await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: const Text('Playlist de treino'),
-        content: Column(
+    final salva = await mostrarPainelApp<bool>(
+      context,
+      builder: (c) => PainelApp(
+        nome: 'Playlist de treino',
+        icone: Icons.queue_music_rounded,
+        child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
                 'Cole o link ou a URI da playlist do Spotify que toca '
-                'durante o treino.'),
+                'durante o treino.',
+                style: TextStyle(color: kMudo, fontSize: 15)),
             const SizedBox(height: 12),
             TextField(
               controller: ctrl,
-              decoration: const InputDecoration(
-                hintText: 'spotify:playlist:... ou link do Spotify',
-                border: OutlineInputBorder(),
-              ),
+              decoration: campoApp('Playlist',
+                  dica: 'spotify:playlist:... ou link do Spotify'),
+            ),
+            const SizedBox(height: 22),
+            BotoesPainel(
+              onCancelar: () => Navigator.pop(c),
+              onOk: () => Navigator.pop(c, true),
             ),
           ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(c, false),
-            child: const Text('Cancelar'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(c, true),
-            child: const Text('Salvar'),
-          ),
-        ],
       ),
     );
     if (salva == true) {

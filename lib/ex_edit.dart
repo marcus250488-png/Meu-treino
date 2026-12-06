@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'state.dart';
 import 'telas.dart';
+import 'dialogos.dart';
 
 /// Tela para editar tudo de um exercício da biblioteca.
 class ExercicioEditTela extends StatefulWidget {
@@ -147,21 +148,14 @@ class _ExEditEstado extends State<ExercicioEditTela> {
   }
 
   Future<void> _excluir() async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: const Text('Excluir exercício?'),
-        content: const Text(
-            'Ele sai da biblioteca. Treinos que já usam esse exercício continuam com o nome salvo.'),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(c, false),
-              child: const Text('Cancelar')),
-          TextButton(
-              onPressed: () => Navigator.pop(c, true),
-              child: const Text('Excluir')),
-        ],
-      ),
+    final ok = await confirmarApp(
+      context,
+      nome: 'Excluir exercício?',
+      texto:
+          'Ele sai da biblioteca. Treinos que já usam esse exercício continuam com o nome salvo.',
+      icone: Icons.delete_outline_rounded,
+      rotuloOk: 'Excluir',
+      perigo: true,
     );
     if (ok == true) {
       await app.excluirExercicio(widget.exercicio.id);

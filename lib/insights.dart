@@ -451,9 +451,9 @@ class ResumoSemana {
     final dv = deltaVolume;
     final cmp = dv == null
         ? ''
-        : ' (${dv >= 0 ? '+' : ''}${dv.round()}% vs semana passada)';
+        : ' (${dv >= 0 ? '+' : ''}${dv.round()}% vs semana anterior)';
     return 'Resumo da semana ($rotulo)\n'
-        'Treinos: $treinos (semana passada: $treinosAnt)\n'
+        'Treinos: $treinos (semana anterior: $treinosAnt)\n'
         'Séries: $series\n'
         'Volume: ${volume.round()} kg$cmp\n'
         'Tempo: ${fmtTempo(seg)}\n'
@@ -464,7 +464,10 @@ class ResumoSemana {
 }
 
 ResumoSemana calcularResumoSemana() {
-  const p = Periodo('semana');
+  // O resumo é da SEMANA PASSADA (a última semana completa): ele aparece
+  // no domingo, e a semana atual mal começou — resumir a semana atual
+  // daria zero treinos. A comparação é com a semana anterior a ela.
+  const p = Periodo('semana', -1);
   final st = calcular(p);
   final ant = calcular(p.anterior);
   var recs = 0;
@@ -594,8 +597,8 @@ class ResumoSemanaTela extends StatelessWidget {
           Row(children: [
             _kpi('${r.treinos}', 'treinos',
                 extra: dif == 0
-                    ? 'igual à semana passada'
-                    : '${dif > 0 ? '+' : ''}$dif vs semana passada'),
+                    ? 'igual à semana anterior'
+                    : '${dif > 0 ? '+' : ''}$dif vs semana anterior'),
             const SizedBox(width: 10),
             _kpi('${r.series}', 'séries'),
           ]),
@@ -604,7 +607,7 @@ class ResumoSemanaTela extends StatelessWidget {
             _kpi('${fmtNum(r.volume)} kg', 'volume total',
                 extra: dv == null
                     ? null
-                    : '${dv >= 0 ? '+' : ''}${dv.round()}% vs semana passada'),
+                    : '${dv >= 0 ? '+' : ''}${dv.round()}% vs semana anterior'),
             const SizedBox(width: 10),
             _kpi(fmtTempo(r.seg), 'tempo treinando'),
           ]),

@@ -5,6 +5,7 @@ import 'telas.dart';
 import 'nutri_modelo.dart';
 import 'dart:async';
 import 'busca_alimentos.dart';
+import 'dialogos.dart';
 import 'foto_prato.dart';
 import 'onda_agua.dart';
 
@@ -145,25 +146,16 @@ class _NutricaoEstado extends State<NutricaoTela> {
   }
 
   void _info() {
-    showDialog(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: const Text('Como a meta é calculada'),
-        content: const SingleChildScrollView(
-          child: Text(
-            'TMB (taxa metabólica basal) é o que o corpo gasta em repouso. '
-            'O app usa a fórmula de Mifflin-St Jeor com seu sexo, idade, altura e peso.\n\n'
-            'Multiplicando pela sua atividade física, chega-se ao gasto diário. '
-            'A meta ajusta esse valor ao seu objetivo: perder gordura (-20%), manter ou ganhar massa (+10%).\n\n'
-            'As calorias dos alimentos são aproximadas (tabelas TACO/USDA). '
-            'Se o rótulo do seu produto for diferente, edite o alimento em "Meus alimentos" e tudo é recalculado.',
-          ),
-        ),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(c), child: const Text('Entendi')),
-        ],
-      ),
+    avisoApp(
+      context,
+      nome: 'Como a meta é calculada',
+      icone: Icons.calculate_rounded,
+      texto: 'TMB (taxa metabólica basal) é o que o corpo gasta em repouso. '
+          'O app usa a fórmula de Mifflin-St Jeor com seu sexo, idade, altura e peso.\n\n'
+          'Multiplicando pela sua atividade física, chega-se ao gasto diário. '
+          'A meta ajusta esse valor ao seu objetivo: perder gordura (-20%), manter ou ganhar massa (+10%).\n\n'
+          'As calorias dos alimentos são aproximadas (tabelas TACO/USDA). '
+          'Se o rótulo do seu produto for diferente, edite o alimento em "Meus alimentos" e tudo é recalculado.',
     );
   }
 
@@ -810,25 +802,31 @@ Future<double?> pedirQuantidadeEntrada(BuildContext context, Map e) async {
   if (e['t'] == 'r') {
     final c = TextEditingController(
         text: fmtD((e['q'] as num).toDouble(), 1));
-    final r = await showDialog<double>(
-      context: context,
-      builder: (d) => AlertDialog(
-        title: const Text('Porções'),
-        content: TextField(
-          controller: c,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          decoration: const InputDecoration(labelText: 'Quantidade de porções'),
-        ),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(d), child: const Text('Cancelar')),
-          TextButton(
-              onPressed: () {
+    final r = await mostrarPainelApp<double>(
+      context,
+      builder: (d) => PainelApp(
+        nome: 'Porções',
+        icone: Icons.restaurant_menu_rounded,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            TextField(
+              controller: c,
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
+              decoration: campoApp('Quantidade de porções'),
+            ),
+            const SizedBox(height: 22),
+            BotoesPainel(
+              onCancelar: () => Navigator.pop(d),
+              onOk: () {
                 final v = _num(c.text);
                 Navigator.pop(d, (v != null && v > 0) ? v : null);
               },
-              child: const Text('Salvar')),
-        ],
+            ),
+          ],
+        ),
       ),
     );
     return r;
@@ -843,8 +841,8 @@ Future<double?> pedirQuantidadeEntrada(BuildContext context, Map e) async {
 // ============================================================
 Future<double?> pedirQuantidade(BuildContext context, Alimento a,
     {double? inicial}) {
-  return showDialog<double>(
-    context: context,
+  return mostrarPainelApp<double>(
+    context,
     builder: (_) => _QtdDialog(a: a, inicial: inicial),
   );
 }
@@ -897,9 +895,10 @@ class _QtdEstado extends State<_QtdDialog> {
   Widget build(BuildContext context) {
     final a = widget.a;
     final m = a.porGramas(_gramas);
-    return AlertDialog(
-      title: Text(a.nome),
-      content: Column(
+    return PainelApp(
+      nome: a.nome,
+      icone: Icons.restaurant_menu_rounded,
+      child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -914,31 +913,29 @@ class _QtdEstado extends State<_QtdDialog> {
                 _Pill(texto: a.un, sel: _un, onTap: () => _alternar(true)),
               ],
             ),
+          if (_temUn) const SizedBox(height: 12),
           TextField(
             controller: _c,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             onChanged: (_) => setState(() {}),
-            decoration: InputDecoration(
-                labelText: _un ? 'Quantidade (${a.un})' : 'Quantidade (g)'),
+            decoration: campoApp(
+                _un ? 'Quantidade (${a.un})' : 'Quantidade (g)'),
           ),
           const SizedBox(height: 12),
           Text('${fmtD(_gramas)} g', style: const TextStyle(color: kMudo)),
           Text(_macrosTexto(m),
               style: const TextStyle(fontWeight: FontWeight.w600)),
+          const SizedBox(height: 22),
+          BotoesPainel(
+            rotuloOk: 'Confirmar',
+            onCancelar: () => Navigator.pop(context),
+            onOk: () {
+              final g = _gramas;
+              Navigator.pop(context, g > 0 ? g : null);
+            },
+          ),
         ],
       ),
-      actions: [
-        TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancelar')),
-        TextButton(
-          onPressed: () {
-            final g = _gramas;
-            Navigator.pop(context, g > 0 ? g : null);
-          },
-          child: const Text('Confirmar'),
-        ),
-      ],
     );
   }
 }
@@ -1077,29 +1074,12 @@ class _BuscarEstado extends State<BuscarAlimentoTela> {
 
   Widget _item(Alimento a) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
       child: Material(
-        color: branco(.06),
-        borderRadius: BorderRadius.circular(18),
-        child: ListTile(
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-          title: Text(a.nome),
-          subtitle: Text(
-            '${fmtD(a.kcal)} kcal • P ${fmtD(a.p, 1)} • C ${fmtD(a.c, 1)} • G ${fmtD(a.g, 1)}  (100 g)',
-            style: const TextStyle(color: kMudo, fontSize: 12),
-          ),
-          trailing: IconButton(
-            tooltip: 'Editar alimento',
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => AlimentoEditTela(alimento: a)),
-            ),
-            icon: Icon(
-              Icons.edit_note,
-              color: (a.custom || app.alimentoEditado(a.id)) ? kAzul : kMudo,
-            ),
-          ),
+        color: branco(.055),
+        borderRadius: BorderRadius.circular(20),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(20),
           onTap: () async {
             if (widget.onAdd == null) {
               Navigator.push(
@@ -1122,6 +1102,53 @@ class _BuscarEstado extends State<BuscarAlimentoTela> {
               }
             }
           },
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: branco(.10)),
+            ),
+            child: Row(children: [
+              Container(
+                width: 46,
+                height: 46,
+                decoration: BoxDecoration(
+                  color: kAzul.withOpacity(.16),
+                  borderRadius: BorderRadius.circular(15),
+                ),
+                child: const Icon(Icons.restaurant_menu_rounded,
+                    color: kAzul, size: 23),
+              ),
+              const SizedBox(width: 13),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(a.nome, style: titulo(21)),
+                    const SizedBox(height: 3),
+                    Text(
+                      '${fmtD(a.kcal)} kcal • P ${fmtD(a.p, 1)} • C ${fmtD(a.c, 1)} • G ${fmtD(a.g, 1)}  (100 g)',
+                      style: const TextStyle(color: kMudo, fontSize: 12),
+                    ),
+                  ],
+                ),
+              ),
+              IconButton(
+                tooltip: 'Editar alimento',
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                      builder: (_) => AlimentoEditTela(alimento: a)),
+                ),
+                icon: Icon(
+                  Icons.edit_note,
+                  color: (a.custom || app.alimentoEditado(a.id))
+                      ? kAzul
+                      : kMudo,
+                ),
+              ),
+            ]),
+          ),
         ),
       ),
     );
@@ -1180,16 +1207,7 @@ class _AlimEditEstado extends State<AlimentoEditTela> {
         keyboardType: numero
             ? const TextInputType.numberWithOptions(decimal: true)
             : TextInputType.text,
-        decoration: InputDecoration(
-          labelText: rotulo,
-          suffixText: sufixo,
-          filled: true,
-          fillColor: branco(.08),
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(16),
-            borderSide: BorderSide.none,
-          ),
-        ),
+        decoration: campoApp(rotulo, sufixo: sufixo),
       ),
     );
   }
@@ -1254,10 +1272,11 @@ class _AlimEditEstado extends State<AlimentoEditTela> {
         TextField(
           controller: _busca,
           onChanged: _aoDigitarBusca,
-          decoration: InputDecoration(
-            hintText: 'Buscar na internet (ex.: iogurte grego)',
-            prefixIcon: const Icon(Icons.travel_explore),
-            suffixIcon: _buscando
+          decoration: campoApp(
+            'Buscar na internet',
+            dica: 'ex.: iogurte grego',
+            icone: Icons.travel_explore,
+            sufixoIcone: _buscando
                 ? const Padding(
                     padding: EdgeInsets.all(14),
                     child: SizedBox(
@@ -1267,12 +1286,6 @@ class _AlimEditEstado extends State<AlimentoEditTela> {
                     ),
                   )
                 : null,
-            filled: true,
-            fillColor: branco(.08),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(30),
-              borderSide: BorderSide.none,
-            ),
           ),
         ),
         if (_erroBusca != null)
@@ -1285,30 +1298,53 @@ class _AlimEditEstado extends State<AlimentoEditTela> {
           Padding(
             padding: const EdgeInsets.only(top: 6),
             child: Material(
-              color: branco(.07),
-              borderRadius: BorderRadius.circular(16),
+              color: branco(.055),
+              borderRadius: BorderRadius.circular(20),
               child: InkWell(
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(20),
                 onTap: () => _usarResultado(r),
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(r.nome,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontWeight: FontWeight.w600)),
-                      if (r.marca.isNotEmpty)
-                        Text(r.marca,
-                            style:
-                                const TextStyle(color: kMudo, fontSize: 12)),
-                      Text(
-                        '${fmtD(r.kcal)} kcal • P ${fmtD(r.p, 1)} • C ${fmtD(r.c, 1)} • G ${fmtD(r.g, 1)}  (100 g)',
-                        style: const TextStyle(color: kMudo, fontSize: 12),
-                      ),
-                    ],
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 14, vertical: 13),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: branco(.10)),
                   ),
+                  child: Row(children: [
+                    Container(
+                      width: 46,
+                      height: 46,
+                      decoration: BoxDecoration(
+                        color: kAzul.withOpacity(.16),
+                        borderRadius: BorderRadius.circular(15),
+                      ),
+                      child: const Icon(Icons.restaurant_menu_rounded,
+                          color: kAzul, size: 23),
+                    ),
+                    const SizedBox(width: 13),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(r.nome,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: titulo(19)),
+                          if (r.marca.isNotEmpty)
+                            Text(r.marca,
+                                style: const TextStyle(
+                                    color: kMudo, fontSize: 12)),
+                          Text(
+                            '${fmtD(r.kcal)} kcal • P ${fmtD(r.p, 1)} • C ${fmtD(r.c, 1)} • G ${fmtD(r.g, 1)}  (100 g)',
+                            style:
+                                const TextStyle(color: kMudo, fontSize: 12),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Icon(Icons.arrow_forward_ios_rounded,
+                        size: 15, color: branco(.48)),
+                  ]),
                 ),
               ),
             ),
@@ -1377,21 +1413,14 @@ class _AlimEditEstado extends State<AlimentoEditTela> {
   }
 
   Future<void> _excluir() async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: const Text('Excluir alimento?'),
-        content: const Text(
-            'Registros que usam este alimento passarão a mostrar "Alimento removido".'),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(c, false),
-              child: const Text('Cancelar')),
-          TextButton(
-              onPressed: () => Navigator.pop(c, true),
-              child: const Text('Excluir')),
-        ],
-      ),
+    final ok = await confirmarApp(
+      context,
+      nome: 'Excluir alimento?',
+      texto:
+          'Registros que usam este alimento passarão a mostrar "Alimento removido".',
+      icone: Icons.delete_outline_rounded,
+      rotuloOk: 'Excluir',
+      perigo: true,
     );
     if (ok == true) {
       await app.excluirAlimento(widget.alimento!.id);

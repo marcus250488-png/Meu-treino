@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'state.dart';
 import 'telas.dart';
+import 'dialogos.dart';
 
 class _Mod {
   final String nome;
@@ -252,52 +253,80 @@ class _CardioEstado extends State<CardioTela> {
     _km.text =
         _kmAcum > 0 ? _kmAcum.toStringAsFixed(2).replaceAll('.', ',') : '';
     _kcalCtl.text = '${_kcalDe(seg)}';
-    final r = await showDialog<String>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: const Text('Finalizar cardio'),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('${_mods[_mod].nome} • ${_fmt(seg)}'),
-              const SizedBox(height: 4),
-              const Text(
-                  'Ajuste com os números da esteira, se quiser.',
-                  style: TextStyle(color: kMudo, fontSize: 12)),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _kcalCtl,
-                keyboardType: TextInputType.number,
-                decoration: const InputDecoration(labelText: 'Calorias (kcal)'),
+    final r = await mostrarPainelApp<String>(
+      context,
+      builder: (c) => PainelApp(
+        nome: 'Finalizar cardio',
+        icone: Icons.directions_run_rounded,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('${_mods[_mod].nome} • ${_fmt(seg)}',
+                style: const TextStyle(
+                    fontSize: 15, fontWeight: FontWeight.w600)),
+            const SizedBox(height: 4),
+            const Text('Ajuste com os números da esteira, se quiser.',
+                style: TextStyle(color: kMudo, fontSize: 12)),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _kcalCtl,
+              keyboardType: TextInputType.number,
+              decoration: campoApp('Calorias', sufixo: 'kcal'),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _km,
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
+              decoration: campoApp('Distância', sufixo: 'km'),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _fc,
+              keyboardType: TextInputType.number,
+              decoration:
+                  campoApp('Batimentos médios', sufixo: 'bpm — opcional'),
+            ),
+            const SizedBox(height: 22),
+            Row(children: [
+              Expanded(
+                child: OutlinedButton(
+                  style: estiloContornoFino.copyWith(
+                    minimumSize:
+                        const WidgetStatePropertyAll(Size.fromHeight(50)),
+                  ),
+                  onPressed: () => Navigator.pop(c, 'voltar'),
+                  child: const Text('Voltar'),
+                ),
               ),
-              TextField(
-                controller: _km,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(labelText: 'Distância (km)'),
+              const SizedBox(width: 12),
+              Expanded(
+                child: OutlinedButton(
+                  style: estiloContornoFino.copyWith(
+                    minimumSize:
+                        const WidgetStatePropertyAll(Size.fromHeight(50)),
+                  ),
+                  onPressed: () => Navigator.pop(c, 'descartar'),
+                  child: const Text('Descartar'),
+                ),
               ),
-              TextField(
-                controller: _fc,
-                keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                    labelText: 'Batimentos médios (bpm) — opcional'),
+              const SizedBox(width: 12),
+              Expanded(
+                child: FilledButton(
+                  style: estiloPrimario.copyWith(
+                    minimumSize:
+                        const WidgetStatePropertyAll(Size.fromHeight(50)),
+                    textStyle: const WidgetStatePropertyAll(
+                        TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                  ),
+                  onPressed: () => Navigator.pop(c, 'salvar'),
+                  child: const Text('Salvar'),
+                ),
               ),
-            ],
-          ),
+            ]),
+          ],
         ),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(c, 'voltar'),
-              child: const Text('Voltar')),
-          TextButton(
-              onPressed: () => Navigator.pop(c, 'descartar'),
-              child: const Text('Descartar')),
-          TextButton(
-              onPressed: () => Navigator.pop(c, 'salvar'),
-              child: const Text('Salvar')),
-        ],
       ),
     );
     if (!mounted) return;
