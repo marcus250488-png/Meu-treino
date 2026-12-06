@@ -3742,38 +3742,70 @@ class _BibEstado extends State<BibliotecaTela> {
                       final e = o as Exercicio;
                       return Padding(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 16, vertical: 4),
+                            horizontal: 16, vertical: 5),
                         child: Material(
-                          color: branco(.06),
-                          borderRadius: BorderRadius.circular(18),
-                          child: ListTile(
-                            shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(18)),
-                            title: Text(e.nome),
-                            subtitle: Text(
-                              e.equip.isEmpty
-                                  ? e.grupo
-                                  : '${e.grupo} • ${e.equip}',
-                              style: const TextStyle(color: kMudo),
-                            ),
-                            trailing: IconButton(
-                              tooltip: 'Editar exercício',
-                              onPressed: () => Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                    builder: (_) =>
-                                        ExercicioEditTela(exercicio: e)),
-                              ),
-                              icon: Icon(
-                                Icons.edit_note,
-                                color: (e.custom || app.exOver.containsKey(e.id))
-                                    ? kAzul
-                                    : kMudo,
-                              ),
-                            ),
+                          color: branco(.055),
+                          borderRadius: BorderRadius.circular(20),
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(20),
                             onTap: () => widget.selecionar
                                 ? Navigator.pop(context, e)
                                 : _detalhe(e),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 14, vertical: 13),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(color: branco(.10)),
+                              ),
+                              child: Row(children: [
+                                Container(
+                                  width: 46,
+                                  height: 46,
+                                  decoration: BoxDecoration(
+                                    color: kAzul.withOpacity(.16),
+                                    borderRadius: BorderRadius.circular(15),
+                                  ),
+                                  child: const Icon(
+                                      Icons.fitness_center_rounded,
+                                      color: kAzul, size: 23),
+                                ),
+                                const SizedBox(width: 13),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(e.nome, style: titulo(21)),
+                                      const SizedBox(height: 3),
+                                      Text(
+                                        e.equip.isEmpty
+                                            ? e.grupo
+                                            : '${e.grupo} • ${e.equip}',
+                                        style: const TextStyle(
+                                            color: kMudo, fontSize: 12),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                IconButton(
+                                  tooltip: 'Editar exercício',
+                                  onPressed: () => Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                        builder: (_) => ExercicioEditTela(
+                                            exercicio: e)),
+                                  ),
+                                  icon: Icon(
+                                    Icons.edit_note,
+                                    color: (e.custom ||
+                                            app.exOver.containsKey(e.id))
+                                        ? kAzul
+                                        : kMudo,
+                                  ),
+                                ),
+                              ]),
+                            ),
                           ),
                         ),
                       );
