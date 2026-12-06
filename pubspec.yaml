@@ -30,6 +30,7 @@ dependencies:
   youtube_player_iframe: '>=5.1.0'
   flutter_web_auth_2: ^6.0.0
   crypto: ^3.0.0
+  image_picker: '>=1.0.0 <2.0.0'
 dev_dependencies:
   flutter_test:
     sdk: flutter

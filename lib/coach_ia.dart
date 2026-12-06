@@ -1,6 +1,7 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'state.dart';
+import 'prontidao.dart';
 const _coachAzul = Color(0xFF0050E6);
 const _coachMudo = Color(0xFFA1A1A6);
 TextStyle _coachTitulo(double size) => TextStyle(
@@ -397,6 +398,62 @@ class _CoachPainel extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 12),
+                  Builder(builder: (context) {
+                    final p = app.prontidaoHoje();
+                    if (p == null) return const SizedBox.shrink();
+                    final f = fatorProntidao(p);
+                    return Container(
+                      margin: const EdgeInsets.only(bottom: 12),
+                      padding: const EdgeInsets.all(15),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(.07),
+                        borderRadius: BorderRadius.circular(17),
+                        border: Border.all(
+                            color: Colors.white.withOpacity(.12)),
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Icon(Icons.battery_charging_full_rounded,
+                              color: Color(0xFF8CBFFF), size: 25),
+                          const SizedBox(width: 11),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text('Prontidão de hoje',
+                                    style: TextStyle(
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.w800,
+                                        fontSize: 15)),
+                                const SizedBox(height: 5),
+                                Text(
+                                  '${rotuloProntidao(f)} (${(f * 100).round()}%) • '
+                                  'Humor ${p.humor}/5 • Energia ${p.energia}/5 • '
+                                  'Sono ${p.sono}/5 • ${rotuloDor(p.dor)}',
+                                  style: const TextStyle(
+                                      color: Color(0xFFD2DDF0),
+                                      height: 1.4,
+                                      fontSize: 12),
+                                ),
+                                if (f < 1)
+                                  const Padding(
+                                    padding: EdgeInsets.only(top: 4),
+                                    child: Text(
+                                      'As cargas sugeridas de hoje já consideram esse dia.',
+                                      style: TextStyle(
+                                          color: Color(0xFF8CBFFF),
+                                          height: 1.4,
+                                          fontSize: 12),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  }),
                   const Text(
                     'As cargas exibidas vêm dos seus treinos salvos. O Coach IA não inventa pesos nem altera seu plano automaticamente.',
                     style: TextStyle(color: _coachMudo, fontSize: 11, height: 1.35),

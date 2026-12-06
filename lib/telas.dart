@@ -13,6 +13,8 @@ import 'package:syncfusion_flutter_pdf/pdf.dart';
 import 'state.dart';
 import 'extras.dart' show MeuPlanoTela, fmtNum, fmtTempo;
 import 'edicao.dart';
+import 'fantasma.dart';
+import 'prontidao.dart';
 import 'fotos.dart';
 import 'cardio.dart';
 import 'ex_edit.dart';
@@ -683,6 +685,8 @@ class _InicioEstado extends State<InicioTela> {
                   ],
                 ),
               ],
+              const SizedBox(height: 18),
+              const ProntidaoCard(),
               const SizedBox(height: 18),
               Vidro(
                 child: Column(
@@ -3035,7 +3039,8 @@ class _RunEstado extends State<RunTela> with WidgetsBindingObserver {
     }
     final nome = app.ex(it.exId)?.nome ?? it.nome;
     final rm = app.umRM(nome);
-    final rmSugerida = rm == null ? null : app.cargaSugerida1RM(nome);
+    final rmSugerida = app.cargaSugeridaAjustada(nome);
+    final ajustePront = app.fatorProntidaoHoje();
     final prox = _fila.length > 1 ? widget.dia.itens[_fila[1]] : null;
     return Scaffold(
       bottomNavigationBar: const SpotifyMiniPlayer(),
@@ -3090,12 +3095,15 @@ class _RunEstado extends State<RunTela> with WidgetsBindingObserver {
                       padding: const EdgeInsets.only(top: 4),
                       child: Text(
                           '1RM est.: ${fmtNum(rm)} kg'
-                          '${rmSugerida != null ? ' • sugerido: ${fmtNum(rmSugerida)} kg' : ''}',
+                          '${rmSugerida != null ? ' • sugerido: ${fmtNum(rmSugerida)} kg' : ''}'
+                          '${ajustePront != null && ajustePront < 1 ? ' • ajustado pela prontidão' : ''}',
                           style: const TextStyle(
                               color: kAzul,
                               fontSize: 13,
                               fontWeight: FontWeight.w600)),
                     ),
+                  const SizedBox(height: 10),
+                  BarraFantasma(nome: nome, cargaController: _carga),
                   if (_recordes.contains(it.exId))
                     Padding(
                       padding: const EdgeInsets.only(top: 8),
@@ -3975,6 +3983,215 @@ class _ImpEstado extends State<ImportarTela> {
           ],
         ],
       ),
+    );
+  }
+}
+
+/// Cartão do check-in de prontidão na tela inicial: pergunta como o
+/// usuário acordou e, depois de salvo, mostra o resumo da prontidão do dia.
+class ProntidaoCard extends StatefulWidget {
+  const ProntidaoCard({super.key});
+
+  @override
+  State<ProntidaoCard> createState() => _ProntidaoCardState();
+}
+
+class _ProntidaoCardState extends State<ProntidaoCard> {
+  bool _editando = false;
+  int _humor = 4, _energia = 4, _sono = 4;
+  String _dor = 'nenhuma';
+
+  void _abrirEdicao(ProntidaoCheckin? atual) {
+    setState(() {
+      _humor = atual?.humor ?? 4;
+      _energia = atual?.energia ?? 4;
+      _sono = atual?.sono ?? 4;
+      _dor = atual?.dor ?? 'nenhuma';
+      _editando = true;
+    });
+  }
+
+  Future<void> _salvar() async {
+    await app.salvarProntidao(ProntidaoCheckin(
+      data: chaveData(DateTime.now()),
+      humor: _humor,
+      energia: _energia,
+      sono: _sono,
+      dor: _dor,
+    ));
+    if (!mounted) return;
+    setState(() => _editando = false);
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text('Check-in salvo! Cargas de hoje ajustadas.')));
+  }
+
+  Widget _escala(String titulo, int valor, ValueChanged<int> onTap) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(titulo,
+            style: const TextStyle(
+                color: Colors.white, fontWeight: FontWeight.w600, fontSize: 13)),
+        const SizedBox(height: 6),
+        Row(
+          children: [
+            for (var i = 1; i <= 5; i++)
+              Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: GestureDetector(
+                  onTap: () => onTap(i),
+                  child: Container(
+                    width: 36,
+                    height: 36,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: i <= valor
+                          ? kAzul.withOpacity(.85)
+                          : branco(.08),
+                      border: Border.all(
+                          color: i == valor
+                              ? Colors.white
+                              : branco(.15)),
+                    ),
+                    child: Text('$i',
+                        style: const TextStyle(
+                            color: Colors.white, fontWeight: FontWeight.w700)),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _dorChip(String valor, String rotulo) {
+    final sel = _dor == valor;
+    return GestureDetector(
+      onTap: () => setState(() => _dor = valor),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
+        decoration: BoxDecoration(
+          color: sel ? kAzul.withOpacity(.85) : branco(.08),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+              color: sel ? Colors.white : branco(.15)),
+        ),
+        child: Text(rotulo,
+            style: const TextStyle(
+                color: Colors.white, fontWeight: FontWeight.w600, fontSize: 13)),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: app,
+      builder: (context, _) {
+        final hoje = app.prontidaoHoje();
+        return Vidro(
+          child: hoje != null && !_editando ? _resumo(hoje) : _formulario(),
+        );
+      },
+    );
+  }
+
+  Widget _resumo(ProntidaoCheckin hoje) {
+    final f = fatorProntidao(hoje);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: kAzul.withOpacity(.20),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const Icon(Icons.battery_charging_full_rounded,
+                  color: Color(0xFF8BC0FF), size: 21),
+            ),
+            const SizedBox(width: 11),
+            const Expanded(
+              child: Text('Prontidão de hoje',
+                  style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 16)),
+            ),
+            TextButton(
+              onPressed: () => _abrirEdicao(hoje),
+              child: const Text('Editar'),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Text(
+          '${rotuloProntidao(f)} • ${(f * 100).round()}%',
+          style: titulo(20),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          'Humor ${hoje.humor}/5 • Energia ${hoje.energia}/5 • '
+          'Sono ${hoje.sono}/5 • ${rotuloDor(hoje.dor)}',
+          style: const TextStyle(color: kMudo, fontSize: 13),
+        ),
+        if (f < 1)
+          const Padding(
+            padding: EdgeInsets.only(top: 6),
+            child: Text(
+              'As cargas sugeridas de hoje já estão ajustadas para o seu dia.',
+              style: TextStyle(color: Color(0xFF8CBFFF), fontSize: 12),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _formulario() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Como você acordou hoje?', style: titulo(20)),
+        const SizedBox(height: 4),
+        const Text(
+          'Seu check-in ajusta as cargas sugeridas de hoje e alimenta o Coach IA.',
+          style: TextStyle(color: kMudo, fontSize: 12, height: 1.35),
+        ),
+        const SizedBox(height: 14),
+        _escala('Humor', _humor, (v) => setState(() => _humor = v)),
+        const SizedBox(height: 12),
+        _escala('Energia', _energia, (v) => setState(() => _energia = v)),
+        const SizedBox(height: 12),
+        _escala('Sono', _sono, (v) => setState(() => _sono = v)),
+        const SizedBox(height: 12),
+        const Text('Dor muscular',
+            style: TextStyle(
+                color: Colors.white, fontWeight: FontWeight.w600, fontSize: 13)),
+        const SizedBox(height: 6),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            _dorChip('nenhuma', 'Sem dor'),
+            _dorChip('leve', 'Leve'),
+            _dorChip('moderada', 'Moderada'),
+            _dorChip('forte', 'Forte'),
+          ],
+        ),
+        const SizedBox(height: 16),
+        SizedBox(
+          width: double.infinity,
+          child: FilledButton(
+            onPressed: _salvar,
+            child: const Text('Salvar check-in'),
+          ),
+        ),
+      ],
     );
   }
 }

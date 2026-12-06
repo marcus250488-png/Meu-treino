@@ -5,6 +5,7 @@ import 'telas.dart';
 import 'nutri_modelo.dart';
 import 'dart:async';
 import 'busca_alimentos.dart';
+import 'foto_prato.dart';
 import 'onda_agua.dart';
 
 double? _num(String s) => double.tryParse(s.trim().replaceAll(',', '.'));
@@ -712,6 +713,12 @@ class RefeicaoTela extends StatelessWidget {
                     ),
                   ),
                 ),
+              ),
+              ItemAcao(
+                icone: Icons.photo_camera_outlined,
+                tit: 'Foto do prato',
+                subtitulo: 'Fotografe a refeição e estime as calorias',
+                onTap: () => abrirFotoPrato(context, _k, refId, r.nome),
               ),
               ItemAcao(
                 icone: Icons.restaurant,

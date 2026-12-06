@@ -4,6 +4,7 @@ import 'telas.dart';
 import 'fotos.dart';
 import 'cardio.dart';
 import 'dialogos.dart';
+import 'planos_prontos.dart';
 
 const _nomesDiaSemana = {
   1: 'Segunda-feira',
@@ -377,6 +378,61 @@ class _EditarPlanoEstado extends State<EditarPlanoTela> {
         context, MaterialPageRoute(builder: (_) => EditarDiaTela(dia: d)));
   }
 
+  /// Planos prontos: escolhe o objetivo e o app monta o plano semanal
+  /// inteiro com exercícios da biblioteca. Substitui o plano atual.
+  Future<void> _planosProntos(BuildContext context) async {
+    final id = await mostrarMenuApp<String>(
+      context,
+      nome: 'Planos prontos',
+      subtitulo: 'Escolha seu objetivo e o app monta o plano semanal',
+      opcoes: [
+        for (final p in kPlanosProntos)
+          OpcaoMenu<String>(p.id, Icons.flag_rounded, p.nome),
+      ],
+    );
+    if (id == null || !context.mounted) return;
+    final plano = kPlanosProntos.firstWhere((p) => p.id == id);
+    final ok = await mostrarPainelApp<bool>(
+      context,
+      builder: (c) => PainelApp(
+        nome: 'Aplicar "${plano.nome}"?',
+        icone: Icons.auto_awesome_rounded,
+        cor: kAzul,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(plano.descricao,
+                style: const TextStyle(color: kMudo, fontSize: 15)),
+            const SizedBox(height: 10),
+            Text(
+              'O plano terá ${plano.dias.length} dias de treino por semana. '
+              'O plano atual será substituído.',
+              style: const TextStyle(color: kMudo, fontSize: 15),
+            ),
+            const SizedBox(height: 22),
+            BotoesPainel(
+              rotuloOk: 'Aplicar plano',
+              onCancelar: () => Navigator.pop(c, false),
+              onOk: () => Navigator.pop(c, true),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (ok != true || !context.mounted) return;
+    final dias = PlanosProntos.montar(app, id);
+    if (dias.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('Não consegui montar o plano com a biblioteca atual.')));
+      return;
+    }
+    await app.salvarPlano(dias);
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Plano "${plano.nome}" aplicado!')));
+  }
+
   Future<void> _excluir(BuildContext context, Dia d) async {
     final ok = await mostrarPainelApp<bool>(
       context,
@@ -440,6 +496,12 @@ class _EditarPlanoEstado extends State<EditarPlanoTela> {
             footer: Column(
               children: [
                 const SizedBox(height: 14),
+                ItemAcao(
+                  icone: Icons.auto_awesome_rounded,
+                  tit: 'Planos prontos',
+                  subtitulo: 'Escolha o objetivo e o app monta o plano',
+                  onTap: () => _planosProntos(context),
+                ),
                 ItemAcao(
                   icone: Icons.add_circle_outline,
                   tit: 'Adicionar dia',

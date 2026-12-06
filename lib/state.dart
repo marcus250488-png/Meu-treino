@@ -13,6 +13,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'firebase_config.dart';
 import 'nutri_modelo.dart';
 import 'nivel.dart';
+import 'prontidao.dart';
 
 String norm(String s) {
   const from = 'áàâãäéèêëíìîïóòôõöúùûüçñ';
@@ -601,6 +602,8 @@ class AppState extends ChangeNotifier {
   Map<String, String> obs = {};
   List<Sessao> sessoes = [];
   List<Map<String, dynamic>> sono = [];
+  /// Check-ins de prontidão por data (chaveData -> JSON do ProntidaoCheckin).
+  Map<String, dynamic> prontidao = {};
   List<Avaliacao> avaliacoes = [];
   Map<String, int> agua = {};
   // XP / premiação: cada item é {id, ts, tipo, titulo, sub, xp}
@@ -818,6 +821,7 @@ class AppState extends ChangeNotifier {
         'meta_peso': _p.getDouble(_k('meta_peso')),
         'sessoes': _p.getString(_k('sessoes')),
         'sono': _p.getString(_k('sono')),
+        'prontidao': _p.getString(_k('prontidao')),
         'avaliacoes': _p.getString(_k('avaliacoes')),
         'agua': _p.getString(_k('agua')),
         'obs': _p.getString(_k('obs')),
@@ -846,6 +850,7 @@ class AppState extends ChangeNotifier {
         'meta_peso': metaPeso,
         'sessoes': jsonEncode(sessoes.map((e) => e.toJson()).toList()),
         'sono': jsonEncode(sono),
+        'prontidao': jsonEncode(prontidao),
         'avaliacoes': jsonEncode(avaliacoes.map((e) => e.toJson()).toList()),
         'agua': jsonEncode(agua),
         'obs': jsonEncode(obs),
@@ -914,6 +919,7 @@ class AppState extends ChangeNotifier {
     metaAgua = (d['meta_agua'] as num?)?.toInt() ?? 2500;
     metaPeso = (d['meta_peso'] as num?)?.toDouble();
     sono = _lista(d['sono']).map((e) => Map<String, dynamic>.from(e as Map)).toList();
+    prontidao = Map<String, dynamic>.from(_mapa(d['prontidao']));
     sessoes = _lista(d['sessoes'])
         .map((e) => Sessao.fromJson(Map<String, dynamic>.from(e as Map)))
         .toList();
@@ -2537,6 +2543,38 @@ class AppState extends ChangeNotifier {
     if (rm == null || rm <= 0) return null;
     final passo = rm >= 20 ? 2.5 : 1.0;
     return ((rm * 0.75) / passo).round() * passo;
+  }
+
+  /// Check-in de prontidão de hoje (null = ainda não feito).
+  ProntidaoCheckin? prontidaoHoje() {
+    final m = prontidao[chaveData(DateTime.now())];
+    if (m is! Map) return null;
+    return ProntidaoCheckin.fromJson(Map<String, dynamic>.from(m));
+  }
+
+  /// Fator de prontidão de hoje (0,80 a 1,00). null = sem check-in hoje.
+  double? fatorProntidaoHoje() {
+    final c = prontidaoHoje();
+    return c == null ? null : fatorProntidao(c);
+  }
+
+  /// Carga sugerida do dia: a sugestão do 1RM escalada pelo fator de
+  /// prontidão de hoje (quando há check-in). Sem check-in, é a sugestão
+  /// normal do 1RM. null = sem 1RM estimado.
+  double? cargaSugeridaAjustada(String nome) {
+    final s = cargaSugerida1RM(nome);
+    if (s == null) return null;
+    final f = fatorProntidaoHoje();
+    if (f == null || f >= 1) return s;
+    final passo = s >= 20 ? 2.5 : 1.0;
+    final v = ((s * f) / passo).round() * passo;
+    return v > 0 ? v : s;
+  }
+
+  Future<void> salvarProntidao(ProntidaoCheckin c) async {
+    prontidao[c.data] = c.toJson();
+    await _p.setString(_k('prontidao'), jsonEncode(prontidao));
+    notifyListeners();
   }
 
   /// Registro mais recente deste exercício (cargas e RPE).
