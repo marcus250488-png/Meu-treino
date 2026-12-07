@@ -47,6 +47,21 @@ jobs:
         continue-on-error: true
         run: flutter test
 
+      # Os vídeos locais são versionados como .b64 (o push não leva binário):
+      # decodifica cada assets/videos/<id>.mp4.b64 para <id>.mp4 antes do build.
+      - name: Decodificar vídeos locais (.b64 → .mp4)
+        run: |
+          python3 - <<'PY'
+          import base64, glob
+          for caminho in sorted(glob.glob('assets/videos/*.mp4.b64')):
+              destino = caminho[:-4]
+              with open(caminho, 'rb') as f:
+                  dados = base64.b64decode(f.read())
+              with open(destino, 'wb') as f:
+                  f.write(dados)
+              print(f'{caminho} -> {destino} ({len(dados)} bytes)')
+          PY
+
       - name: Build release APK
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
