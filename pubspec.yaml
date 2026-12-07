@@ -44,7 +44,23 @@ flutter:
     - assets/exercicios/
     - assets/fotos/
     - assets/marca/
-    - assets/videos/
+    # Vídeos locais: listados um a um (não a pasta inteira) para os .b64
+    # não entrarem no APK. Os .mp4 são gerados no build pelo passo
+    # "Decodificar vídeos locais" a partir dos .b64 versionados.
+    - assets/videos/desenv-maq.mp4
+    - assets/videos/pullover-maq.mp4
+    - assets/videos/supino-halter.mp4
+    - assets/videos/supino-inclinado-maq.mp4
+    - assets/videos/supino-reto-maq.mp4
+    - assets/videos/crucifixo-maq.mp4
+    - assets/videos/triceps-corda.mp4
+    - assets/videos/agachamento-smith.mp4
+    - assets/videos/agachamento-hack.mp4
+    - assets/videos/leg-press.mp4
+    - assets/videos/cadeira-extensora.mp4
+    - assets/videos/panturrilha-pe.mp4
+    - assets/videos/elev-lateral-halter.mp4
+    - assets/videos/elev-lateral-polia.mp4
     - assets/nutri/
     - assets/noticias/
     - assets/nutricao.json
