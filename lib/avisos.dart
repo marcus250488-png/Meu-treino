@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'dialogos.dart';
 import 'insights.dart';
 import 'state.dart';
 import 'telas.dart';
@@ -217,7 +218,7 @@ class AvisosTela extends StatelessWidget {
   }
 }
 
-/// Menu dos três pontinhos.
+/// Menu dos três pontinhos, no padrão dos painéis do app.
 Widget menuTresPontos(BuildContext context) {
   void ir(Widget w) =>
       Navigator.push(context, MaterialPageRoute(builder: (_) => w));
@@ -228,10 +229,41 @@ Widget menuTresPontos(BuildContext context) {
     }
   }
 
-  return PopupMenuButton<String>(
+  return IconButton(
     tooltip: 'Mais opções',
     icon: const Icon(Icons.more_vert),
-    onSelected: (v) {
+    onPressed: () async {
+      final v = await mostrarMenuApp<String>(
+        context,
+        nome: 'Mais opções',
+        opcoes: const [
+          OpcaoMenu(
+              valor: 'historico',
+              icone: Icons.history_rounded,
+              rotulo: 'Histórico de treinos'),
+          OpcaoMenu(
+              valor: 'plano',
+              icone: Icons.fitness_center_rounded,
+              rotulo: 'Meu plano'),
+          OpcaoMenu(
+              valor: 'editar',
+              icone: Icons.edit_note_rounded,
+              rotulo: 'Editar plano'),
+          OpcaoMenu(
+              valor: 'resumo',
+              icone: Icons.bar_chart_rounded,
+              rotulo: 'Resumo da semana'),
+          OpcaoMenu(
+              valor: 'exportar',
+              icone: Icons.ios_share,
+              rotulo: 'Exportar meus dados'),
+          OpcaoMenu(
+              valor: 'privacidade',
+              icone: Icons.privacy_tip_outlined,
+              rotulo: 'Privacidade e dados'),
+        ],
+      );
+      if (v == null || !context.mounted) return;
       switch (v) {
         case 'historico':
           ir(const HistoricoTela());
@@ -253,13 +285,5 @@ Widget menuTresPontos(BuildContext context) {
           break;
       }
     },
-    itemBuilder: (_) => const [
-      PopupMenuItem(value: 'historico', child: Text('Histórico de treinos')),
-      PopupMenuItem(value: 'plano', child: Text('Meu plano')),
-      PopupMenuItem(value: 'editar', child: Text('Editar plano')),
-      PopupMenuItem(value: 'resumo', child: Text('Resumo da semana')),
-      PopupMenuItem(value: 'exportar', child: Text('Exportar meus dados')),
-      PopupMenuItem(value: 'privacidade', child: Text('Privacidade e dados')),
-    ],
   );
 }
