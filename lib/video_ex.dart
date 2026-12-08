@@ -461,12 +461,19 @@ class _PlayerLoopEstado extends State<_PlayerLoop> {
       );
     }
     final tocando = c.value.isPlaying;
-    // Tamanho padrão: quadrado, qualquer vídeo é recortado (cover) para caber.
+    // Proporção real do vídeo, sem recorte: a caixa fica um pouco mais alta
+    // que o quadrado antigo e a marca d'água do canto superior esquerdo
+    // aparece inteira, sem ficar cortada.
+    final proporcao = c.value.aspectRatio > 0 ? c.value.aspectRatio : 1.0;
+    final teto = widget.altura / proporcao;
     return Center(
       child: ConstrainedBox(
-        constraints: BoxConstraints(maxHeight: widget.altura),
+        constraints: BoxConstraints(
+            maxHeight: teto > widget.altura * 1.25
+                ? widget.altura * 1.25
+                : teto),
         child: AspectRatio(
-          aspectRatio: 1,
+          aspectRatio: proporcao,
           child: GestureDetector(
             onTap: () => tocando ? c.pause() : c.play(),
             child: ClipRRect(

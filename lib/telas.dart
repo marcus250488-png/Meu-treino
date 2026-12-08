@@ -4097,8 +4097,9 @@ class _ProntidaoCardState extends State<ProntidaoCard> {
                           : branco(.08),
                       border: Border.all(
                           color: i == valor
-                              ? Colors.white
-                              : branco(.15)),
+                              ? branco(.35)
+                              : branco(.15),
+                          width: .8),
                     ),
                     child: Text('$i',
                         style: const TextStyle(
@@ -4121,8 +4122,7 @@ class _ProntidaoCardState extends State<ProntidaoCard> {
         decoration: BoxDecoration(
           color: sel ? kAzul.withOpacity(.85) : branco(.08),
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-              color: sel ? Colors.white : branco(.15)),
+          border: Border.all(color: branco(.16)),
         ),
         child: Text(rotulo,
             style: const TextStyle(
@@ -4234,6 +4234,7 @@ class _ProntidaoCardState extends State<ProntidaoCard> {
           width: double.infinity,
           child: FilledButton(
             onPressed: _salvar,
+            style: FilledButton.styleFrom(foregroundColor: Colors.white),
             child: const Text('Salvar check-in'),
           ),
         ),
