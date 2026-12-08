@@ -62,6 +62,18 @@ flutter:
     - assets/videos/elev-lateral-halter.mp4
     - assets/videos/elev-lateral-polia.mp4
     - assets/videos/flexora-sentada.mp4
+    - assets/videos/antebraco.mp4
+    - assets/videos/crucifixo-inverso-maq.mp4
+    - assets/videos/elev-frontal-polia.mp4
+    - assets/videos/cable-rear-delt-row-with-rope.mp4
+    - assets/videos/puxada-alta-aberta.mp4
+    - assets/videos/remada-baixa-maq.mp4
+    - assets/videos/remada-unilateral-halter.mp4
+    - assets/videos/banco-romano.mp4
+    - assets/videos/rosca-banco-45.mp4
+    - assets/videos/rosca-scott-maq.mp4
+    - assets/videos/abducao-maq.mp4
+    - assets/videos/stiff.mp4
     - assets/nutri/
     - assets/noticias/
     - assets/nutricao.json
