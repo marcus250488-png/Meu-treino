@@ -74,6 +74,12 @@ flutter:
     - assets/videos/rosca-scott-maq.mp4
     - assets/videos/abducao-maq.mp4
     - assets/videos/stiff.mp4
+    - assets/videos/abdominal-supra.mp4
+    - assets/videos/sit-ups.mp4
+    - assets/videos/crunch-floor-female.mp4
+    - assets/videos/crunch-on-bench.mp4
+    - assets/videos/lever-seated-crunch-1.mp4
+    - assets/videos/reverse-crunch-female.mp4
     - assets/nutri/
     - assets/noticias/
     - assets/nutricao.json
