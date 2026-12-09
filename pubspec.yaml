@@ -1,7 +1,7 @@
 name: treino_app
 description: Meu treino - Fase 2
 publish_to: none
-version: 1.14.47+86
+version: 1.14.48+87
 environment:
   sdk: '>=3.3.0 <4.0.0'
 dependencies:
@@ -10,7 +10,6 @@ dependencies:
   shared_preferences: '>=2.2.0'
   file_picker: '>=8.0.0 <11.0.0'
   syncfusion_flutter_pdf: '>=26.1.35'
-  google_fonts: '>=6.2.1'
   google_sign_in: '>=6.2.1 <7.0.0'
   http: '>=1.0.0'
   permission_handler: '>=11.0.0'
@@ -85,16 +84,26 @@ flutter:
     - assets/noticias/
     - assets/nutricao.json
 
+  # Creato Display (Thin/Light/Regular/Medium/Bold). Os .otf sao versionados
+  # como assets/videos/CreatoDisplay-<peso>.otf.mp4.b64 e decodificados no
+  # build pelo passo existente "Decodificar videos locais" (o snapshot-push
+  # so leva UTF-8 e o workflow nao pode ser editado pelo GitHub App); o
+  # conteudo decodificado e a fonte .otf, so o nome termina em .mp4.
+  # Medium tambem responde por w600 e Bold por w800 (pesos usados no app).
   fonts:
-    - family: Baloo2
+    - family: CreatoDisplay
       fonts:
-        - asset: assets/fonts/Baloo2-Regular.ttf
+        - asset: assets/videos/CreatoDisplay-Thin.otf.mp4
+          weight: 100
+        - asset: assets/videos/CreatoDisplay-Light.otf.mp4
+          weight: 300
+        - asset: assets/videos/CreatoDisplay-Regular.otf.mp4
           weight: 400
-        - asset: assets/fonts/Baloo2-Medium.ttf
+        - asset: assets/videos/CreatoDisplay-Medium.otf.mp4
           weight: 500
-        - asset: assets/fonts/Baloo2-SemiBold.ttf
+        - asset: assets/videos/CreatoDisplay-Medium.otf.mp4
           weight: 600
-        - asset: assets/fonts/Baloo2-Bold.ttf
+        - asset: assets/videos/CreatoDisplay-Bold.otf.mp4
           weight: 700
-        - asset: assets/fonts/Baloo2-ExtraBold.ttf
+        - asset: assets/videos/CreatoDisplay-Bold.otf.mp4
           weight: 800

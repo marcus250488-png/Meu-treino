@@ -8,7 +8,6 @@ import 'package:share_plus/share_plus.dart';
 import 'package:cross_file/cross_file.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
-import 'package:google_fonts/google_fonts.dart';
 import 'package:syncfusion_flutter_pdf/pdf.dart';
 import 'state.dart';
 import 'extras.dart' show MeuPlanoTela, fmtNum, fmtTempo;
@@ -39,7 +38,7 @@ const kMudo = Color(0xFFA1A1A6);
 Color branco(double o) => Color.fromRGBO(255, 255, 255, o);
 
 TextStyle titulo(double s) => TextStyle(
-    fontFamily: 'Baloo2',
+    fontFamily: 'CreatoDisplay',
     fontSize: s,
     fontWeight: FontWeight.w700,
     color: Colors.white,

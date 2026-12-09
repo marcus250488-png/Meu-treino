@@ -5,9 +5,9 @@ import 'extras.dart';
 import 'dialogos.dart';
 import 'telas.dart';
 
-/// Fonte Baloo 2 Bold, alinhada aos demais títulos do aplicativo.
+/// Fonte Creato Display Bold, alinhada aos demais títulos do aplicativo.
 TextStyle _fonteTitulo(double s) => TextStyle(
-    fontFamily: 'Baloo2',
+    fontFamily: 'CreatoDisplay',
     fontSize: s,
     fontWeight: FontWeight.w700,
     color: Colors.white,
