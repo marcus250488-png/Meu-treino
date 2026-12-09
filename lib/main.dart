@@ -10,9 +10,11 @@ import 'nutricao.dart';
 import 'passos.dart';
 import 'sono_calendario.dart';
 import 'noticias.dart';
+import 'fonte_creato.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await carregarFonteCreato();
   await app.init();
   await app.aplicarManterTela();
   runApp(const TreinoApp());

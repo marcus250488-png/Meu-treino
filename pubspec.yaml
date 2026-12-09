@@ -83,27 +83,10 @@ flutter:
     - assets/nutri/
     - assets/noticias/
     - assets/nutricao.json
+    # Creato Display em .b64 (carregada em runtime, ver lib/fonte_creato.dart)
+    - assets/videos/CreatoDisplay-Thin.otf.mp4.b64
+    - assets/videos/CreatoDisplay-Light.otf.mp4.b64
+    - assets/videos/CreatoDisplay-Regular.otf.mp4.b64
+    - assets/videos/CreatoDisplay-Medium.otf.mp4.b64
+    - assets/videos/CreatoDisplay-Bold.otf.mp4.b64
 
-  # Creato Display (Thin/Light/Regular/Medium/Bold). Os .otf sao versionados
-  # como assets/videos/CreatoDisplay-<peso>.otf.mp4.b64 e decodificados no
-  # build pelo passo existente "Decodificar videos locais" (o snapshot-push
-  # so leva UTF-8 e o workflow nao pode ser editado pelo GitHub App); o
-  # conteudo decodificado e a fonte .otf, so o nome termina em .mp4.
-  # Medium tambem responde por w600 e Bold por w800 (pesos usados no app).
-  fonts:
-    - family: CreatoDisplay
-      fonts:
-        - asset: assets/videos/CreatoDisplay-Thin.otf.mp4
-          weight: 100
-        - asset: assets/videos/CreatoDisplay-Light.otf.mp4
-          weight: 300
-        - asset: assets/videos/CreatoDisplay-Regular.otf.mp4
-          weight: 400
-        - asset: assets/videos/CreatoDisplay-Medium.otf.mp4
-          weight: 500
-        - asset: assets/videos/CreatoDisplay-Medium.otf.mp4
-          weight: 600
-        - asset: assets/videos/CreatoDisplay-Bold.otf.mp4
-          weight: 700
-        - asset: assets/videos/CreatoDisplay-Bold.otf.mp4
-          weight: 800
