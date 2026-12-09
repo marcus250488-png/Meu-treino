@@ -22,12 +22,14 @@ class _Pill extends StatelessWidget {
   final String texto;
   final bool sel;
   final bool expandir;
+  final Color? cor;
   final VoidCallback onTap;
   const _Pill(
       {required this.texto,
       required this.sel,
       required this.onTap,
-      this.expandir = false});
+      this.expandir = false,
+      this.cor});
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
@@ -38,9 +40,9 @@ class _Pill extends StatelessWidget {
             vertical: 10, horizontal: expandir ? 2 : 14),
         alignment: expandir ? Alignment.center : null,
         decoration: BoxDecoration(
-          color: sel ? kAzul.withOpacity(0.30) : branco(.07),
+          color: sel ? (cor ?? kAzul).withOpacity(0.30) : branco(.07),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: sel ? kAzul : branco(.14)),
+          border: Border.all(color: sel ? (cor ?? kAzul) : branco(.14)),
         ),
         child: Text(
           texto,
@@ -1656,6 +1658,7 @@ class ReceitasTela extends StatefulWidget {
 
 class _ReceitasEstado extends State<ReceitasTela> {
   String _cat = 'todas';
+  String _macro = 'todas';
   static const _cats = <List<String>>[
     ['todas', 'Todas'],
     ['cafe', 'Café'],
@@ -1663,6 +1666,31 @@ class _ReceitasEstado extends State<ReceitasTela> {
     ['lanche', 'Lanche'],
     ['jantar', 'Jantar'],
   ];
+  // Filtro por macro dominante: "rica" = macro com pelo menos 35% das
+  // calorias da receita (P*4, C*4, G*9). Uma receita pode ser rica em
+  // mais de um macro (ex.: omelete de claras: proteína e gordura).
+  static const _limiarRica = 0.35;
+  static const _macros = <List<Object>>[
+    ['todas', 'Todas', kAzul],
+    ['p', 'Rica em proteína', _corProt],
+    ['c', 'Rica em carboidratos', _corCarb],
+    ['g', 'Rica em gordura', _corGord],
+  ];
+
+  /// Participação calórica de cada macro: [proteína, carboidratos, gordura].
+  List<double> _participacao(Macros m) {
+    final kp = m.p * 4, kc = m.c * 4, kg = m.g * 9;
+    final tot = kp + kc + kg;
+    if (tot <= 0) return const [0, 0, 0];
+    return [kp / tot, kc / tot, kg / tot];
+  }
+
+  double _pctMacro(Receita r, String macro) {
+    final part = _participacao(app.macrosReceita(r));
+    return part[macro == 'p' ? 0 : macro == 'c' ? 1 : 2];
+  }
+
+  bool _ricaEm(Receita r, String macro) => _pctMacro(r, macro) >= _limiarRica;
 
   @override
   Widget build(BuildContext context) {
@@ -1673,7 +1701,13 @@ class _ReceitasEstado extends State<ReceitasTela> {
         builder: (context, _) {
           final l = app.receitas
               .where((r) => _cat == 'todas' || r.cat == _cat)
+              .where((r) => _macro == 'todas' || _ricaEm(r, _macro))
               .toList();
+          if (_macro != 'todas') {
+            // Mais rica naquele macro primeiro.
+            l.sort((a, b) =>
+                _pctMacro(b, _macro).compareTo(_pctMacro(a, _macro)));
+          }
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 40),
             children: [
@@ -1694,7 +1728,38 @@ class _ReceitasEstado extends State<ReceitasTela> {
                     ),
                 ],
               ),
+              const SizedBox(height: 8),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    for (var i = 0; i < _macros.length; i++)
+                      Padding(
+                        padding: EdgeInsets.only(
+                            right: i == _macros.length - 1 ? 0 : 6),
+                        child: _Pill(
+                          texto: _macros[i][1] as String,
+                          sel: _macro == _macros[i][0],
+                          cor: _macros[i][2] as Color,
+                          onTap: () =>
+                              setState(() => _macro = _macros[i][0] as String),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
               const SizedBox(height: 12),
+              if (l.isEmpty)
+                Vidro(
+                  padding: const EdgeInsets.all(20),
+                  raio: 22,
+                  child: const Text(
+                    'Nenhuma receita nessa combinação ainda. '
+                    'Tenta outra refeição ou outro macro.',
+                    style: TextStyle(color: kMudo),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
               for (final r in l) _cartao(r),
             ],
           );
@@ -1746,6 +1811,8 @@ class _ReceitasEstado extends State<ReceitasTela> {
                   Text(
                       'P ${fmtD(m.p)} g • C ${fmtD(m.c)} g • G ${fmtD(m.g)} g',
                       style: const TextStyle(color: kMudo, fontSize: 12)),
+                  const SizedBox(height: 6),
+                  _selosMacro(m),
                 ],
               ),
             ),
@@ -1753,6 +1820,44 @@ class _ReceitasEstado extends State<ReceitasTela> {
           ],
         ),
       ),
+    );
+  }
+
+  /// Selo discreto do(s) macro(s) em que a receita é rica (>= 35% das
+  /// calorias); se nenhum atingir o limiar, mostra só o dominante.
+  Widget _selosMacro(Macros m) {
+    final part = _participacao(m);
+    const nomes = ['Proteína', 'Carboidratos', 'Gordura'];
+    const cores = [_corProt, _corCarb, _corGord];
+    var idx = [0, 1, 2].where((i) => part[i] >= _limiarRica).toList();
+    if (idx.isEmpty) {
+      var maior = 0;
+      for (var i = 1; i < 3; i++) {
+        if (part[i] > part[maior]) maior = i;
+      }
+      idx = [maior];
+    }
+    return Wrap(
+      spacing: 6,
+      runSpacing: 4,
+      children: [
+        for (final i in idx)
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+            decoration: BoxDecoration(
+              color: cores[i].withOpacity(0.16),
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: cores[i].withOpacity(0.55)),
+            ),
+            child: Text(
+              '${nomes[i]} ${(part[i] * 100).round()}%',
+              style: TextStyle(
+                  color: cores[i],
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700),
+            ),
+          ),
+      ],
     );
   }
 }
