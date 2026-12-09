@@ -5,6 +5,7 @@ import 'telas.dart';
 import 'nutri_modelo.dart';
 import 'dart:async';
 import 'busca_alimentos.dart';
+import 'codigo_barras.dart';
 import 'dialogos.dart';
 import 'foto_prato.dart';
 import 'onda_agua.dart';
@@ -1167,6 +1168,9 @@ class AlimentoEditTela extends StatefulWidget {
 
 class _AlimEditEstado extends State<AlimentoEditTela> {
   late final TextEditingController _nome, _kcal, _p, _c, _g, _un, _ug;
+  late final TextEditingController _fibras, _acucares, _gordSat, _sodio;
+  String? _codigoBarras, _marca, _quantidade;
+  bool _buscandoCodigo = false;
   final _busca = TextEditingController();
   Timer? _deb;
   bool _buscando = false;
@@ -1185,13 +1189,20 @@ class _AlimEditEstado extends State<AlimentoEditTela> {
     _g = TextEditingController(text: f(a?.g));
     _un = TextEditingController(text: a?.un ?? '');
     _ug = TextEditingController(text: (a != null && a.ug > 0) ? f(a.ug) : '');
+    _fibras = TextEditingController(text: f(a?.fibras));
+    _acucares = TextEditingController(text: f(a?.acucares));
+    _gordSat = TextEditingController(text: f(a?.gordSat));
+    _sodio = TextEditingController(text: f(a?.sodioMg));
+    _codigoBarras = a?.codigoBarras;
+    _marca = a?.marca;
+    _quantidade = a?.quantidade;
   }
 
   @override
   void dispose() {
     _deb?.cancel();
     _busca.dispose();
-    for (final c in [_nome, _kcal, _p, _c, _g, _un, _ug]) {
+    for (final c in [_nome, _kcal, _p, _c, _g, _un, _ug, _fibras, _acucares, _gordSat, _sodio]) {
       c.dispose();
     }
     super.dispose();
@@ -1263,6 +1274,124 @@ class _AlimEditEstado extends State<AlimentoEditTela> {
     });
     ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
         content: Text('Valores por 100 g preenchidos. Confira e salve.')));
+  }
+
+
+  Future<void> _lerCodigoBarras() async {
+    final codigo = await Navigator.push<String>(
+      context,
+      MaterialPageRoute(builder: (_) => const ScannerCodigoTela()),
+    );
+    if (codigo == null || !mounted) return;
+    await _buscarCodigo(codigo);
+  }
+
+  Future<void> _buscarCodigo(String codigo) async {
+    setState(() => _buscandoCodigo = true);
+    try {
+      final prod = await buscarProdutoPorCodigo(codigo);
+      if (!mounted) return;
+      setState(() {
+        _codigoBarras = prod.codigo;
+        _marca = prod.marca.isEmpty ? null : prod.marca;
+        _quantidade = prod.quantidade.isEmpty ? null : prod.quantidade;
+        if (prod.nome.isNotEmpty) {
+          _nome.text =
+              prod.marca.isEmpty ? prod.nome : '${prod.nome} (${prod.marca})';
+        }
+        if (prod.kcal != null) _kcal.text = fmtD(prod.kcal!, 1);
+        if (prod.p != null) _p.text = fmtD(prod.p!, 1);
+        if (prod.c != null) _c.text = fmtD(prod.c!, 1);
+        if (prod.g != null) _g.text = fmtD(prod.g!, 1);
+        if (prod.fibras != null) _fibras.text = fmtD(prod.fibras!, 1);
+        if (prod.acucares != null) _acucares.text = fmtD(prod.acucares!, 1);
+        if (prod.gordSat != null) _gordSat.text = fmtD(prod.gordSat!, 1);
+        if (prod.sodioMg != null) _sodio.text = fmtD(prod.sodioMg!);
+        if (prod.porcao != null) {
+          _un.text = 'porção';
+          _ug.text = fmtD(prod.porcao!, 1);
+        }
+        _buscandoCodigo = false;
+      });
+      final base = prod.liquido ? '100 ml' : '100 g';
+      final msg = prod.faltando.isEmpty
+          ? 'Produto encontrado! Valores por $base preenchidos. Confira e salve.'
+          : 'Produto encontrado, mas a base não tem: ${prod.faltando.join(', ')}. Preenchi o que havia — complete o resto.';
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(msg)));
+    } on CodigoNaoEncontrado {
+      if (!mounted) return;
+      setState(() {
+        _codigoBarras = codigo;
+        _buscandoCodigo = false;
+      });
+      await avisoApp(
+        context,
+        nome: 'Produto não encontrado',
+        texto:
+            'O código $codigo ainda não está na base de produtos. Guardei o código aqui: é só preencher nome e valores da embalagem e salvar.',
+        icone: Icons.search_off_rounded,
+      );
+    } on FalhaBuscaCodigo catch (e) {
+      if (!mounted) return;
+      setState(() => _buscandoCodigo = false);
+      final tentar = await confirmarApp(
+        context,
+        nome: 'Não consegui buscar',
+        texto: '${e.mensagem}\n\nCódigo lido: $codigo',
+        icone: Icons.wifi_off_rounded,
+        rotuloOk: 'Tentar de novo',
+      );
+      if (tentar == true && mounted) await _buscarCodigo(codigo);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _buscandoCodigo = false);
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text(
+              'Algo deu errado na busca. Tente de novo ou preencha manualmente.')));
+    }
+  }
+
+  Widget _botaoCodigoBarras() {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: FilledButton.icon(
+        style: estiloPrimario,
+        onPressed: _buscandoCodigo ? null : _lerCodigoBarras,
+        icon: _buscandoCodigo
+            ? const SizedBox(
+                width: 18,
+                height: 18,
+                child: CircularProgressIndicator(
+                    strokeWidth: 2, color: Colors.white))
+            : const Icon(Icons.qr_code_scanner_rounded),
+        label: Text(_buscandoCodigo
+            ? 'Buscando produto...'
+            : 'Ler código de barras'),
+      ),
+    );
+  }
+
+  Widget _infoCodigo() {
+    if (_codigoBarras == null) return const SizedBox.shrink();
+    final partes = <String>[
+      'Código: $_codigoBarras',
+      if (_marca != null) _marca!,
+      if (_quantidade != null) 'Embalagem: $_quantidade',
+    ];
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Vidro(
+        padding: const EdgeInsets.all(14),
+        raio: 20,
+        child: Row(children: [
+          const Icon(Icons.qr_code_2_rounded, color: kAzul),
+          const SizedBox(width: 10),
+          Expanded(child: Text(partes.join(' • '),
+              style: const TextStyle(color: kMudo, fontSize: 12))),
+        ]),
+      ),
+    );
   }
 
   Widget _buscaOnline() {
@@ -1407,6 +1536,13 @@ class _AlimEditEstado extends State<AlimentoEditTela> {
       un: _un.text.trim(),
       ug: _num(_ug.text) ?? 0,
       custom: a?.custom ?? true,
+      fibras: _num(_fibras.text),
+      acucares: _num(_acucares.text),
+      gordSat: _num(_gordSat.text),
+      sodioMg: _num(_sodio.text),
+      codigoBarras: _codigoBarras,
+      marca: _marca,
+      quantidade: _quantidade,
     );
     await app.salvarAlimento(novo);
     if (mounted) Navigator.pop(context);
@@ -1438,6 +1574,8 @@ class _AlimEditEstado extends State<AlimentoEditTela> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 40),
         children: [
+          _botaoCodigoBarras(),
+          _infoCodigo(),
           if (widget.alimento == null) _buscaOnline(),
           _campo(_nome, 'Nome', numero: false),
           const Text('Valores por 100 g (ou 100 ml)',
@@ -1447,6 +1585,13 @@ class _AlimEditEstado extends State<AlimentoEditTela> {
           _campo(_p, 'Proteínas', sufixo: 'g'),
           _campo(_c, 'Carboidratos', sufixo: 'g'),
           _campo(_g, 'Gorduras', sufixo: 'g'),
+          const Text('Micronutrientes por 100 g/ml (opcional)',
+              style: TextStyle(fontWeight: FontWeight.w600)),
+          const SizedBox(height: 8),
+          _campo(_fibras, 'Fibras', sufixo: 'g'),
+          _campo(_acucares, 'Açúcares', sufixo: 'g'),
+          _campo(_gordSat, 'Gorduras saturadas', sufixo: 'g'),
+          _campo(_sodio, 'Sódio', sufixo: 'mg'),
           Align(
             alignment: Alignment.centerLeft,
             child: TextButton.icon(

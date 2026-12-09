@@ -19,6 +19,9 @@ class Alimento {
   final String id, nome, un;
   final double kcal, p, c, g, ug; // valores por 100 g (ou 100 ml)
   final bool custom;
+  // Extras do código de barras (opcionais; dados antigos não têm).
+  final double? fibras, acucares, gordSat, sodioMg; // por 100 g/ml
+  final String? codigoBarras, marca, quantidade;
   const Alimento({
     required this.id,
     required this.nome,
@@ -29,6 +32,13 @@ class Alimento {
     this.un = '',
     this.ug = 0,
     this.custom = false,
+    this.fibras,
+    this.acucares,
+    this.gordSat,
+    this.sodioMg,
+    this.codigoBarras,
+    this.marca,
+    this.quantidade,
   });
   factory Alimento.fromJson(Map<String, dynamic> j) => Alimento(
         id: j['id'] as String,
@@ -40,6 +50,13 @@ class Alimento {
         un: (j['un'] ?? '') as String,
         ug: ((j['ug'] ?? 0) as num).toDouble(),
         custom: (j['custom'] ?? false) as bool,
+        fibras: (j['fibras'] as num?)?.toDouble(),
+        acucares: (j['acucares'] as num?)?.toDouble(),
+        gordSat: (j['gordSat'] as num?)?.toDouble(),
+        sodioMg: (j['sodioMg'] as num?)?.toDouble(),
+        codigoBarras: j['codigoBarras'] as String?,
+        marca: j['marca'] as String?,
+        quantidade: j['quantidade'] as String?,
       );
   Map<String, dynamic> toJson() => {
         'id': id,
@@ -51,6 +68,13 @@ class Alimento {
         'un': un,
         'ug': ug,
         'custom': custom,
+        if (fibras != null) 'fibras': fibras,
+        if (acucares != null) 'acucares': acucares,
+        if (gordSat != null) 'gordSat': gordSat,
+        if (sodioMg != null) 'sodioMg': sodioMg,
+        if (codigoBarras != null) 'codigoBarras': codigoBarras,
+        if (marca != null) 'marca': marca,
+        if (quantidade != null) 'quantidade': quantidade,
       };
   Macros porGramas(double gr) =>
       Macros(kcal * gr / 100, p * gr / 100, c * gr / 100, g * gr / 100);
