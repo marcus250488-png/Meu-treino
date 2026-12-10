@@ -7,6 +7,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import 'extras.dart' show fmtNum, fmtTempo;
+import 'microinteracoes.dart';
 import 'fotos.dart';
 import 'state.dart';
 import 'telas.dart';
@@ -206,6 +207,22 @@ class _CompartilharEstado extends State<CompartilharTela> {
                   ),
                 ),
               ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            child: BotaoLiquidCopy(
+              rotulo: 'Copiar treino',
+              gerarTexto: () {
+                final s = widget.sessao;
+                final linhas = <String>[
+                  'Treino: ${s.rotulo}',
+                  if ((s.detalhes ?? const []).isNotEmpty)
+                    for (final d in s.detalhes!)
+                      '• ${d['nome'] ?? ''} ${_cargaTexto(((d['cargas'] as List?) ?? const []).whereType<num>().map((e) => e.toDouble()).toList())}',
+                ];
+                return linhas.join('\n');
+              },
             ),
           ),
           Padding(

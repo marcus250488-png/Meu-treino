@@ -9,6 +9,7 @@ import 'codigo_barras.dart';
 import 'dialogos.dart';
 import 'foto_prato.dart';
 import 'onda_agua.dart';
+import 'microinteracoes.dart';
 
 double? _num(String s) => double.tryParse(s.trim().replaceAll(',', '.'));
 
@@ -781,10 +782,8 @@ class RefeicaoTela extends StatelessWidget {
                     ],
                   ),
                 ),
-                IconButton(
-                  tooltip: 'Remover',
-                  onPressed: () => app.removerEntrada(_k, refId, i),
-                  icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
+                SegurarExcluirIcone(
+                  aoExcluir: () => app.removerEntrada(_k, refId, i),
                 ),
               ],
             ),
@@ -1632,11 +1631,9 @@ class _AlimEditEstado extends State<AlimentoEditTela> {
           ],
           if (a != null && a.custom) ...[
             const SizedBox(height: 10),
-            OutlinedButton(
-              style: estiloContorno,
-              onPressed: _excluir,
-              child: const Text('Excluir alimento',
-                  style: TextStyle(color: Colors.redAccent)),
+            BotaoSegurarExcluir(
+              rotulo: 'Excluir alimento',
+              aoExcluir: _excluir,
             ),
           ],
         ],
@@ -2152,6 +2149,23 @@ class _CardapioTelaEstado extends State<CardapioTela> {
                 ),
               ),
               const SizedBox(height: 14),
+              BotaoLiquidCopy(
+                rotulo: 'Copiar lista de compras',
+                gerarTexto: () {
+                  final linhas = <String>['Lista de compras'];
+                  for (final r in kRefeicoes) {
+                    final itens = app.entradasCardapio(r.id);
+                    if (itens.isEmpty) continue;
+                    linhas.add('');
+                    linhas.add(r.nome);
+                    for (final e in itens) {
+                      linhas.add('• ${app.nomeEntrada(e)} — ${app.qtdEntrada(e)}');
+                    }
+                  }
+                  return linhas.join('\n');
+                },
+              ),
+              const SizedBox(height: 14),
               for (final r in kRefeicoes) _secao(context, r),
             ],
             ),
@@ -2224,9 +2238,9 @@ class _CardapioTelaEstado extends State<CardapioTela> {
                           ],
                         ),
                       ),
-                      IconButton(
-                        onPressed: () => app.removerCardapio(r.id, i),
-                        icon: const Icon(Icons.close, color: Colors.redAccent),
+                      SegurarExcluirIcone(
+                        icone: Icons.close,
+                        aoExcluir: () => app.removerCardapio(r.id, i),
                       ),
                     ],
                   ),
