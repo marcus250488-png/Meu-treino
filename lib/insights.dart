@@ -6,7 +6,6 @@ import 'package:share_plus/share_plus.dart';
 
 import 'desempenho.dart' show Periodo, calcular, dataSessao;
 import 'extras.dart' show fmtNum, fmtTempo;
-import 'microinteracoes.dart';
 import 'state.dart';
 import 'telas.dart';
 
@@ -632,8 +631,18 @@ class ResumoSemanaTela extends StatelessWidget {
             subtitulo: 'Envie o resumo da semana para alguém',
             onTap: () => Share.share(r.texto),
           ),
-          const SizedBox(height: 6),
-          BotaoLiquidCopy(rotulo: 'Copiar resumo', texto: r.texto),
+          ItemAcao(
+            icone: Icons.copy,
+            tit: 'Copiar resumo',
+            subtitulo: 'Copie o texto para colar onde quiser',
+            onTap: () async {
+              await Clipboard.setData(ClipboardData(text: r.texto));
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Resumo copiado.')));
+              }
+            },
+          ),
         ],
       ),
     );

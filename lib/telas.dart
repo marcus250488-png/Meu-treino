@@ -27,7 +27,6 @@ import 'anatomia.dart';
 import 'dialogos.dart';
 import 'banco.dart';
 import 'insights.dart';
-import 'microinteracoes.dart';
 import 'notificacoes.dart';
 import 'periodizacao.dart';
 import 'spotify_player.dart';
@@ -3330,43 +3329,6 @@ class _RunEstado extends State<RunTela> with WidgetsBindingObserver {
                   ),
                 ),
               ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 10),
-        Wrap(
-          spacing: 18,
-          runSpacing: 10,
-          children: [
-            PassoElastico(
-              rotulo: 'repetições',
-              valor: _repeticoes.text.isEmpty ? '—' : _repeticoes.text,
-              aoMenos: () => setState(() {
-                final v = (int.tryParse(_repeticoes.text.trim()) ?? 0) - 1;
-                _repeticoes.text = '${v < 0 ? 0 : v}';
-              }),
-              aoMais: () => setState(() {
-                final v = (int.tryParse(_repeticoes.text.trim()) ?? 0) + 1;
-                _repeticoes.text = '$v';
-              }),
-            ),
-            PassoElastico(
-              rotulo: 'carga (kg)',
-              valor: _carga.text.isEmpty ? '—' : _carga.text,
-              aoMenos: () => setState(() {
-                final v =
-                    (double.tryParse(_carga.text.trim().replaceAll(',', '.')) ??
-                            0) -
-                        2.5;
-                _carga.text = fmtNum(v < 0 ? 0 : v);
-              }),
-              aoMais: () => setState(() {
-                final v =
-                    (double.tryParse(_carga.text.trim().replaceAll(',', '.')) ??
-                            0) +
-                        2.5;
-                _carga.text = fmtNum(v);
-              }),
             ),
           ],
         ),

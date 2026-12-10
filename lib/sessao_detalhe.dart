@@ -4,7 +4,6 @@ import 'telas.dart';
 import 'dialogos.dart';
 import 'extras.dart' show fmtTempo, fmtNum;
 import 'compartilhar.dart';
-import 'microinteracoes.dart';
 
 /// Resumo completo de um treino ou cardio do histórico.
 class SessaoDetalheTela extends StatefulWidget {
@@ -90,9 +89,9 @@ class _SessaoDetalheEstado extends State<SessaoDetalheTela> {
           const SizedBox(height: 10),
           if (s.cardio) ..._cardio(s, kcal) else ..._musculacao(s, kcal),
           const SizedBox(height: 20),
-          BotaoSegurarExcluir(
-            rotulo: 'Excluir este treino',
-            aoExcluir: () async {
+          OutlinedButton.icon(
+            style: estiloContornoFino,
+            onPressed: () async {
               final ok = await confirmarApp(
                 context,
                 nome: 'Excluir este treino?',
@@ -107,6 +106,9 @@ class _SessaoDetalheEstado extends State<SessaoDetalheTela> {
                 if (context.mounted) Navigator.pop(context);
               }
             },
+            icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
+            label: const Text('Excluir este treino',
+                style: TextStyle(color: Colors.redAccent)),
           ),
         ],
       ),
