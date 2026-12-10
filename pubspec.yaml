@@ -1,7 +1,7 @@
 name: treino_app
 description: Meu treino - Fase 2
 publish_to: none
-version: 1.14.50+89
+version: 1.14.51+90
 environment:
   sdk: '>=3.3.0 <4.0.0'
 dependencies:
@@ -94,6 +94,22 @@ flutter:
     - assets/videos/otis-ups.mp4
     - assets/videos/sit-up-on-exercise-ball.mp4
     - assets/videos/medicine-ball-sit-up-wall.mp4
+    - assets/videos/supino-reto-barra.mp4
+    - assets/videos/barra-fixa.mp4
+    - assets/videos/agachamento-livre.mp4
+    - assets/videos/rdl-barra.mp4
+    - assets/videos/desenv-halter.mp4
+    - assets/videos/rosca-direta.mp4
+    - assets/videos/afundo-halter.mp4
+    - assets/videos/dumbbell-incline-bench-press.mp4
+    - assets/videos/elevacao-pelvica.mp4
+    - assets/videos/mesa-flexora.mp4
+    - assets/videos/remada-curvada.mp4
+    - assets/videos/cable-standing-fly-crossover-fly.mp4
+    - assets/videos/prancha.mp4
+    - assets/videos/military-press.mp4
+    - assets/videos/rosca-martelo.mp4
+    - assets/videos/barbell-incline-bench-press.mp4
     - assets/nutri/
     - assets/noticias/
     - assets/nutricao.json
