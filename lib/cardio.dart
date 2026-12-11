@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'state.dart';
 import 'telas.dart';
+import 'texto_placar.dart';
 import 'dialogos.dart';
 
 class _Mod {
@@ -474,7 +475,7 @@ class _CardioEstado extends State<CardioTela> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Cardio', style: titulo(56)),
+                TextoPlacar('Cardio', style: titulo(56).copyWith(letterSpacing: -1), umaLinha: true),
                 const Text('Escolha, ajuste e comece',
                     style: TextStyle(color: kMudo)),
               ],
@@ -1031,7 +1032,7 @@ class _CardioFeitoEstado extends State<_CardioFeitoTela> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('Cardio feito', style: titulo(28))),
+      appBar: AppBar(title: TextoPlacar('Cardio feito', style: tituloPagina, umaLinha: true)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
         children: [

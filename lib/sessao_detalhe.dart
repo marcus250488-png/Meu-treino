@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'state.dart';
 import 'telas.dart';
+import 'texto_placar.dart';
 import 'dialogos.dart';
 import 'extras.dart' show fmtTempo, fmtNum;
 import 'compartilhar.dart';
@@ -58,8 +59,8 @@ class _SessaoDetalheEstado extends State<SessaoDetalheTela> {
     final kcal = s.kcal ?? (s.seg / 60 * 6.5).round();
     return Scaffold(
       appBar: AppBar(
-          title: Text(s.cardio ? 'Resumo do cardio' : 'Resumo do treino',
-              style: titulo(28)),
+          title: TextoPlacar(s.cardio ? 'Resumo do cardio' : 'Resumo do treino',
+              style: tituloPagina, umaLinha: true),
           actions: [
             if (!s.cardio)
               IconButton(

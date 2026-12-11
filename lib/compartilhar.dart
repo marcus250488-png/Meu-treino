@@ -10,6 +10,7 @@ import 'extras.dart' show fmtNum, fmtTempo;
 import 'fotos.dart';
 import 'state.dart';
 import 'telas.dart';
+import 'texto_placar.dart';
 
 Dia? _diaDoNome(String n) {
   for (final d in app.plano) {
@@ -188,7 +189,7 @@ class _CompartilharEstado extends State<CompartilharTela> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('Compartilhar', style: titulo(28))),
+      appBar: AppBar(title: TextoPlacar('Compartilhar', style: tituloPagina, umaLinha: true)),
       body: Column(
         children: [
           Expanded(

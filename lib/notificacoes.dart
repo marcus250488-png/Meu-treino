@@ -7,6 +7,7 @@ import 'package:timezone/timezone.dart' as tz;
 
 import 'state.dart';
 import 'telas.dart';
+import 'texto_placar.dart';
 import 'dialogos.dart';
 
 /// Preferências de notificação (guardadas neste aparelho).
@@ -390,7 +391,7 @@ class _NotificacoesEstado extends State<NotificacoesTela> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('Notificações', style: titulo(28))),
+      appBar: AppBar(title: TextoPlacar('Notificações', style: tituloPagina, umaLinha: true)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
         children: [

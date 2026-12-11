@@ -6,6 +6,7 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'state.dart';
 import 'telas.dart';
+import 'texto_placar.dart';
 import 'dialogos.dart';
 import 'nutri_modelo.dart';
 
@@ -353,7 +354,7 @@ class _AcademiaEstado extends State<AcademiaTela> {
   Widget build(BuildContext context) {
     final atual = app.academia?['nome'] as String?;
     return Scaffold(
-      appBar: AppBar(title: Text('Minha academia', style: titulo(28))),
+      appBar: AppBar(title: TextoPlacar('Minha academia', style: tituloPagina, umaLinha: true)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 40),
         children: [

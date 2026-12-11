@@ -4,6 +4,7 @@ import 'dialogos.dart';
 import 'insights.dart';
 import 'state.dart';
 import 'telas.dart';
+import 'texto_placar.dart';
 import 'cardio.dart';
 import 'desempenho.dart';
 import 'edicao.dart';
@@ -148,7 +149,7 @@ class AvisosTela extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('Avisos', style: titulo(28))),
+      appBar: AppBar(title: TextoPlacar('Avisos', style: tituloPagina, umaLinha: true)),
       body: ListenableBuilder(
         listenable: app,
         builder: (context, _) {

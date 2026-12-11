@@ -5,6 +5,7 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'corpo_muscular.dart';
 import 'state.dart';
 import 'telas.dart';
+import 'texto_placar.dart';
 
 
 // Intensidade (0 a 1) de cada papel no mapa de calor do corpo.
@@ -239,7 +240,7 @@ class AnatomiaTela extends StatelessWidget {
     }
     final a = dados;
     return Scaffold(
-      appBar: AppBar(title: Text(ex.nome, style: titulo(24))),
+      appBar: AppBar(title: TextoPlacar(ex.nome, style: tituloPagina, umaLinha: true)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
         children: [

@@ -420,7 +420,7 @@ class _LoginEstado extends State<LoginTela> {
                 child: const Icon(Icons.fitness_center, size: 52),
               ),
               const SizedBox(height: 24),
-              Text('Meu treino', style: titulo(46)),
+              TextoPlacar('Meu treino', style: titulo(46).copyWith(letterSpacing: -1), umaLinha: true),
               const SizedBox(height: 8),
               const Text(
                 'Entre com sua conta Google. Seus treinos e registros ficam salvos na nuvem, separados por conta.',
@@ -1424,7 +1424,7 @@ class _TreinoTelaEstado extends State<TreinoTela> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(data != null ? _nomeDia(data!) : dia.nome, style: titulo(28)),
+        title: TextoPlacar(data != null ? _nomeDia(data!) : dia.nome, style: tituloPagina, umaLinha: true),
       ),
       body: ReorderableListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
@@ -3031,7 +3031,7 @@ class _RunEstado extends State<RunTela> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     if (_semPendentes) {
       return Scaffold(
-        appBar: AppBar(title: Text(widget.dia.nome, style: titulo(26))),
+        appBar: AppBar(title: TextoPlacar(widget.dia.nome, style: tituloPagina, umaLinha: true)),
         body: Center(
           child: Padding(
             padding: const EdgeInsets.all(24),
@@ -3609,7 +3609,7 @@ class _BibEstado extends State<BibliotecaTela> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: widget.selecionar
-          ? AppBar(title: Text('Escolher exercício', style: titulo(26)))
+          ? AppBar(title: TextoPlacar('Escolher exercício', style: tituloPagina, umaLinha: true))
           : null,
       body: SafeArea(
         child: ListenableBuilder(

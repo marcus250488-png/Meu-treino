@@ -278,7 +278,7 @@ class _EditarDiaEstado extends State<EditarDiaTela> {
   Widget build(BuildContext context) {
     final dia = widget.dia;
     return Scaffold(
-      appBar: AppBar(title: Text('Editar ${dia.nome}', style: titulo(26))),
+      appBar: AppBar(title: TextoPlacar('Editar ${dia.nome}', style: tituloPagina, umaLinha: true)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 40),
         children: [
@@ -480,7 +480,7 @@ class _EditarPlanoEstado extends State<EditarPlanoTela> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('Editar plano', style: titulo(28))),
+      appBar: AppBar(title: TextoPlacar('Editar plano', style: tituloPagina, umaLinha: true)),
       body: ListenableBuilder(
         listenable: app,
         builder: (context, _) {

@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'dialogos.dart';
 import 'telas.dart';
+import 'texto_placar.dart';
 
 /// Produto encontrado pelo código de barras (Open Food Facts).
 /// Valores nutricionais por 100 g (ou 100 ml).
@@ -301,7 +302,7 @@ class _ScannerEstado extends State<ScannerCodigoTela> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Ler código de barras', style: titulo(24)),
+        title: TextoPlacar('Ler código de barras', style: tituloPagina, umaLinha: true),
         actions: [
           IconButton(
             tooltip: 'Lanterna',

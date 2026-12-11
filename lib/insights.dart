@@ -8,6 +8,7 @@ import 'desempenho.dart' show Periodo, calcular, dataSessao;
 import 'extras.dart' show fmtNum, fmtTempo;
 import 'state.dart';
 import 'telas.dart';
+import 'texto_placar.dart';
 
 DateTime _soDia(DateTime d) => DateTime(d.year, d.month, d.day);
 
@@ -547,7 +548,7 @@ class ResumoSemanaTela extends StatelessWidget {
     final dv = r.deltaVolume;
     final dif = r.treinos - r.treinosAnt;
     return Scaffold(
-      appBar: AppBar(title: Text('Resumo da semana', style: titulo(28))),
+      appBar: AppBar(title: TextoPlacar('Resumo da semana', style: tituloPagina, umaLinha: true)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [

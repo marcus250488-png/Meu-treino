@@ -177,7 +177,7 @@ class HistoricoTela extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('Histórico', style: titulo(28))),
+      appBar: AppBar(title: TextoPlacar('Histórico', style: tituloPagina, umaLinha: true)),
       body: ListenableBuilder(
         listenable: app,
         builder: (context, _) {
@@ -530,7 +530,7 @@ class ConfigTela extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('Configurações', style: titulo(28))),
+      appBar: AppBar(title: TextoPlacar('Configurações', style: tituloPagina, umaLinha: true)),
       body: ListenableBuilder(
         listenable: app,
         builder: (context, _) => ListView(
@@ -678,7 +678,7 @@ class PrivacidadeTela extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('Privacidade e dados', style: titulo(28))),
+      appBar: AppBar(title: TextoPlacar('Privacidade e dados', style: tituloPagina, umaLinha: true)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [

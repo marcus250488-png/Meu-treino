@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'state.dart';
 import 'telas.dart';
+import 'texto_placar.dart';
 import 'dialogos.dart';
 
 /// Tela para editar tudo de um exercício da biblioteca.
@@ -168,7 +169,7 @@ class _ExEditEstado extends State<ExercicioEditTela> {
     final e = widget.exercicio;
     final grupoAtual = norm(_grupo.text);
     return Scaffold(
-      appBar: AppBar(title: Text('Editar exercício', style: titulo(26))),
+      appBar: AppBar(title: TextoPlacar('Editar exercício', style: tituloPagina, umaLinha: true)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
         children: [

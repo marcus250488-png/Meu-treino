@@ -821,7 +821,7 @@ class _DetInt extends State<DetalhesIntensidadeTela> {
       ..sort((a, b) => (st.musculos[b] ?? 0).compareTo(st.musculos[a] ?? 0));
     return Scaffold(
       appBar: AppBar(
-        title: Text('Intensidade muscular', style: titulo(26)),
+        title: TextoPlacar('Intensidade muscular', style: tituloPagina, umaLinha: true),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new, size: 20),
           onPressed: () => Navigator.pop(context),
@@ -939,7 +939,7 @@ class _DetEstado extends State<DesempenhoDetalheTela> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Seu desempenho', style: titulo(28)),
+        title: TextoPlacar('Seu desempenho', style: tituloPagina, umaLinha: true),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new, size: 20),
           onPressed: () => Navigator.pop(context),

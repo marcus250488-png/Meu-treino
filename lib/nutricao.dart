@@ -650,7 +650,7 @@ class RefeicaoTela extends StatelessWidget {
   Widget build(BuildContext context) {
     final r = _refPorId(refId);
     return Scaffold(
-      appBar: AppBar(title: Text(r.nome, style: titulo(28))),
+      appBar: AppBar(title: TextoPlacar(r.nome, style: tituloPagina, umaLinha: true)),
       body: ListenableBuilder(
         listenable: app,
         builder: (context, _) {
@@ -984,7 +984,7 @@ class _BuscarEstado extends State<BuscarAlimentoTela> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(widget.titulo, style: titulo(26))),
+      appBar: AppBar(title: TextoPlacar(widget.titulo, style: tituloPagina, umaLinha: true)),
       body: ListenableBuilder(
         listenable: app,
         builder: (context, _) {
@@ -1572,8 +1572,8 @@ class _AlimEditEstado extends State<AlimentoEditTela> {
     final a = widget.alimento;
     return Scaffold(
       appBar: AppBar(
-          title: Text(a == null ? 'Novo alimento' : 'Editar alimento',
-              style: titulo(26))),
+          title: TextoPlacar(a == null ? 'Novo alimento' : 'Editar alimento',
+              style: tituloPagina, umaLinha: true)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 40),
         children: [
@@ -1696,7 +1696,7 @@ class _ReceitasEstado extends State<ReceitasTela> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('Receitas fitness', style: titulo(28))),
+      appBar: AppBar(title: TextoPlacar('Receitas fitness', style: tituloPagina, umaLinha: true)),
       body: ListenableBuilder(
         listenable: app,
         builder: (context, _) {
@@ -1906,7 +1906,7 @@ class _ReceitaDetalheEstado extends State<ReceitaDetalheTela> {
     final r = widget.receita;
     final m = app.macrosReceita(r) * _porcoes;
     return Scaffold(
-      appBar: AppBar(title: Text('Receita', style: titulo(28))),
+      appBar: AppBar(title: TextoPlacar('Receita', style: tituloPagina, umaLinha: true)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
         children: [
@@ -2331,7 +2331,7 @@ class _PerfilEstado extends State<PerfilTela> {
   Widget build(BuildContext context) {
     final m = _metas;
     return Scaffold(
-      appBar: AppBar(title: Text('Meus dados', style: titulo(28))),
+      appBar: AppBar(title: TextoPlacar('Meus dados', style: tituloPagina, umaLinha: true)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 40),
         children: [

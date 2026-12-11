@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'state.dart';
 import 'telas.dart';
+import 'texto_placar.dart';
 import 'dialogos.dart';
 
 const _verde = Color(0xFF30D158);
@@ -276,7 +277,7 @@ class XpTela extends StatelessWidget {
               ),
             ),
             Expanded(
-              child: Center(child: Text('Histórico de XP', style: titulo(30))),
+              child: Center(child: TextoPlacar('Histórico de XP', style: tituloPagina, umaLinha: true)),
             ),
             const SizedBox(width: 52),
           ],
