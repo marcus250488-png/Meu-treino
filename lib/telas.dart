@@ -47,7 +47,7 @@ TextStyle titulo(double s) => TextStyle(
 
 /// Titulo de pagina padrao (placar de aeroporto): mesmo tamanho e
 /// espacamento em todas as telas.
-TextStyle get tituloPagina => titulo(32).copyWith(letterSpacing: 0);
+TextStyle get tituloPagina => titulo(32).copyWith(letterSpacing: -1);
 
 final estiloPrimario = FilledButton.styleFrom(
   backgroundColor: kAzul,

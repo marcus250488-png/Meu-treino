@@ -732,7 +732,7 @@ class _TreinoLivreEstado extends State<TreinoLivreTela> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: TextoPlacar('Treino livre', style: tituloPagina)),
+      appBar: AppBar(title: TextoPlacar('Treino livre', style: tituloPagina, umaLinha: true)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
         children: [

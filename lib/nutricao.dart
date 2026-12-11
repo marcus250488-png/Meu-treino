@@ -2054,7 +2054,7 @@ class _CardapioTelaEstado extends State<CardapioTela> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: TextoPlacar('Meu cardápio', style: tituloPagina)),
+      appBar: AppBar(title: TextoPlacar('Meu cardápio', style: tituloPagina, umaLinha: true)),
       body: ListenableBuilder(
         listenable: app,
         builder: (context, _) {

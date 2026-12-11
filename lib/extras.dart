@@ -824,7 +824,7 @@ class MeuPlanoTela extends StatelessWidget {
 
         return Scaffold(
           appBar: AppBar(
-            title: TextoPlacar('Meu plano', style: tituloPagina),
+            title: TextoPlacar('Meu plano', style: tituloPagina, umaLinha: true),
             leading: IconButton(
               icon: const Icon(Icons.arrow_back_ios_new, size: 20),
               onPressed: () => Navigator.pop(context),

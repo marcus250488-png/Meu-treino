@@ -19,6 +19,10 @@ class TextoPlacar extends StatefulWidget {
   final Duration pausa;
   final TextAlign textAlign;
 
+  /// Nunca quebra de linha (titulos de AppBar): encolhe so o
+  /// necessario para caber, mantendo o tamanho padrao quando cabe.
+  final bool umaLinha;
+
   const TextoPlacar(
     this.texto, {
     super.key,
@@ -26,6 +30,7 @@ class TextoPlacar extends StatefulWidget {
     this.repetir = false,
     this.pausa = const Duration(milliseconds: 3500),
     this.textAlign = TextAlign.left,
+    this.umaLinha = false,
   });
 
   @override
@@ -164,14 +169,19 @@ class _TextoPlacarEstado extends State<TextoPlacar>
       final fase = ((ms - i * _atraso) % _passo) / _passo;
       escalaY = 0.45 + 0.55 * math.sin(fase * math.pi).abs();
     }
+    // O letterSpacing do estilo aperta/afasta as celulas; a letra
+    // em si renderiza sem espacamento para nao contar duas vezes.
+    final semEspaco = estilo.copyWith(letterSpacing: 0);
+    final largura = math.max(
+        1.0, _largura(ch, semEspaco) + (estilo.letterSpacing ?? 0));
     return SizedBox(
-      width: _largura(ch, estilo),
+      width: largura,
       child: Transform(
         alignment: Alignment.center,
         transform: Matrix4.diagonal3Values(1, escalaY, 1),
         child: FittedBox(
           fit: BoxFit.scaleDown,
-          child: Text(atual, style: estilo, maxLines: 1),
+          child: Text(atual, style: semEspaco, maxLines: 1),
         ),
       ),
     );
@@ -213,14 +223,23 @@ class _TextoPlacarEstado extends State<TextoPlacar>
               }
             }
             fechaPalavra();
-            final espaco = _largura(' ', estilo);
-            return Wrap(
+            final espaco = math.max(
+                1.0,
+                _largura(' ', estilo.copyWith(letterSpacing: 0)) +
+                    (estilo.letterSpacing ?? 0));
+            final conteudo = Wrap(
               spacing: espaco,
               runSpacing: 0,
               alignment: widget.textAlign == TextAlign.center
                   ? WrapAlignment.center
                   : WrapAlignment.start,
               children: palavras,
+            );
+            if (!widget.umaLinha) return conteudo;
+            return FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: conteudo,
             );
           },
         ),

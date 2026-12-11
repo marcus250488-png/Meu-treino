@@ -594,7 +594,7 @@ class _DesempenhoEstado extends State<DesempenhoTela> {
           ..sort((a, b) => b.value.compareTo(a.value));
         return Scaffold(
           appBar: AppBar(
-            title: TextoPlacar('Meu treino', style: tituloPagina),
+            title: TextoPlacar('Meu treino', style: tituloPagina, umaLinha: true),
             leading: IconButton(
               icon: const Icon(Icons.arrow_back_ios_new, size: 20),
               onPressed: () => Navigator.pop(context),
