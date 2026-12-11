@@ -1,7 +1,7 @@
 name: treino_app
 description: Meu treino - Fase 2
 publish_to: none
-version: 1.14.64+103
+version: 1.14.65+104
 environment:
   sdk: '>=3.3.0 <4.0.0'
 dependencies:
@@ -31,6 +31,7 @@ dependencies:
   crypto: ^3.0.0
   image_picker: '>=1.0.0 <2.0.0'
   mobile_scanner: ^7.0.0
+  webview_flutter: ^4.10.0
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -38,6 +39,8 @@ flutter:
   uses-material-design: true
   assets:
     - assets/exercicios.json
+    - assets/abertura_login.html
+    - assets/abertura_logado.html
     - assets/anatomia.json
     - assets/videos.json
     - assets/youtube.json
