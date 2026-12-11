@@ -430,7 +430,7 @@ class _CoachPainel extends StatelessWidget {
                                 Text(
                                   '${rotuloProntidao(f)} (${(f * 100).round()}%) • '
                                   'Humor ${p.humor}/5 • Energia ${p.energia}/5 • '
-                                  'Sono ${p.sono}/5 • ${rotuloDor(p.dor)}',
+                                  '${rotuloDor(p.dor)}',
                                   style: const TextStyle(
                                       color: Color(0xFFD2DDF0),
                                       height: 1.4,

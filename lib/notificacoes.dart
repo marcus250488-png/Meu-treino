@@ -189,17 +189,6 @@ class Notificacoes {
       }
       final c = config;
 
-      if (c.sono) {
-        await _agendar(
-          _idSono,
-          'Hora de se preparar para dormir',
-          'Seu horário de sono está chegando. Deixe o celular de lado e relaxe.',
-          _proxima(c.sonoMin ~/ 60, c.sonoMin % 60),
-          _detalhes('sono', 'Sono'),
-          repetir: DateTimeComponents.time,
-        );
-      }
-
       if (c.treino) {
         for (final dia in app.plano) {
           if (dia.itens.isEmpty) continue;
@@ -411,15 +400,6 @@ class _NotificacoesEstado extends State<NotificacoesTela> {
               'Os lembretes chegam mesmo com o app fechado e usam a logo do Meu Treino no ícone.',
               style: TextStyle(color: kMudo, fontSize: 13),
             ),
-          ),
-          _linha(
-            icone: Icons.bedtime_outlined,
-            tit: 'Sono',
-            sub: 'Lembrete para se preparar para dormir',
-            valor: c.sono,
-            aoMudar: (v) => _mudar(() => c.sono = v),
-            horario: 'Todo dia às ${_fmtMin(c.sonoMin)}',
-            aoTocarHorario: () => _hora(c.sonoMin, (m) => c.sonoMin = m),
           ),
           _linha(
             icone: Icons.fitness_center_rounded,

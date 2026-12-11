@@ -8,8 +8,7 @@ import 'telas.dart';
 import 'transicao.dart';
 import 'nutricao.dart';
 import 'passos.dart';
-import 'sono_calendario.dart';
-import 'noticias.dart';
+import 'texto_placar.dart';
 import 'fonte_creato.dart';
 
 Future<void> main() async {
@@ -157,7 +156,10 @@ class _ShellEstado extends State<Shell>
     ));
   }
 
-  void _ir(int n) => setState(() => i = n);
+  void _ir(int n) {
+    if (n != i) placarAba.value = n;
+    setState(() => i = n);
+  }
 
   bool _aoRolar(ScrollNotification n) {
     if (n is UserScrollNotification) {
@@ -220,8 +222,6 @@ class _ShellEstado extends State<Shell>
                 const EvolucaoTela(),
                 const BibliotecaTela(),
                 const NutricaoTela(),
-                const SonoCalendarioTela(),
-                const NoticiasTela(),
                 MaisTela(irPara: _ir),
               ],
             ),
@@ -242,9 +242,7 @@ class _ShellEstado extends State<Shell>
                       _btn(1, Icons.show_chart, 'Evolução'),
                       _btn(2, Icons.fitness_center, 'Biblioteca'),
                       _btn(3, Icons.restaurant_menu, 'Nutrição'),
-                      _btn(4, Icons.bedtime_rounded, 'Sono'),
-                      _btn(5, Icons.newspaper_rounded, 'Notícias'),
-                      _btn(6, Icons.more_horiz, 'Mais'),
+                      _btn(4, Icons.more_horiz, 'Mais'),
                     ],
                   ),
                 ),

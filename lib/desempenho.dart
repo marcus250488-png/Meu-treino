@@ -4,6 +4,7 @@ import 'extras.dart' show fmtTempo, fmtNum, fmtDataIso;
 import 'state.dart';
 import 'telas.dart';
 import 'avisos.dart';
+import 'texto_placar.dart';
 
 // ============================================================
 // Seu desempenho — dados, resumo semanal e tela completa
@@ -593,7 +594,7 @@ class _DesempenhoEstado extends State<DesempenhoTela> {
           ..sort((a, b) => b.value.compareTo(a.value));
         return Scaffold(
           appBar: AppBar(
-            title: Text('Meu treino', style: titulo(28)),
+            title: TextoPlacar('Meu treino', style: tituloPagina),
             leading: IconButton(
               icon: const Icon(Icons.arrow_back_ios_new, size: 20),
               onPressed: () => Navigator.pop(context),

@@ -207,7 +207,7 @@ class AvisosTela extends StatelessWidget {
                 ),
               const SizedBox(height: 6),
               const Text(
-                'Lembretes no celular (sono, treino, água) ficam em Mais > Notificações.',
+                'Lembretes no celular (treino, água) ficam em Mais > Notificações.',
                 style: TextStyle(color: kMudo, fontSize: 12),
               ),
             ],

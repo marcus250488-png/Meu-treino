@@ -45,6 +45,10 @@ TextStyle titulo(double s) => TextStyle(
     color: Colors.white,
   );
 
+/// Titulo de pagina padrao (placar de aeroporto): mesmo tamanho e
+/// espacamento em todas as telas.
+TextStyle get tituloPagina => titulo(32).copyWith(letterSpacing: 0);
+
 final estiloPrimario = FilledButton.styleFrom(
   backgroundColor: kAzul,
   foregroundColor: Colors.white,
@@ -594,11 +598,11 @@ class _InicioEstado extends State<InicioTela> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        TextoPlacar(
                             app.primeiroNome.isEmpty
                                 ? 'Olá!'
                                 : 'Olá, ${app.primeiroNome}!',
-                            style: titulo(30)),
+                            style: tituloPagina),
                         const Text('Seu progresso na semana',
                             style: TextStyle(color: kMudo)),
                       ],
@@ -3101,7 +3105,7 @@ class _RunEstado extends State<RunTela> with WidgetsBindingObserver {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  TextoPlacar(nome, style: titulo(30)),
+                  Text(nome, style: titulo(30)),
                   Text(
                       '${it.grupo} • exercício ${ei + 1} de ${widget.dia.itens.length}',
                       style: const TextStyle(color: kMudo)),
@@ -3463,9 +3467,8 @@ class _RunEstado extends State<RunTela> with WidgetsBindingObserver {
     return Column(
       children: [
         const Center(
-          child: TextoPlacar(
+          child: Text(
             'Descanso',
-            repetir: true,
             textAlign: TextAlign.center,
             style: TextStyle(
                 fontSize: 24,
@@ -3631,7 +3634,7 @@ class _BibEstado extends State<BibliotecaTela> {
                     padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
                     child: Align(
                       alignment: Alignment.centerLeft,
-                      child: TextoPlacar('Biblioteca', style: titulo(34)),
+                      child: TextoPlacar('Biblioteca', style: tituloPagina),
                     ),
                   ),
                 Padding(
@@ -3674,7 +3677,7 @@ class _BibEstado extends State<BibliotecaTela> {
                               child: Container(
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 14, vertical: 6),
-                                child: TextoPlacar(o, key: ValueKey(o), style: titulo(22)),
+                                child: Text(o, style: titulo(22)),
                               ),
                             ),
                           ),
@@ -3911,7 +3914,7 @@ class _ImpEstado extends State<ImportarTela> {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 120),
         children: [
-          TextoPlacar('Plano de treino', style: titulo(34)),
+          TextoPlacar('Plano de treino', style: tituloPagina),
           const SizedBox(height: 12),
           ItemAcao(
             icone: Icons.picture_as_pdf_outlined,
@@ -4124,7 +4127,7 @@ class _ProntidaoCardState extends State<ProntidaoCard> {
         const SizedBox(height: 4),
         Text(
           'Humor ${hoje.humor}/5 • Energia ${hoje.energia}/5 • '
-          'Sono ${hoje.sono}/5 • ${rotuloDor(hoje.dor)}',
+          '${rotuloDor(hoje.dor)}',
           style: const TextStyle(color: kMudo, fontSize: 13),
         ),
         if (f < 1)
@@ -4153,8 +4156,6 @@ class _ProntidaoCardState extends State<ProntidaoCard> {
         _escala('Humor', _humor, (v) => setState(() => _humor = v)),
         const SizedBox(height: 12),
         _escala('Energia', _energia, (v) => setState(() => _energia = v)),
-        const SizedBox(height: 12),
-        _escala('Sono', _sono, (v) => setState(() => _sono = v)),
         const SizedBox(height: 12),
         const Text('Dor muscular',
             style: TextStyle(

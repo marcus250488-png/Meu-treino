@@ -254,7 +254,7 @@ class HabitosTela extends StatelessWidget {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 120),
             children: [
-              TextoPlacar('Hábitos', style: titulo(34)),
+              TextoPlacar('Hábitos', style: tituloPagina),
               const SizedBox(height: 12),
               Vidro(
                 child: Column(
@@ -472,7 +472,7 @@ class MaisTela extends StatelessWidget {
               Expanded(child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Mais', style: titulo(36)),
+                  TextoPlacar('Mais', style: tituloPagina),
                   const SizedBox(height: 2),
                   const Text('Atalhos e configurações do aplicativo',
                       style: TextStyle(color: kMudo, fontSize: 13)),
@@ -498,7 +498,7 @@ class MaisTela extends StatelessWidget {
                 'Descanso e comportamento do aplicativo',
                 () => _abrir(context, const ConfigTela())),
             _item(Icons.notifications_active_outlined, 'Notificações',
-                'Sono, treino, água e resumo da semana',
+                'Treino, água e resumo da semana',
                 () => _abrir(context, const NotificacoesTela())),
             _item(Icons.privacy_tip_outlined, 'Privacidade e dados',
                 'Veja o que fica salvo e exporte seus dados',
@@ -824,7 +824,7 @@ class MeuPlanoTela extends StatelessWidget {
 
         return Scaffold(
           appBar: AppBar(
-            title: Text('Meu plano', style: titulo(28)),
+            title: TextoPlacar('Meu plano', style: tituloPagina),
             leading: IconButton(
               icon: const Icon(Icons.arrow_back_ios_new, size: 20),
               onPressed: () => Navigator.pop(context),

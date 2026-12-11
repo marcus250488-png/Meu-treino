@@ -2,14 +2,14 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 /// Efeito "placar de aeroporto" (split-flap): cada letra gira pelo
-/// alfabeto (digitos giram 0-9) ate travar na certa, uma depois da
-/// outra, da esquerda para a direita, com um leve flip vertical a
-/// cada troca de caractere. Padrao de texto animado do app: Descanso
-/// da execucao, macros do cardapio, grupos da Biblioteca, nome do
-/// exercicio, peso da Evolucao, recorde e titulos das telas.
-///
-/// Roda uma vez ao entrar e de novo quando o texto muda (troca de
-/// exercicio/grupo/valor). Com [repetir], repete apos [pausa].
+/// alfabeto ate travar na certa, uma depois da outra, da esquerda
+/// para a direita, com um leve flip vertical a cada troca.
+/// Usado SOMENTE nos titulos das paginas, uma vez ao entrar na tela
+/// (inclusive ao trocar de aba: [placarAba] avisa a troca).
+/// Aba atual do menu de rodape; mudar o valor refaz o efeito nos
+/// titulos (a tela que entra anima de novo).
+final ValueNotifier<int> placarAba = ValueNotifier<int>(0);
+
 class TextoPlacar extends StatefulWidget {
   final String texto;
   final TextStyle style;
@@ -97,7 +97,12 @@ class _TextoPlacarEstado extends State<TextoPlacar>
         });
       }
     });
+    placarAba.addListener(_aoTrocarAba);
     _ctrl.forward();
+  }
+
+  void _aoTrocarAba() {
+    if (mounted) _ctrl.forward(from: 0);
   }
 
   @override
@@ -112,6 +117,7 @@ class _TextoPlacarEstado extends State<TextoPlacar>
 
   @override
   void dispose() {
+    placarAba.removeListener(_aoTrocarAba);
     _ctrl.dispose();
     super.dispose();
   }

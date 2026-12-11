@@ -124,7 +124,7 @@ class _EvoEstado extends State<EvolucaoTela> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 120),
             children: [
-              TextoPlacar('Evolução', style: titulo(34)),
+              TextoPlacar('Evolução', style: tituloPagina),
               const Text('Acompanhe seu corpo e seu treino',
                   style: TextStyle(color: kMudo)),
               const SizedBox(height: 14),
@@ -285,7 +285,7 @@ class _EvoEstado extends State<EvolucaoTela> {
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              TextoPlacar(peso == null ? '—' : fmtNum(peso), style: titulo(56)),
+              Text(peso == null ? '—' : fmtNum(peso), style: titulo(56)),
               const SizedBox(width: 6),
               const Padding(
                 padding: EdgeInsets.only(bottom: 10),

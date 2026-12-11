@@ -101,7 +101,7 @@ class _NutricaoEstado extends State<NutricaoTela> {
               // Ícones ao lado do título: o canto direito fica livre para a logo.
               Row(
                 children: [
-                  TextoPlacar('Nutrição', style: titulo(36)),
+                  TextoPlacar('Nutrição', style: tituloPagina),
                   const SizedBox(width: 6),
                   IconButton(
                     tooltip: 'Como a meta é calculada',
@@ -2054,7 +2054,7 @@ class _CardapioTelaEstado extends State<CardapioTela> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: TextoPlacar('Meu cardápio', style: titulo(28))),
+      appBar: AppBar(title: TextoPlacar('Meu cardápio', style: tituloPagina)),
       body: ListenableBuilder(
         listenable: app,
         builder: (context, _) {
@@ -2134,7 +2134,7 @@ class _CardapioTelaEstado extends State<CardapioTela> {
             if (itens.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 4, bottom: 8),
-                child: TextoPlacar(
+                child: Text(
                   'P ${fmtD(tot.p)} g • C ${fmtD(tot.c)} g • G ${fmtD(tot.g)} g',
                   style: const TextStyle(
                       fontSize: 15.5,

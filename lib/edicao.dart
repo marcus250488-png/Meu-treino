@@ -5,6 +5,7 @@ import 'fotos.dart';
 import 'cardio.dart';
 import 'dialogos.dart';
 import 'planos_prontos.dart';
+import 'texto_placar.dart';
 
 const _nomesDiaSemana = {
   1: 'Segunda-feira',
@@ -731,7 +732,7 @@ class _TreinoLivreEstado extends State<TreinoLivreTela> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('Treino livre', style: titulo(28))),
+      appBar: AppBar(title: TextoPlacar('Treino livre', style: tituloPagina)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
         children: [

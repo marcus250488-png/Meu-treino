@@ -8,7 +8,6 @@ import 'desempenho.dart' show Periodo, calcular, dataSessao;
 import 'extras.dart' show fmtNum, fmtTempo;
 import 'state.dart';
 import 'telas.dart';
-import 'texto_placar.dart';
 
 DateTime _soDia(DateTime d) => DateTime(d.year, d.month, d.day);
 
@@ -69,47 +68,6 @@ Recuperacao calcularRecuperacao() {
   final hoje = _soDia(DateTime.now());
   var nota = 70;
   final mot = <String>[];
-
-  // Sono mais recente (hoje ou ontem).
-  Map<String, dynamic>? sono;
-  DateTime? sonoDia;
-  for (final r in app.sono) {
-    final d = dataDaChave('${r['data']}');
-    if (d == null) continue;
-    final diff = hoje.difference(_soDia(d)).inDays;
-    if (diff < 0 || diff > 1) continue;
-    if (sonoDia == null || d.isAfter(sonoDia)) {
-      sono = r;
-      sonoDia = d;
-    }
-  }
-  if (sono == null) {
-    mot.add('Sem registro de sono recente (registre para um indicador melhor).');
-  } else {
-    final liquido = (sono['sonoLiquido'] as num?)?.toDouble() ?? 0;
-    final h = liquido / 60;
-    final txt = h.toStringAsFixed(1).replaceAll('.', ',');
-    if (h >= 7.5) {
-      nota += 15;
-      mot.add('Sono de ${txt}h: ótimo.');
-    } else if (h >= 6.5) {
-      nota += 5;
-      mot.add('Sono de ${txt}h: bom.');
-    } else if (h >= 5.5) {
-      nota -= 10;
-      mot.add('Sono de ${txt}h: abaixo do ideal.');
-    } else {
-      nota -= 25;
-      mot.add('Sono de ${txt}h: curto.');
-    }
-    final q = (sono['qualidade'] as num?)?.toInt() ?? 3;
-    if (q >= 4) {
-      nota += 5;
-    } else if (q <= 2) {
-      nota -= 10;
-      mot.add('Qualidade do sono baixa.');
-    }
-  }
 
   // Carga de treino das últimas 48 h e sequência de dias treinados.
   var series48 = 0;
@@ -206,7 +164,7 @@ class RecuperacaoCard extends StatelessWidget {
                       ),
                     const SizedBox(height: 8),
                     const Text(
-                        'Indicador simples com base em sono e treinos recentes. Não é avaliação médica.',
+                        'Indicador simples com base nos treinos recentes. Não é avaliação médica.',
                         style: TextStyle(color: kMudo, fontSize: 12)),
                   ],
                 ),
@@ -759,9 +717,9 @@ class _CelebracaoRecordeEstado extends State<_CelebracaoRecorde>
                             const Icon(Icons.emoji_events_rounded,
                                 color: Color(0xFFFFD60A), size: 64),
                             const SizedBox(height: 6),
-                            TextoPlacar('NOVO RECORDE!', style: titulo(32), textAlign: TextAlign.center),
+                            Text('NOVO RECORDE!', style: titulo(32), textAlign: TextAlign.center),
                             const SizedBox(height: 2),
-                            TextoPlacar(
+                            Text(
                                 '${widget.nome} • ${fmtNum(widget.carga)} kg',
                                 textAlign: TextAlign.center,
                                 style: const TextStyle(
