@@ -7,6 +7,7 @@ import 'dart:async';
 import 'busca_alimentos.dart';
 import 'codigo_barras.dart';
 import 'dialogos.dart';
+import 'efeito_rastro.dart';
 import 'foto_prato.dart';
 import 'onda_agua.dart';
 
@@ -2019,71 +2020,6 @@ class _ReceitaDetalheEstado extends State<ReceitaDetalheTela> {
 // Meu cardápio (refeições fixas)
 // ============================================================
 
-/// Macros da refeição com efeito heartbeat (pulsação tipo batimento,
-/// como o heartBeat do animate.css): escala 1 → 1.15 → 1 → 1.15 → 1
-/// em ~0,8s e pausa até completar o ciclo de 2,6s.
-class MacrosHeartbeat extends StatefulWidget {
-  final String texto;
-  const MacrosHeartbeat(this.texto, {super.key});
-
-  @override
-  State<MacrosHeartbeat> createState() => _MacrosHeartbeatEstado();
-}
-
-class _MacrosHeartbeatEstado extends State<MacrosHeartbeat>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _ctrl;
-  late final Animation<double> _escala;
-
-  @override
-  void initState() {
-    super.initState();
-    _ctrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 2600))
-      ..repeat();
-    _escala = TweenSequence<double>([
-      TweenSequenceItem(
-          tween: Tween(begin: 1.0, end: 1.15)
-              .chain(CurveTween(curve: Curves.easeOut)),
-          weight: 200),
-      TweenSequenceItem(
-          tween: Tween(begin: 1.15, end: 1.0)
-              .chain(CurveTween(curve: Curves.easeIn)),
-          weight: 200),
-      TweenSequenceItem(
-          tween: Tween(begin: 1.0, end: 1.15)
-              .chain(CurveTween(curve: Curves.easeOut)),
-          weight: 200),
-      TweenSequenceItem(
-          tween: Tween(begin: 1.15, end: 1.0)
-              .chain(CurveTween(curve: Curves.easeIn)),
-          weight: 200),
-      TweenSequenceItem(tween: ConstantTween(1.0), weight: 1800),
-    ]).animate(_ctrl);
-  }
-
-  @override
-  void dispose() {
-    _ctrl.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _escala,
-      builder: (context, child) => Transform.scale(
-        scale: _escala.value,
-        alignment: Alignment.centerLeft,
-        child: child,
-      ),
-      child: Text(widget.texto,
-          style: const TextStyle(
-              color: kMudo, fontSize: 15.5, fontWeight: FontWeight.w600)),
-    );
-  }
-}
-
 class CardapioTela extends StatefulWidget {
   /// Refeição para onde rolar ao abrir (ex.: ao tocar no card da refeição).
   final String? refId;
@@ -2198,8 +2134,13 @@ class _CardapioTelaEstado extends State<CardapioTela> {
             if (itens.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 4, bottom: 8),
-                child: MacrosHeartbeat(
-                    'P ${fmtD(tot.p)} g • C ${fmtD(tot.c)} g • G ${fmtD(tot.g)} g'),
+                child: TextoRastro(
+                  'P ${fmtD(tot.p)} g • C ${fmtD(tot.c)} g • G ${fmtD(tot.g)} g',
+                  style: const TextStyle(
+                      fontSize: 15.5, fontWeight: FontWeight.w600),
+                  corBase: kMudo,
+                  corRastro: kAzul,
+                ),
               ),
             for (var i = 0; i < itens.length; i++)
               InkWell(

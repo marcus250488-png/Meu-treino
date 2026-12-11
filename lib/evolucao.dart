@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'corpo_muscular.dart';
 import 'desempenho.dart' show DesempenhoDetalheTela, Periodo, calcular;
@@ -340,15 +341,7 @@ class _EvoEstado extends State<EvolucaoTela> {
                       ),
                       if (frac != null) ...[
                         const SizedBox(height: 8),
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(8),
-                          child: LinearProgressIndicator(
-                            value: frac,
-                            minHeight: 10,
-                            color: _ambar,
-                            backgroundColor: branco(.10),
-                          ),
-                        ),
+                        _BarraMetaComendo(frac: frac!),
                         const SizedBox(height: 4),
                         Text('${(frac * 100).round()}% do caminho',
                             style: const TextStyle(color: kMudo, fontSize: 12)),
@@ -1206,4 +1199,101 @@ class _FormAvaliacaoEstado extends State<_FormAvaliacao> {
       ),
     );
   }
+}
+
+
+/// Barra da meta de peso "comendo o caminho": o preenchimento ambar
+/// termina numa boquinha que abre e fecha mastigando os pontinhos
+/// que faltam ate a meta. O percentual preenchido e o real.
+class _BarraMetaComendo extends StatefulWidget {
+  final double frac;
+  const _BarraMetaComendo({required this.frac});
+
+  @override
+  State<_BarraMetaComendo> createState() => _BarraMetaComendoEstado();
+}
+
+class _BarraMetaComendoEstado extends State<_BarraMetaComendo>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _ctrl = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 900))
+    ..repeat();
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 22,
+      child: AnimatedBuilder(
+        animation: _ctrl,
+        builder: (context, _) => CustomPaint(
+          size: Size.infinite,
+          painter: _BarraMetaPainter(widget.frac.clamp(0.0, 1.0), _ctrl.value),
+        ),
+      ),
+    );
+  }
+}
+
+class _BarraMetaPainter extends CustomPainter {
+  final double frac;
+  final double t;
+  _BarraMetaPainter(this.frac, this.t);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const raioBarra = 5.0;
+    final cy = size.height / 2;
+    final trilha = RRect.fromRectAndRadius(
+      Rect.fromLTWH(0, cy - raioBarra, size.width, raioBarra * 2),
+      const Radius.circular(raioBarra),
+    );
+    canvas.drawRRect(
+        trilha, Paint()..color = Colors.white.withOpacity(0.10));
+
+    // Pontinhos do caminho que ainda falta (a "comida").
+    final xPonta = (size.width * frac).clamp(11.0, size.width - 2);
+    final paintPonto = Paint()..color = _ambar.withOpacity(0.45);
+    for (double x = xPonta + 16; x < size.width - 4; x += 15) {
+      // O pontinho mais perto da boca encolhe, como se estivesse
+      // sendo comido.
+      final dist = x - xPonta;
+      final r = dist < 22 ? 1.2 + 1.6 * (dist - 16) / 6 : 2.8;
+      canvas.drawCircle(Offset(x, cy), r.clamp(1.0, 2.8), paintPonto);
+    }
+
+    // Preenchimento ate a ponta (percentual real).
+    if (frac > 0) {
+      final preenchido = RRect.fromRectAndRadius(
+        Rect.fromLTWH(0, cy - raioBarra, xPonta, raioBarra * 2),
+        const Radius.circular(raioBarra),
+      );
+      canvas.drawRRect(preenchido, Paint()..color = _ambar);
+    }
+
+    // Boquinha mastigando na ponta: abre e fecha em loop, com um
+    // leve avanco e recuo, sem sair do percentual real.
+    final mastiga = (math.sin(t * math.pi * 2) + 1) / 2; // 0..1
+    final abertura = 0.12 + 0.5 * mastiga; // meia-abertura, radianos
+    final centro = Offset(xPonta + 1.5 * mastiga, cy);
+    const raioBoca = 10.0;
+    final boca = Path()
+      ..moveTo(centro.dx, centro.dy)
+      ..arcTo(Rect.fromCircle(center: centro, radius: raioBoca), abertura,
+          math.pi * 2 - abertura * 2, false)
+      ..close();
+    canvas.drawPath(boca, Paint()..color = _ambar);
+    // Olhinho.
+    canvas.drawCircle(Offset(centro.dx - 2.5, cy - 4.5), 1.6,
+        Paint()..color = const Color(0xFF1A1206));
+  }
+
+  @override
+  bool shouldRepaint(_BarraMetaPainter old) =>
+      old.frac != frac || old.t != t;
 }
