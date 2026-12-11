@@ -23,6 +23,13 @@ class TextoPlacar extends StatefulWidget {
   /// necessario para caber, mantendo o tamanho padrao quando cabe.
   final bool umaLinha;
 
+  /// Com [umaLinha], reserva o canto direito da marca MT
+  /// (44 de logo + 16 da borda): titulo longo encolhe o minimo
+  /// em vez de passar por baixo da marca d'agua. Desligar onde
+  /// ja ha actions no AppBar (elas ja reservam o canto) ou onde
+  /// o titulo e centralizado fora de AppBar.
+  final bool reservaMarca;
+
   const TextoPlacar(
     this.texto, {
     super.key,
@@ -31,6 +38,7 @@ class TextoPlacar extends StatefulWidget {
     this.pausa = const Duration(milliseconds: 3500),
     this.textAlign = TextAlign.left,
     this.umaLinha = false,
+    this.reservaMarca = true,
   });
 
   @override
@@ -236,10 +244,15 @@ class _TextoPlacarEstado extends State<TextoPlacar>
               children: palavras,
             );
             if (!widget.umaLinha) return conteudo;
-            return FittedBox(
+            final ajustado = FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerLeft,
               child: conteudo,
+            );
+            if (!widget.reservaMarca) return ajustado;
+            return Padding(
+              padding: const EdgeInsets.only(right: 60),
+              child: ajustado,
             );
           },
         ),

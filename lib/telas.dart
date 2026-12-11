@@ -1155,7 +1155,11 @@ class _InicioEstado extends State<InicioTela> {
             MaterialPageRoute(
                 builder: (_) => TreinoTela(dia: dia, data: data)),
           ),
-          child: Text(eHoje ? 'Iniciar treino' : 'Ver treino'),
+          // Dia de hoje ja concluido: frase do Marcus no botao
+          // (continua clicavel, pode treinar de novo).
+          child: Text((eHoje && feito)
+              ? 'Já era por hoje 😎'
+              : (eHoje ? 'Iniciar treino' : 'Ver treino')),
         ),
         const SizedBox(height: 10),
         _linhaCardio(context, data),

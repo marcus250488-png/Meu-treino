@@ -60,7 +60,7 @@ class _SessaoDetalheEstado extends State<SessaoDetalheTela> {
     return Scaffold(
       appBar: AppBar(
           title: TextoPlacar(s.cardio ? 'Resumo do cardio' : 'Resumo do treino',
-              style: tituloPagina, umaLinha: true),
+              style: tituloPagina, umaLinha: true, reservaMarca: false),
           actions: [
             if (!s.cardio)
               IconButton(

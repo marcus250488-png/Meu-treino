@@ -277,7 +277,7 @@ class XpTela extends StatelessWidget {
               ),
             ),
             Expanded(
-              child: Center(child: TextoPlacar('Histórico de XP', style: tituloPagina, umaLinha: true)),
+              child: Center(child: TextoPlacar('Histórico de XP', style: tituloPagina, umaLinha: true, reservaMarca: false)),
             ),
             const SizedBox(width: 52),
           ],

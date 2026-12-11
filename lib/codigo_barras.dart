@@ -302,7 +302,7 @@ class _ScannerEstado extends State<ScannerCodigoTela> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: TextoPlacar('Ler código de barras', style: tituloPagina, umaLinha: true),
+        title: TextoPlacar('Ler código de barras', style: tituloPagina, umaLinha: true, reservaMarca: false),
         actions: [
           IconButton(
             tooltip: 'Lanterna',

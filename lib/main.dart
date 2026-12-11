@@ -56,6 +56,13 @@ class TreinoApp extends StatelessWidget {
           backgroundColor: Colors.transparent,
           elevation: 0,
           scrolledUnderElevation: 0,
+          // Titulo perto da setinha de voltar, com a MESMA distancia
+          // seta->titulo em todas as paginas (padrao unico): a seta
+          // ocupa 44 e o titulo comeca 4 depois dela, em vez dos
+          // 56+16 padrao. Assim titulo longo nao avanca sobre a
+          // marca MT no canto direito.
+          leadingWidth: 44,
+          titleSpacing: 4,
           // Deixa o canto superior direito livre para a logo (marca d'água).
           actionsPadding: EdgeInsetsDirectional.only(end: 68),
         ),
