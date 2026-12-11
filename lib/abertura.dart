@@ -95,7 +95,7 @@ List<_Traco> _tracos() {
         }
       }
       lista.add(_Traco(caminho, cor, base + 1.0 * i / grupo.length,
-          .45 + .75 * math.min(1, p.length / 200), comp, ancoras));
+          .45 + .75 * math.min(1.0, p.length / 200), comp, ancoras));
     }
   }
 
