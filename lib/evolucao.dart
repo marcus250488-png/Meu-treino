@@ -5,6 +5,7 @@ import 'desempenho.dart' show DesempenhoDetalheTela, Periodo, calcular;
 import 'extras.dart' show campo, lerNum, pedirNumero, fmtNum, fmtDataIso;
 import 'state.dart';
 import 'telas.dart';
+import 'texto_placar.dart';
 
 // ============================================================
 // Evolução — peso, medidas, composição e atalho para o desempenho
@@ -123,7 +124,7 @@ class _EvoEstado extends State<EvolucaoTela> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 120),
             children: [
-              Text('Evolução', style: titulo(34)),
+              TextoPlacar('Evolução', style: titulo(34)),
               const Text('Acompanhe seu corpo e seu treino',
                   style: TextStyle(color: kMudo)),
               const SizedBox(height: 14),
@@ -284,7 +285,7 @@ class _EvoEstado extends State<EvolucaoTela> {
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Text(peso == null ? '—' : fmtNum(peso), style: titulo(56)),
+              TextoPlacar(peso == null ? '—' : fmtNum(peso), style: titulo(56)),
               const SizedBox(width: 6),
               const Padding(
                 padding: EdgeInsets.only(bottom: 10),

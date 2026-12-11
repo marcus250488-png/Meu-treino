@@ -7,7 +7,7 @@ import 'dart:async';
 import 'busca_alimentos.dart';
 import 'codigo_barras.dart';
 import 'dialogos.dart';
-import 'efeito_rastro.dart';
+import 'texto_placar.dart';
 import 'foto_prato.dart';
 import 'onda_agua.dart';
 
@@ -101,7 +101,7 @@ class _NutricaoEstado extends State<NutricaoTela> {
               // Ícones ao lado do título: o canto direito fica livre para a logo.
               Row(
                 children: [
-                  Text('Nutrição', style: titulo(36)),
+                  TextoPlacar('Nutrição', style: titulo(36)),
                   const SizedBox(width: 6),
                   IconButton(
                     tooltip: 'Como a meta é calculada',
@@ -2054,7 +2054,7 @@ class _CardapioTelaEstado extends State<CardapioTela> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('Meu cardápio', style: titulo(28))),
+      appBar: AppBar(title: TextoPlacar('Meu cardápio', style: titulo(28))),
       body: ListenableBuilder(
         listenable: app,
         builder: (context, _) {
@@ -2134,12 +2134,12 @@ class _CardapioTelaEstado extends State<CardapioTela> {
             if (itens.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 4, bottom: 8),
-                child: TextoRastro(
+                child: TextoPlacar(
                   'P ${fmtD(tot.p)} g • C ${fmtD(tot.c)} g • G ${fmtD(tot.g)} g',
                   style: const TextStyle(
-                      fontSize: 15.5, fontWeight: FontWeight.w600),
-                  corBase: kMudo,
-                  corRastro: kAzul,
+                      fontSize: 15.5,
+                      fontWeight: FontWeight.w600,
+                      color: kMudo),
                 ),
               ),
             for (var i = 0; i < itens.length; i++)

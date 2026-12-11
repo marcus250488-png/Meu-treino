@@ -25,7 +25,7 @@ import 'sessao_detalhe.dart';
 import 'compartilhar.dart';
 import 'anatomia.dart';
 import 'dialogos.dart';
-import 'efeito_rastro.dart';
+import 'texto_placar.dart';
 import 'banco.dart';
 import 'insights.dart';
 import 'notificacoes.dart';
@@ -3101,7 +3101,7 @@ class _RunEstado extends State<RunTela> with WidgetsBindingObserver {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(nome, style: titulo(30)),
+                  TextoPlacar(nome, style: titulo(30)),
                   Text(
                       '${it.grupo} • exercício ${ei + 1} de ${widget.dia.itens.length}',
                       style: const TextStyle(color: kMudo)),
@@ -3463,12 +3463,15 @@ class _RunEstado extends State<RunTela> with WidgetsBindingObserver {
     return Column(
       children: [
         const Center(
-          child: TextoRastro(
+          child: TextoPlacar(
             'Descanso',
+            repetir: true,
+            textAlign: TextAlign.center,
             style: TextStyle(
-                fontSize: 24, fontWeight: FontWeight.w700, letterSpacing: 3),
-            corBase: Color(0xFF9AA0A8),
-            corRastro: Color(0xFF6FB1FF),
+                fontSize: 24,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 3,
+                color: Color(0xFF9AA0A8)),
           ),
         ),
         Center(child: Text(_fmt(descanso), style: titulo(96))),
@@ -3628,7 +3631,7 @@ class _BibEstado extends State<BibliotecaTela> {
                     padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
                     child: Align(
                       alignment: Alignment.centerLeft,
-                      child: Text('Biblioteca', style: titulo(34)),
+                      child: TextoPlacar('Biblioteca', style: titulo(34)),
                     ),
                   ),
                 Padding(
@@ -3671,7 +3674,7 @@ class _BibEstado extends State<BibliotecaTela> {
                               child: Container(
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 14, vertical: 6),
-                                child: Text(o, style: titulo(22)),
+                                child: TextoPlacar(o, key: ValueKey(o), style: titulo(22)),
                               ),
                             ),
                           ),
@@ -3908,7 +3911,7 @@ class _ImpEstado extends State<ImportarTela> {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 120),
         children: [
-          Text('Plano de treino', style: titulo(34)),
+          TextoPlacar('Plano de treino', style: titulo(34)),
           const SizedBox(height: 12),
           ItemAcao(
             icone: Icons.picture_as_pdf_outlined,

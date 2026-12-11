@@ -8,6 +8,7 @@ import 'dialogos.dart';
 import 'edicao.dart';
 import 'passos.dart';
 import 'sessao_detalhe.dart';
+import 'texto_placar.dart';
 
 // ---------- Utilidades ----------
 String _d2(int n) => n.toString().padLeft(2, '0');
@@ -253,7 +254,7 @@ class HabitosTela extends StatelessWidget {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 120),
             children: [
-              Text('Hábitos', style: titulo(34)),
+              TextoPlacar('Hábitos', style: titulo(34)),
               const SizedBox(height: 12),
               Vidro(
                 child: Column(

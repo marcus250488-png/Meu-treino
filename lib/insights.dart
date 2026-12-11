@@ -8,6 +8,7 @@ import 'desempenho.dart' show Periodo, calcular, dataSessao;
 import 'extras.dart' show fmtNum, fmtTempo;
 import 'state.dart';
 import 'telas.dart';
+import 'texto_placar.dart';
 
 DateTime _soDia(DateTime d) => DateTime(d.year, d.month, d.day);
 
@@ -758,10 +759,11 @@ class _CelebracaoRecordeEstado extends State<_CelebracaoRecorde>
                             const Icon(Icons.emoji_events_rounded,
                                 color: Color(0xFFFFD60A), size: 64),
                             const SizedBox(height: 6),
-                            Text('NOVO RECORDE!', style: titulo(32)),
+                            TextoPlacar('NOVO RECORDE!', style: titulo(32), textAlign: TextAlign.center),
                             const SizedBox(height: 2),
-                            Text(
+                            TextoPlacar(
                                 '${widget.nome} • ${fmtNum(widget.carga)} kg',
+                                textAlign: TextAlign.center,
                                 style: const TextStyle(
                                     color: Colors.white70, fontSize: 14)),
                           ],
