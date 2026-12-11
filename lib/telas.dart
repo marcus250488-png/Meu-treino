@@ -26,6 +26,7 @@ import 'compartilhar.dart';
 import 'anatomia.dart';
 import 'dialogos.dart';
 import 'texto_placar.dart';
+import 'icone_app.dart';
 import 'banco.dart';
 import 'insights.dart';
 import 'notificacoes.dart';
@@ -378,15 +379,61 @@ class Vidro extends StatelessWidget {
 }
 
 // ---------- Login ----------
+// Abertura animada (referencia DailyFlutterUI "This Login Form is TOO
+// Smooth"): a logo (imagem do icone do app) aparece no centro, os nomes
+// surgem embaixo em sequencia, depois ela aproxima com zoom e sobe,
+// enquanto o painel de login entra macio por baixo. So aparece deslogado;
+// quem ja esta logado vai direto para o app (ver main.dart).
 class LoginTela extends StatefulWidget {
   const LoginTela({super.key});
   @override
   State<LoginTela> createState() => _LoginEstado();
 }
 
-class _LoginEstado extends State<LoginTela> {
+class _LoginEstado extends State<LoginTela>
+    with SingleTickerProviderStateMixin {
   bool carregando = false;
   String? erro;
+  late final AnimationController _ctl;
+
+  // Linha do tempo (0..1 de 2,8s):
+  // 0,00-0,32 logo surge (fade + escala elastica)
+  // 0,22-0,50 nomes embaixo (fade + subida, em sequencia)
+  // 0,52-0,78 zoom: logo aproxima e sobe para o topo
+  // 0,62-1,00 painel de login sobe com fade; botoes em sequencia
+  late final Animation<double> _logoEntra;
+  late final Animation<double> _nome;
+  late final Animation<double> _frase;
+  late final Animation<double> _zoom;
+  late final Animation<double> _painel;
+  late final Animation<double> _botaoGoogle;
+  late final Animation<double> _botaoPular;
+
+  Animation<double> _trecho(double ini, double fim, Curve curva) =>
+      CurvedAnimation(
+          parent: _ctl,
+          curve: Interval(ini, fim, curve: curva));
+
+  @override
+  void initState() {
+    super.initState();
+    _ctl = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: 2800));
+    _logoEntra = _trecho(0, .32, Curves.elasticOut);
+    _nome = _trecho(.22, .46, Curves.easeOutCubic);
+    _frase = _trecho(.32, .54, Curves.easeOutCubic);
+    _zoom = _trecho(.52, .80, Curves.easeInOutCubic);
+    _painel = _trecho(.62, .92, Curves.easeOutCubic);
+    _botaoGoogle = _trecho(.74, .96, Curves.easeOutCubic);
+    _botaoPular = _trecho(.82, 1, Curves.easeOutCubic);
+    _ctl.forward();
+  }
+
+  @override
+  void dispose() {
+    _ctl.dispose();
+    super.dispose();
+  }
 
   Future<void> _entrar() async {
     setState(() {
@@ -401,60 +448,180 @@ class _LoginEstado extends State<LoginTela> {
     });
   }
 
+  Widget _sobe(Animation<double> a, Widget filho, {double dist = 18}) =>
+      AnimatedBuilder(
+        animation: a,
+        builder: (_, __) => Opacity(
+          opacity: a.value.clamp(0, 1),
+          child: Transform.translate(
+              offset: Offset(0, dist * (1 - a.value)), child: filho),
+        ),
+      );
+
   @override
   Widget build(BuildContext context) {
+    final altura = MediaQuery.of(context).size.height;
     return Scaffold(
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(28),
-          child: Column(
-            children: [
-              const Spacer(),
-              Container(
-                width: 110,
-                height: 110,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(color: kAzul, width: 4),
+        child: AnimatedBuilder(
+          animation: _ctl,
+          builder: (context, _) {
+            final zoom = _zoom.value;
+            // Hero comeca no centro e sobe/aproxima; painel entra depois.
+            final heroY = altura * (.30 - .20 * zoom);
+            final logoEscala =
+                (0.55 + 0.45 * _logoEntra.value) * (1 + .18 * zoom);
+            return Stack(
+              children: [
+                Positioned(
+                  top: heroY,
+                  left: 28,
+                  right: 28,
+                  child: Column(
+                    children: [
+                      Opacity(
+                        opacity: _logoEntra.value.clamp(0, 1),
+                        child: Transform.scale(
+                          scale: logoEscala,
+                          child: Container(
+                            width: 150,
+                            height: 150,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(36),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: kAzul.withOpacity(.45),
+                                  blurRadius: 42,
+                                  spreadRadius: 2,
+                                ),
+                              ],
+                            ),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(36),
+                              child: Image.memory(iconeAppBytes,
+                                  fit: BoxFit.cover),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 26),
+                      _sobe(
+                          _nome,
+                          TextoPlacar('Meu treino',
+                              style: titulo(46).copyWith(letterSpacing: -1),
+                              umaLinha: true)),
+                      const SizedBox(height: 6),
+                      _sobe(
+                          _frase,
+                          const Text(
+                            'Seu treino, sua evolução, todo dia.',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(color: kMudo, fontSize: 15),
+                          )),
+                    ],
+                  ),
                 ),
-                child: const Icon(Icons.fitness_center, size: 52),
-              ),
-              const SizedBox(height: 24),
-              TextoPlacar('Meu treino', style: titulo(46).copyWith(letterSpacing: -1), umaLinha: true),
-              const SizedBox(height: 8),
-              const Text(
-                'Entre com sua conta Google. Seus treinos e registros ficam salvos na nuvem, separados por conta.',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: kMudo),
-              ),
-              const Spacer(),
-              if (erro != null)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: Text(erro!,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(color: Colors.redAccent)),
+                Positioned(
+                  left: 24,
+                  right: 24,
+                  bottom: 28,
+                  child: _sobe(
+                    _painel,
+                    Container(
+                      padding: const EdgeInsets.fromLTRB(22, 24, 22, 14),
+                      decoration: BoxDecoration(
+                        color: branco(.055),
+                        borderRadius: BorderRadius.circular(30),
+                        border: Border.all(color: branco(.12)),
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Text(
+                            'Entre com sua conta Google. Seus treinos e registros ficam salvos na nuvem, separados por conta.',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(color: kMudo),
+                          ),
+                          const SizedBox(height: 18),
+                          if (erro != null)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 12),
+                              child: Text(erro!,
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                      color: Colors.redAccent)),
+                            ),
+                          _sobe(
+                            _botaoGoogle,
+                            _BotaoEscala(
+                              onTap: carregando ? null : _entrar,
+                              child: FilledButton.icon(
+                                style: estiloPrimario,
+                                onPressed: carregando ? null : _entrar,
+                                icon: carregando
+                                    ? const SizedBox(
+                                        width: 20,
+                                        height: 20,
+                                        child: CircularProgressIndicator(
+                                            strokeWidth: 2))
+                                    : const Icon(Icons.login),
+                                label: const Text('Entrar com Google'),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          _sobe(
+                            _botaoPular,
+                            _BotaoEscala(
+                              onTap: carregando ? null : app.pularLogin,
+                              child: TextButton(
+                                onPressed:
+                                    carregando ? null : app.pularLogin,
+                                child: const Text('Continuar sem conta',
+                                    style: TextStyle(
+                                        color: kMudo, fontSize: 16)),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    dist: 46,
+                  ),
                 ),
-              FilledButton.icon(
-                style: estiloPrimario,
-                onPressed: carregando ? null : _entrar,
-                icon: carregando
-                    ? const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2))
-                    : const Icon(Icons.login),
-                label: const Text('Entrar com Google'),
-              ),
-              const SizedBox(height: 8),
-              TextButton(
-                onPressed: carregando ? null : app.pularLogin,
-                child: const Text('Agora não',
-                    style: TextStyle(color: kMudo, fontSize: 16)),
-              ),
-            ],
-          ),
+              ],
+            );
+          },
         ),
+      ),
+    );
+  }
+}
+
+/// Micro-interacao: botao encolhe um tiquinho ao tocar e volta com mola.
+class _BotaoEscala extends StatefulWidget {
+  final Widget child;
+  final VoidCallback? onTap;
+  const _BotaoEscala({required this.child, this.onTap});
+  @override
+  State<_BotaoEscala> createState() => _BotaoEscalaEstado();
+}
+
+class _BotaoEscalaEstado extends State<_BotaoEscala> {
+  bool _pressionado = false;
+  @override
+  Widget build(BuildContext context) {
+    return Listener(
+      onPointerDown: widget.onTap == null
+          ? null
+          : (_) => setState(() => _pressionado = true),
+      onPointerUp: (_) => setState(() => _pressionado = false),
+      onPointerCancel: (_) => setState(() => _pressionado = false),
+      child: AnimatedScale(
+        scale: _pressionado ? .965 : 1,
+        duration: const Duration(milliseconds: 160),
+        curve: Curves.easeOutBack,
+        child: widget.child,
       ),
     );
   }
