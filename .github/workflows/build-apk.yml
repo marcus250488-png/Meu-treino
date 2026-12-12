@@ -39,12 +39,6 @@ jobs:
           fi
           echo "$KEYSTORE_BASE64" | base64 -d > android/app/meutreino.jks
 
-      - name: Analisar código
-        run: flutter analyze --no-fatal-infos --no-fatal-warnings
-
-      - name: Testes
-        run: flutter test
-
       # Os vídeos locais são versionados como .b64 (o push não leva binário):
       # decodifica cada assets/videos/<id>.mp4.b64 para <id>.mp4 antes do build.
       - name: Decodificar vídeos locais (.b64 → .mp4)
@@ -59,6 +53,12 @@ jobs:
                   f.write(dados)
               print(f'{caminho} -> {destino} ({len(dados)} bytes)')
           PY
+
+      - name: Analisar código
+      run: flutter analyze --no-fatal-infos --no-fatal-warnings
+
+    - name: Testes
+    run: flutter test
 
       - name: Build release APK
         env:
