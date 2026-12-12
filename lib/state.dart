@@ -14,7 +14,9 @@ import 'firebase_config.dart';
 import 'nutri_modelo.dart';
 import 'nivel.dart';
 import 'prontidao.dart';
+import 'carga_util.dart';
 import 'sync_util.dart';
+export 'carga_util.dart';
 export 'sync_util.dart';
 
 String norm(String s) {
@@ -235,14 +237,7 @@ class Avaliacao {
 }
 
 /// Média de repetições de textos como "12" ou "8-12".
-double repsMedio(String r) {
-  final n = RegExp(r'\d+')
-      .allMatches(r)
-      .map((m) => int.parse(m.group(0)!))
-      .toList();
-  if (n.isEmpty) return 0;
-  return n.reduce((a, b) => a + b) / n.length;
-}
+double repsMedio(String r) => repsMedioCalc(r);
 
 // ---------- Correspondência com a biblioteca ----------
 const _stop = {'na', 'no', 'de', 'da', 'do', 'com', 'e', 'a', 'o', 'em', 'para'};
@@ -2606,42 +2601,16 @@ class AppState extends ChangeNotifier {
   /// cada série quando salvas; senão, a média do campo de reps. Séries
   /// do método crescente (3-4-5-6-7) não entram, porque usam carga leve.
   /// null = sem carga registrada.
-  double? umRM(String nome) {
-    double? melhor;
-    for (final s in sessoes) {
-      for (final m in s.detalhes ?? const <Map<String, dynamic>>[]) {
-        if (m['nome'] != nome) continue;
-        if (m['cresc'] == true) continue;
-        final cargas = _cargasDe(m);
-        if (cargas.isEmpty) continue;
-        final repsSerie = '${m['reps'] ?? ''}'
-            .split('/')
-            .map((t) => int.tryParse(t.trim()) ?? 0)
-            .toList();
-        for (var i = 0; i < cargas.length; i++) {
-          final c = cargas[i];
-          if (c <= 0) continue;
-          final reps = i < repsSerie.length && repsSerie[i] > 0
-              ? repsSerie[i].toDouble()
-              : repsMedio('${m['reps'] ?? ''}');
-          if (reps <= 0) continue;
-          final v = c * (1 + reps / 30);
-          if (melhor == null || v > melhor) melhor = v;
-        }
-      }
-    }
-    return melhor;
-  }
+  double? umRM(String nome) => umRMDeDetalhes([
+        for (final s in sessoes)
+          for (final m in s.detalhes ?? const <Map<String, dynamic>>[])
+            if (m['nome'] == nome) DetalheSessao.fromJson(m),
+      ]);
 
   /// Carga sugerida para a próxima sessão a partir do 1RM estimado
   /// (75% do 1RM, arredondada para o passo disponível: 2,5 kg a partir
   /// de 20 kg, 1 kg abaixo disso). null = sem 1RM estimado.
-  double? cargaSugerida1RM(String nome) {
-    final rm = umRM(nome);
-    if (rm == null || rm <= 0) return null;
-    final passo = rm >= 20 ? 2.5 : 1.0;
-    return ((rm * 0.75) / passo).round() * passo;
-  }
+  double? cargaSugerida1RM(String nome) => cargaSugeridaDe1RM(umRM(nome));
 
   /// Check-in de prontidão de hoje (null = ainda não feito).
   ProntidaoCheckin? prontidaoHoje() {
