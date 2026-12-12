@@ -35,6 +35,7 @@ class _AberturaEstado extends State<Abertura> {
   Timer? _fim;
   bool _saindo = false;
   bool _carregando = false;
+  bool _relogioLigado = false;
   String? _erro;
 
   @override
@@ -58,6 +59,7 @@ class _AberturaEstado extends State<Abertura> {
           onPageFinished: (_) {
             _esconderExtras();
             _ligarBotoes();
+            _ligarRelogio();
           },
           // Nada de navegar pra fora: a abertura e so local.
           onNavigationRequest: (req) => req.url.startsWith('file://') ||
@@ -71,17 +73,23 @@ class _AberturaEstado extends State<Abertura> {
           ? 'assets/abertura_logado.html'
           : 'assets/abertura_login.html');
 
-    if (widget.logado) {
-      // HTML logado roda render(t*1.35): o flash termina e a tela
-      // inicial entra por volta de 5,6-6,2s reais. A WebView esmaece
-      // sobre a home nesse trecho e sai de cena em seguida.
-      _fim = Timer(const Duration(milliseconds: 5550), () {
-        if (mounted) setState(() => _saindo = true);
-      });
-      Timer(const Duration(milliseconds: 6200), () {
-        widget.aoTerminar?.call();
-      });
-    }
+  }
+
+  /// O relogio da abertura so comeca quando a pagina carregou e a
+  /// animacao do HTML esta rodando — nunca antes, senao a abertura
+  /// "sai rapido" e a home aparece primeiro.
+  void _ligarRelogio() {
+    if (!widget.logado || _relogioLigado) return;
+    _relogioLigado = true;
+    // HTML logado roda render(t*1.35): o flash termina e a tela
+    // inicial entra por volta de 5,6-6,2s reais. A WebView esmaece
+    // sobre a home nesse trecho e sai de cena em seguida.
+    _fim = Timer(const Duration(milliseconds: 5550), () {
+      if (mounted) setState(() => _saindo = true);
+    });
+    Timer(const Duration(milliseconds: 6200), () {
+      widget.aoTerminar?.call();
+    });
   }
 
   @override
@@ -177,7 +185,10 @@ class _AberturaEstado extends State<Abertura> {
       color: const Color(0xFF04060B),
       child: Stack(
         children: [
-          if (widget.logado && widget.destino != null)
+          // A home so monta no esmaecimento final: antes disso a
+          // abertura e a primeira e unica tela (WebView transparente
+          // enquanto carrega nao pode deixar a home aparecer).
+          if (widget.logado && widget.destino != null && _saindo)
             Positioned.fill(child: widget.destino!),
           Positioned.fill(
             child: AnimatedOpacity(
