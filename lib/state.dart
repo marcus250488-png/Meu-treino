@@ -641,6 +641,63 @@ class AppState extends ChangeNotifier {
   String _pre = ''; // prefixo local por conta
   String _k(String k) => '$_pre$k';
 
+  // ---------- Banco local (SQLite) com cópia no SharedPreferences ----------
+  /// Conta dona dos dados atuais, derivada do prefixo ('' = sem login).
+  String get _contaBanco =>
+      (_pre.startsWith('u_') && _pre.endsWith('_') && _pre.length > 3)
+          ? _pre.substring(2, _pre.length - 1)
+          : '';
+
+  /// Lê um dado: banco primeiro; se ele não abriu ou não tem a chave,
+  /// cai para o SharedPreferences (cópia de segurança).
+  Object? _ler(String chave) =>
+      (_banco.pronto && _banco.tem(_contaBanco, chave))
+          ? _banco.ler(_contaBanco, chave)
+          : _p.get(_k(chave));
+
+  String? _lerTexto(String chave) {
+    final v = _ler(chave);
+    return v is String ? v : null;
+  }
+
+  int? _lerInt(String chave) {
+    final v = _ler(chave);
+    return v is num ? v.toInt() : null;
+  }
+
+  double? _lerDouble(String chave) {
+    final v = _ler(chave);
+    return v is num ? v.toDouble() : null;
+  }
+
+  List<String>? _lerLista(String chave) {
+    final v = _ler(chave);
+    return v is List ? v.map((e) => '$e').toList() : null;
+  }
+
+  /// Grava um dado no banco E no SharedPreferences (escrita dupla: o
+  /// prefs continua sendo a cópia de segurança sempre atualizada).
+  /// Banco primeiro: se o app fechar no meio, a leitura (que prefere o
+  /// banco) enxerga o valor mais novo.
+  Future<void> _gravar(String chave, Object? valor) async {
+    await _banco.gravar(_contaBanco, chave, valor);
+    if (valor == null) {
+      await _p.remove(_k(chave));
+    } else if (valor is String) {
+      await _p.setString(_k(chave), valor);
+    } else if (valor is int) {
+      await _p.setInt(_k(chave), valor);
+    } else if (valor is double) {
+      await _p.setDouble(_k(chave), valor);
+    } else if (valor is bool) {
+      await _p.setBool(_k(chave), valor);
+    } else if (valor is List) {
+      await _p.setStringList(_k(chave), valor.map((e) => '$e').toList());
+    }
+  }
+
+  Future<void> _apagar(String chave) => _gravar(chave, null);
+
   bool get logado => email != null;
   String get primeiroNome =>
       (nome == null || nome!.trim().isEmpty) ? '' : nome!.trim().split(' ').first;
@@ -770,6 +827,7 @@ class AppState extends ChangeNotifier {
     for (final k in _p.getKeys().toList()) {
       if (prefixo.isNotEmpty && k.startsWith(prefixo)) await _p.remove(k);
     }
+    await _banco.apagarConta(u ?? '');
     _guardarConta(null);
     uid = null;
     await _p.remove('g_uid');
@@ -840,7 +898,7 @@ class AppState extends ChangeNotifier {
     aquecimento = _p.getBool(_k('aquecimento')) ?? false;
     avisoBanco = _p.getBool(_k('aviso_banco')) ?? true;
     if (_inicioAjustado && inicioPlano != null) {
-      await _p.setString(_k('inicio_plano'), inicioPlano!.toIso8601String());
+      await _gravar('inicio_plano', inicioPlano!.toIso8601String());
       _inicioAjustado = false;
     }
     unawaited(iniciarPassos());
@@ -857,31 +915,31 @@ class AppState extends ChangeNotifier {
 
   // ---------- Leitura/gravação local (por conta) ----------
   Map<String, dynamic> _lerLocal() => {
-        'plano': _p.getString(_k('plano')),
-        'custom': _p.getString(_k('custom')),
-        'feitos': _p.getStringList(_k('feitos')),
-        'inicio_plano': _p.getString(_k('inicio_plano')),
-        'descanso': _p.getInt(_k('descanso')),
-        'meta_agua': _p.getInt(_k('meta_agua')),
-        'meta_peso': _p.getDouble(_k('meta_peso')),
-        'sessoes': _p.getString(_k('sessoes')),
-        'sono': _p.getString(_k('sono')),
-        'prontidao': _p.getString(_k('prontidao')),
-        'avaliacoes': _p.getString(_k('avaliacoes')),
-        'agua': _p.getString(_k('agua')),
-        'obs': _p.getString(_k('obs')),
-        'cargas': _p.getString(_k('cargas')),
-        'ex_over': _p.getString(_k('ex_over')),
-        'alim_over': _p.getString(_k('alim_over')),
-        'alim_custom': _p.getString(_k('alim_custom')),
-        'perfil': _p.getString(_k('perfil')),
-        'diario': _p.getString(_k('diario')),
-        'cardapio': _p.getString(_k('cardapio')),
-        'refeicoes_concluidas': _p.getString(_k('refeicoes_concluidas')),
-        'passos': _p.getString(_k('passos')),
-        'passos_meta': _p.getInt(_k('passos_meta')),
-        'xp': _p.getString(_k('xp')),
-        'ajustes': _p.getString(_k('ajustes')),
+        'plano': _lerTexto('plano'),
+        'custom': _lerTexto('custom'),
+        'feitos': _lerLista('feitos'),
+        'inicio_plano': _lerTexto('inicio_plano'),
+        'descanso': _lerInt('descanso'),
+        'meta_agua': _lerInt('meta_agua'),
+        'meta_peso': _lerDouble('meta_peso'),
+        'sessoes': _lerTexto('sessoes'),
+        'sono': _lerTexto('sono'),
+        'prontidao': _lerTexto('prontidao'),
+        'avaliacoes': _lerTexto('avaliacoes'),
+        'agua': _lerTexto('agua'),
+        'obs': _lerTexto('obs'),
+        'cargas': _lerTexto('cargas'),
+        'ex_over': _lerTexto('ex_over'),
+        'alim_over': _lerTexto('alim_over'),
+        'alim_custom': _lerTexto('alim_custom'),
+        'perfil': _lerTexto('perfil'),
+        'diario': _lerTexto('diario'),
+        'cardapio': _lerTexto('cardapio'),
+        'refeicoes_concluidas': _lerTexto('refeicoes_concluidas'),
+        'passos': _lerTexto('passos'),
+        'passos_meta': _lerInt('passos_meta'),
+        'xp': _lerTexto('xp'),
+        'ajustes': _lerTexto('ajustes'),
       };
 
   Map<String, dynamic> _empacotar() => {
@@ -989,44 +1047,44 @@ class AppState extends ChangeNotifier {
 
   void _carregarLocal() {
     _aplicar(_lerLocal());
-    semanasPlano = _p.getInt(_k('semanas_plano')) ?? 5;
-    _nivelSalvo = _p.getInt(_k('nivel_treino')) ?? -1;
+    semanasPlano = _lerInt('semanas_plano') ?? 5;
+    _nivelSalvo = _lerInt('nivel_treino') ?? -1;
   }
 
   Future<void> _salvarTudoLocal() async {
     final m = _empacotar();
-    await _p.setString(_k('plano'), m['plano'] as String);
-    await _p.setString(_k('custom'), m['custom'] as String);
-    await _p.setStringList(_k('feitos'), feitos.toList());
+    await _gravar('plano', m['plano'] as String);
+    await _gravar('custom', m['custom'] as String);
+    await _gravar('feitos', feitos.toList());
     if (inicioPlano != null) {
-      await _p.setString(_k('inicio_plano'), inicioPlano!.toIso8601String());
+      await _gravar('inicio_plano', inicioPlano!.toIso8601String());
     } else {
-      await _p.remove(_k('inicio_plano'));
+      await _apagar('inicio_plano');
     }
-    await _p.setInt(_k('descanso'), descanso);
-    await _p.setInt(_k('meta_agua'), metaAgua);
+    await _gravar('descanso', descanso);
+    await _gravar('meta_agua', metaAgua);
     if (metaPeso != null) {
-      await _p.setDouble(_k('meta_peso'), metaPeso!);
+      await _gravar('meta_peso', metaPeso!);
     } else {
-      await _p.remove(_k('meta_peso'));
+      await _apagar('meta_peso');
     }
-    await _p.setString(_k('sessoes'), m['sessoes'] as String);
-    await _p.setString(_k('sono'), m['sono'] as String);
-    await _p.setString(_k('avaliacoes'), m['avaliacoes'] as String);
-    await _p.setString(_k('agua'), m['agua'] as String);
-    await _p.setString(_k('obs'), m['obs'] as String);
-    await _p.setString(_k('cargas'), m['cargas'] as String);
-    await _p.setString(_k('ex_over'), m['ex_over'] as String);
-    await _p.setString(_k('alim_over'), m['alim_over'] as String);
-    await _p.setString(_k('alim_custom'), m['alim_custom'] as String);
-    await _p.setString(_k('perfil'), m['perfil'] as String);
-    await _p.setString(_k('diario'), m['diario'] as String);
-    await _p.setString(_k('cardapio'), m['cardapio'] as String);
-    await _p.setString(_k('refeicoes_concluidas'), m['refeicoes_concluidas'] as String);
-    await _p.setString(_k('passos'), m['passos'] as String);
-    await _p.setInt(_k('passos_meta'), metaPassos);
-    await _p.setString(_k('xp'), m['xp'] as String);
-    await _p.setString(_k('ajustes'), m['ajustes'] as String);
+    await _gravar('sessoes', m['sessoes'] as String);
+    await _gravar('sono', m['sono'] as String);
+    await _gravar('avaliacoes', m['avaliacoes'] as String);
+    await _gravar('agua', m['agua'] as String);
+    await _gravar('obs', m['obs'] as String);
+    await _gravar('cargas', m['cargas'] as String);
+    await _gravar('ex_over', m['ex_over'] as String);
+    await _gravar('alim_over', m['alim_over'] as String);
+    await _gravar('alim_custom', m['alim_custom'] as String);
+    await _gravar('perfil', m['perfil'] as String);
+    await _gravar('diario', m['diario'] as String);
+    await _gravar('cardapio', m['cardapio'] as String);
+    await _gravar('refeicoes_concluidas', m['refeicoes_concluidas'] as String);
+    await _gravar('passos', m['passos'] as String);
+    await _gravar('passos_meta', metaPassos);
+    await _gravar('xp', m['xp'] as String);
+    await _gravar('ajustes', m['ajustes'] as String);
   }
 
   // ---------- Nuvem ----------
@@ -1046,8 +1104,8 @@ class AppState extends ChangeNotifier {
           'Seus dados passaram do limite de 1 MB da nuvem. Exporte um backup.');
     }
     await _doc(u).set({'z': z, 'v': 3, 'atualizado_em': m['atualizado_em']});
-    await _p.setString(_k('sync_imp'), impressaoDados(m));
-    await _p.setString(_k('sync_ts'), '${m['atualizado_em']}');
+    await _gravar('sync_imp', impressaoDados(m));
+    await _gravar('sync_ts', '${m['atualizado_em']}');
   }
 
   void _enviar() {
@@ -1076,7 +1134,7 @@ class AppState extends ChangeNotifier {
   /// Existem alterações no aparelho que ainda não foram para a nuvem?
   bool get temPendenteNuvem {
     if (uid == null) return false;
-    final imp = _p.getString(_k('sync_imp'));
+    final imp = _lerTexto('sync_imp');
     return imp == null || imp != impressaoDados(_empacotar());
   }
 
@@ -1141,8 +1199,8 @@ class AppState extends ChangeNotifier {
       // Alterações feitas no aparelho (ex.: sem internet) que ainda não
       // foram para a nuvem. Se a nuvem não mudou desde o último envio,
       // o aparelho é a versão mais nova e não pode ser sobrescrito.
-      final impSalva = _p.getString(_k('sync_imp'));
-      final tsSalvo = _p.getString(_k('sync_ts'));
+      final impSalva = _lerTexto('sync_imp');
+      final tsSalvo = _lerTexto('sync_ts');
       final tsNuvem = d == null ? null : d['atualizado_em'];
       final pendenteLocal =
           impSalva != null && impSalva != impressaoDados(_empacotar());
@@ -1211,6 +1269,7 @@ class AppState extends ChangeNotifier {
     for (final k in chaves) {
       await _p.remove(k);
     }
+    await _banco.apagarConta('');
   }
 
   // ---------- Restaurar dados exportados ----------
@@ -1327,7 +1386,7 @@ class AppState extends ChangeNotifier {
         }
       }
     }
-    await _p.setString(_k('ex_over'), jsonEncode(exOver));
+    await _gravar('ex_over', jsonEncode(exOver));
     await atualizarPlano();
   }
 
@@ -1347,7 +1406,7 @@ class AppState extends ChangeNotifier {
         }
       }
     }
-    await _p.setString(_k('ex_over'), jsonEncode(exOver));
+    await _gravar('ex_over', jsonEncode(exOver));
     await atualizarPlano();
   }
 
@@ -1358,7 +1417,7 @@ class AppState extends ChangeNotifier {
     if (!e.custom) {
       // Exercício da biblioteca padrão: fica guardado como "oculto" junto das edições.
       exOver[id] = {...e.toJson(), 'oculto': true};
-      await _p.setString(_k('ex_over'), jsonEncode(exOver));
+      await _gravar('ex_over', jsonEncode(exOver));
     }
     lib.removeWhere((x) => x.id == id);
     await atualizarPlano();
@@ -1486,9 +1545,9 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> _salvarNutri() async {
-    await _p.setString(_k('diario'), jsonEncode(diario));
-    await _p.setString(_k('cardapio'), jsonEncode(cardapio));
-    await _p.setString(_k('refeicoes_concluidas'), jsonEncode(refeicoesConcluidas));
+    await _gravar('diario', jsonEncode(diario));
+    await _gravar('cardapio', jsonEncode(cardapio));
+    await _gravar('refeicoes_concluidas', jsonEncode(refeicoesConcluidas));
     notifyListeners();
   }
 
@@ -1607,11 +1666,10 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> _salvarAlimentos() async {
-    await _p.setString(
-        _k('alim_custom'),
+    await _gravar('alim_custom',
         jsonEncode(
             alimentos.where((a) => a.custom).map((a) => a.toJson()).toList()));
-    await _p.setString(_k('alim_over'), jsonEncode(alimOver));
+    await _gravar('alim_over', jsonEncode(alimOver));
     notifyListeners();
   }
 
@@ -1643,7 +1701,7 @@ class AppState extends ChangeNotifier {
 
   Future<void> salvarPerfil(Map<String, dynamic> p) async {
     perfil = p;
-    await _p.setString(_k('perfil'), jsonEncode(perfil));
+    await _gravar('perfil', jsonEncode(perfil));
     notifyListeners();
   }
 
@@ -1731,7 +1789,7 @@ class AppState extends ChangeNotifier {
   Future<void> definirInicioPlano(DateTime d) async {
     final dia = DateTime(d.year, d.month, d.day);
     inicioPlano = dia.subtract(Duration(days: dia.weekday - 1));
-    await _p.setString(_k('inicio_plano'), inicioPlano!.toIso8601String());
+    await _gravar('inicio_plano', inicioPlano!.toIso8601String());
     notifyListeners();
   }
 
@@ -1788,13 +1846,13 @@ class AppState extends ChangeNotifier {
 
   Future<void> _salvarPassos() async {
     if (_ultimoTotal != null) await _p.setInt('passos_last', _ultimoTotal!);
-    await _p.setString(_k('passos'), jsonEncode(passos));
+    await _gravar('passos', jsonEncode(passos));
     _agendarEnvio();
   }
 
   Future<void> setMetaPassos(int v) async {
     metaPassos = v;
-    await _p.setInt(_k('passos_meta'), v);
+    await _gravar('passos_meta', v);
     notifyListeners();
   }
 
@@ -1835,7 +1893,7 @@ class AppState extends ChangeNotifier {
       final d = dataDaChave(k);
       return d != null && d.isBefore(lim);
     });
-    await _p.setString(_k('ajustes'), jsonEncode(ajustes));
+    await _gravar('ajustes', jsonEncode(ajustes));
   }
 
   /// "Não fui treinar": o dia vira descanso e o treino dele vai para o dia
@@ -1909,7 +1967,7 @@ class AppState extends ChangeNotifier {
     return plano.first;
   }
 
-  Future<void> _salvarCustom() => _p.setString(_k('custom'),
+  Future<void> _salvarCustom() => _gravar('custom',
       jsonEncode(lib.where((e) => e.custom).map((e) => e.toJson()).toList()));
 
   Future<void> addCustom(String nome, String grupo) async {
@@ -1928,7 +1986,7 @@ class AppState extends ChangeNotifier {
       final agora = DateTime.now();
       inicioPlano = DateTime(agora.year, agora.month, agora.day)
           .subtract(Duration(days: agora.weekday - 1));
-      await _p.setString(_k('inicio_plano'), inicioPlano!.toIso8601String());
+      await _gravar('inicio_plano', inicioPlano!.toIso8601String());
     }
   }
 
@@ -1954,8 +2012,7 @@ class AppState extends ChangeNotifier {
       }
     }
     await _salvarCustom();
-    await _p.setString(
-        _k('plano'), jsonEncode(plano.map((d) => d.toJson()).toList()));
+    await _gravar('plano', jsonEncode(plano.map((d) => d.toJson()).toList()));
     notifyListeners();
   }
 
@@ -1972,8 +2029,7 @@ class AppState extends ChangeNotifier {
   /// Exclui um treino do histórico (ex.: treino de teste).
   Future<void> excluirSessao(Sessao s) async {
     sessoes.removeWhere((x) => x.data == s.data);
-    await _p.setString(
-        _k('sessoes'), jsonEncode(sessoes.map((e) => e.toJson()).toList()));
+    await _gravar('sessoes', jsonEncode(sessoes.map((e) => e.toJson()).toList()));
     // Se não sobrou nenhum treino completo do plano nesse dia, desmarca o dia.
     final dt = DateTime.tryParse(s.data);
     if (dt != null && s.completo && !s.livre) {
@@ -1984,7 +2040,7 @@ class AppState extends ChangeNotifier {
       });
       if (!aindaTem) {
         feitos.remove(k);
-        await _p.setStringList(_k('feitos'), feitos.toList());
+        await _gravar('feitos', feitos.toList());
       }
     }
     if (dt != null) await _xpRevisarDia(dt);
@@ -2039,11 +2095,10 @@ class AppState extends ChangeNotifier {
           .map((v) => (v as num).toDouble()).toList();
       if (achado.ex != null && achado.score >= .6 && cs.isNotEmpty) {
         cargas[achado.ex!.id] = cs.last.toString();
-        await _p.setString(_k('cargas'), jsonEncode(cargas));
+        await _gravar('cargas', jsonEncode(cargas));
       }
     }
-    await _p.setString(
-        _k('sessoes'), jsonEncode(sessoes.map((e) => e.toJson()).toList()));
+    await _gravar('sessoes', jsonEncode(sessoes.map((e) => e.toJson()).toList()));
     // notifyListeners agenda a sincronização com o Firestore e atualiza
     // histórico, comparativos, gráficos e sugestões derivados das sessões.
     notifyListeners();
@@ -2067,8 +2122,7 @@ class AppState extends ChangeNotifier {
       modalidade: a.modalidade, km: a.km, kcal: a.kcal, fc: a.fc,
       detalhes: a.detalhes,
     );
-    await _p.setString(
-        _k('sessoes'), jsonEncode(sessoes.map((e) => e.toJson()).toList()));
+    await _gravar('sessoes', jsonEncode(sessoes.map((e) => e.toJson()).toList()));
     notifyListeners();
   }
 
@@ -2095,7 +2149,7 @@ class AppState extends ChangeNotifier {
 
   Future<void> concluirDia(DateTime d) async {
     feitos.add(chaveData(d));
-    await _p.setStringList(_k('feitos'), feitos.toList());
+    await _gravar('feitos', feitos.toList());
     notifyListeners();
   }
 
@@ -2105,26 +2159,25 @@ class AppState extends ChangeNotifier {
     } else {
       obs[id] = v;
     }
-    await _p.setString(_k('obs'), jsonEncode(obs));
+    await _gravar('obs', jsonEncode(obs));
     _agendarEnvio();
   }
 
   Future<void> setDescanso(int s) async {
     descanso = s;
-    await _p.setInt(_k('descanso'), s);
+    await _gravar('descanso', s);
     notifyListeners();
   }
 
-  Future<void> salvarSono(Map<String, dynamic> r) async { final k = r['data'] as String; sono.removeWhere((e) => e['data'] == k); sono.add(Map<String,dynamic>.from(r)); await _p.setString(_k('sono'), jsonEncode(sono)); notifyListeners(); }
-  Future<void> excluirSono(String k) async { sono.removeWhere((e) => e['data'] == k); await _p.setString(_k('sono'), jsonEncode(sono)); notifyListeners(); }
+  Future<void> salvarSono(Map<String, dynamic> r) async { final k = r['data'] as String; sono.removeWhere((e) => e['data'] == k); sono.add(Map<String,dynamic>.from(r)); await _gravar('sono', jsonEncode(sono)); notifyListeners(); }
+  Future<void> excluirSono(String k) async { sono.removeWhere((e) => e['data'] == k); await _gravar('sono', jsonEncode(sono)); notifyListeners(); }
 
   Future<void> addSessao(Sessao s) async {
     final nivelAntes = nivelTreino.index;
     sessoes.add(s);
 
     // Primeiro garante o histórico no aparelho.
-    await _p.setString(
-        _k('sessoes'), jsonEncode(sessoes.map((e) => e.toJson()).toList()));
+    await _gravar('sessoes', jsonEncode(sessoes.map((e) => e.toJson()).toList()));
     if (s.completo) await _xpDaSessao(s);
     await _verificarNivelTreino(nivelAntes);
 
@@ -2239,7 +2292,7 @@ class AppState extends ChangeNotifier {
     final agora = progressoNivel.nivel.index;
     if (agora > _nivelSalvo) {
       _nivelSalvo = agora;
-      await _p.setInt(_k('nivel_treino'), agora);
+      await _gravar('nivel_treino', agora);
     }
     if (agora > antes) {
       final n = NivelTreino.values[agora];
@@ -2252,13 +2305,13 @@ class AppState extends ChangeNotifier {
 
   Future<void> setSemanasPlano(int n) async {
     semanasPlano = n.clamp(1, 52).toInt();
-    await _p.setInt(_k('semanas_plano'), semanasPlano);
+    await _gravar('semanas_plano', semanasPlano);
     notifyListeners();
   }
 
   Future<void> addAvaliacao(Map<String, double> v) async {
     avaliacoes.add(Avaliacao(data: DateTime.now().toIso8601String(), v: v));
-    await _p.setString(_k('avaliacoes'),
+    await _gravar('avaliacoes',
         jsonEncode(avaliacoes.map((e) => e.toJson()).toList()));
     if (v['peso'] != null) {
       _xpAdd('peso:${chaveData(DateTime.now())}', 'peso', 'Peso atualizado',
@@ -2270,13 +2323,13 @@ class AppState extends ChangeNotifier {
 
   Future<void> setMetaPeso(double v) async {
     metaPeso = v;
-    await _p.setDouble(_k('meta_peso'), v);
+    await _gravar('meta_peso', v);
     notifyListeners();
   }
 
   Future<void> setMetaAgua(int ml) async {
     metaAgua = ml;
-    await _p.setInt(_k('meta_agua'), ml);
+    await _gravar('meta_agua', ml);
     notifyListeners();
   }
 
@@ -2284,7 +2337,7 @@ class AppState extends ChangeNotifier {
     final k = chaveData(d);
     final novo = (agua[k] ?? 0) + ml;
     agua[k] = novo < 0 ? 0 : novo;
-    await _p.setString(_k('agua'), jsonEncode(agua));
+    await _gravar('agua', jsonEncode(agua));
     if (ml > 0 && k == chaveData(DateTime.now())) {
       _xpAdd('agua:$k', 'agua', 'Hidratação registrada', kXpAgua);
       await _xpFechar();
@@ -2297,7 +2350,7 @@ class AppState extends ChangeNotifier {
       xpLog.fold<int>(0, (t, e) => t + ((e['xp'] as num?)?.toInt() ?? 0));
 
   Future<void> _salvarXp() async {
-    await _p.setString(_k('xp'), jsonEncode(xpLog));
+    await _gravar('xp', jsonEncode(xpLog));
   }
 
   /// Soma XP uma única vez por [id]. Devolve true se ganhou agora.
@@ -2472,12 +2525,12 @@ class AppState extends ChangeNotifier {
       });
 
   // ---------- Treino em andamento (retomar se o app for fechado) ----------
-  String? lerRunSalvo() => _p.getString(_k('run_salvo'));
+  String? lerRunSalvo() => _lerTexto('run_salvo');
   Future<void> gravarRunSalvo(String? json) async {
     if (json == null) {
-      await _p.remove(_k('run_salvo'));
+      await _apagar('run_salvo');
     } else {
-      await _p.setString(_k('run_salvo'), json);
+      await _gravar('run_salvo', json);
     }
   }
 
@@ -2618,7 +2671,7 @@ class AppState extends ChangeNotifier {
 
   Future<void> salvarProntidao(ProntidaoCheckin c) async {
     prontidao[c.data] = c.toJson();
-    await _p.setString(_k('prontidao'), jsonEncode(prontidao));
+    await _gravar('prontidao', jsonEncode(prontidao));
     notifyListeners();
   }
 
@@ -2703,7 +2756,7 @@ class AppState extends ChangeNotifier {
 
   Future<void> setCarga(String id, String v) async {
     cargas[id] = v;
-    await _p.setString(_k('cargas'), jsonEncode(cargas));
+    await _gravar('cargas', jsonEncode(cargas));
     _agendarEnvio();
   }
 }
