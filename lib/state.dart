@@ -10,6 +10,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show MethodChannel, rootBundle;
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'banco_local.dart';
 import 'firebase_config.dart';
 import 'nutri_modelo.dart';
 import 'nivel.dart';
@@ -623,6 +624,7 @@ class AppState extends ChangeNotifier {
   bool aquecimento = false; // bloco de aquecimento no topo do treino
   bool avisoBanco = true; // avisa para ajustar o banco (exercícios com Banco no equipamento)
   late SharedPreferences _p;
+  final BancoLocal _banco = BancoLocal();
 
   // Passos e academia
   Map<String, int> passos = {};
@@ -810,6 +812,9 @@ class AppState extends ChangeNotifier {
 
   Future<void> init() async {
     _p = await SharedPreferences.getInstance();
+    // Banco local SQLite: abre e migra os dados do SharedPreferences na
+    // primeira vez (sem apagar nada dele). Se falhar, segue só no prefs.
+    await _banco.abrirEMigrar(_p);
     final base =
         jsonDecode(await rootBundle.loadString('assets/exercicios.json'))
             as List;
