@@ -1599,31 +1599,6 @@
     "reps": "12 a 20",
     "descanso": "45 a 60s"
   },
-  "45-degree-bycicle-twisting-crunch-1": {
-    "principal": [
-      "Reto abdominal"
-    ],
-    "secundario": [
-      "Oblíquos",
-      "Iliopsoas (flexores do quadril)"
-    ],
-    "estabilizador": [
-      "Iliopsoas (flexores do quadril)"
-    ],
-    "objetivo": "Trabalhar o abdômen com flexão e rotação do tronco.",
-    "execucao": [
-      "Deite com o tronco inclinado e as mãos atrás da cabeça",
-      "Alterne joelho e cotovelo opostos em movimento de pedalada",
-      "Mantenha o ritmo controlado"
-    ],
-    "dicas": [
-      "Não force o pescoço",
-      "Respire de forma constante"
-    ],
-    "series": "3 a 4",
-    "reps": "12 a 20",
-    "descanso": "45 a 60s"
-  },
   "stretching-all-fours-squad-stretch": {
     "principal": [
       "Adutores"
@@ -1674,82 +1649,6 @@
     "reps": "6 a 10",
     "descanso": "90 a 120s"
   },
-  "band-bent-over-rear-lateral-raise": {
-    "principal": [
-      "Deltoide posterior"
-    ],
-    "secundario": [
-      "Romboides",
-      "Trapézio",
-      "Infraespinhal"
-    ],
-    "estabilizador": [
-      "Manguito rotador"
-    ],
-    "objetivo": "Trabalhar o deltoide posterior com elástico.",
-    "execucao": [
-      "Pise no elástico e incline o tronco à frente",
-      "Abra os braços para os lados na altura dos ombros",
-      "Volte devagar à posição inicial"
-    ],
-    "dicas": [
-      "Mantenha as costas retas",
-      "Cotovelos levemente flexionados"
-    ],
-    "series": "3",
-    "reps": "10 a 15",
-    "descanso": "45 a 60s"
-  },
-  "band-hip-abduction": {
-    "principal": [
-      "Glúteo médio"
-    ],
-    "secundario": [
-      "Glúteo mínimo",
-      "Tensor da fáscia lata"
-    ],
-    "estabilizador": [
-      "Core (abdominais e lombar)"
-    ],
-    "objetivo": "Fortalecer glúteo médio e lateral do quadril.",
-    "execucao": [
-      "Coloque o elástico acima dos joelhos ou tornozelos",
-      "Afaste a perna para o lado sem girar o quadril",
-      "Volte devagar controlando a tensão"
-    ],
-    "dicas": [
-      "Mantenha o tronco firme",
-      "Não incline o corpo para o lado"
-    ],
-    "series": "3",
-    "reps": "10 a 15",
-    "descanso": "45 a 60s"
-  },
-  "band-hip-adduction": {
-    "principal": [
-      "Adutores"
-    ],
-    "secundario": [
-      "Glúteo médio",
-      "Quadríceps"
-    ],
-    "estabilizador": [
-      "Core (abdominais e lombar)"
-    ],
-    "objetivo": "Trabalhar a parte interna das coxas.",
-    "execucao": [
-      "Prenda o elástico em um ponto baixo e no tornozelo",
-      "Leve a perna para dentro cruzando à frente da outra",
-      "Retorne devagar"
-    ],
-    "dicas": [
-      "Mantenha o quadril alinhado",
-      "Faça o movimento sem balançar"
-    ],
-    "series": "3",
-    "reps": "10 a 15",
-    "descanso": "45 a 60s"
-  },
   "band-kneeling-one-arm-pulldown": {
     "principal": [
       "Dorsal (latíssimo do dorso)"
@@ -1775,106 +1674,6 @@
     "reps": "6 a 10",
     "descanso": "90 a 120s"
   },
-  "band-one-arm-forward-raise": {
-    "principal": [
-      "Deltoide anterior"
-    ],
-    "secundario": [
-      "Peitoral maior (porção clavicular)",
-      "Serrátil anterior"
-    ],
-    "estabilizador": [
-      "Manguito rotador"
-    ],
-    "objetivo": "Trabalhar o deltoide anterior.",
-    "execucao": [
-      "Pise no elástico e segure a ponta com uma mão",
-      "Eleve o braço à frente até a altura do ombro",
-      "Desça controlando"
-    ],
-    "dicas": [
-      "Mantenha o cotovelo levemente flexionado",
-      "Não incline o tronco para trás"
-    ],
-    "series": "3",
-    "reps": "10 a 15",
-    "descanso": "45 a 60s"
-  },
-  "band-one-leg-kickback-bent-position": {
-    "principal": [
-      "Glúteo máximo"
-    ],
-    "secundario": [
-      "Posterior de coxa (isquiotibiais)",
-      "Lombar"
-    ],
-    "estabilizador": [
-      "Eretores da espinha (lombar)"
-    ],
-    "objetivo": "Trabalhar o glúteo com extensão da perna.",
-    "execucao": [
-      "Apoie mãos e joelhos e prenda o elástico no pé",
-      "Estenda a perna para trás e para cima",
-      "Volte devagar sem arquear a lombar"
-    ],
-    "dicas": [
-      "Contraia o glúteo no topo",
-      "Mantenha o quadril alinhado"
-    ],
-    "series": "3",
-    "reps": "10 a 15",
-    "descanso": "45 a 60s"
-  },
-  "band-overhead-triceps-extension": {
-    "principal": [
-      "Tríceps"
-    ],
-    "secundario": [
-      "Deltoides",
-      "Core (abdominais)"
-    ],
-    "estabilizador": [
-      "Antebraço"
-    ],
-    "objetivo": "Trabalhar o tríceps acima da cabeça.",
-    "execucao": [
-      "Segure o elástico atrás da cabeça com os cotovelos para cima",
-      "Estenda os braços acima da cabeça",
-      "Volte devagar flexionando os cotovelos"
-    ],
-    "dicas": [
-      "Mantenha os cotovelos fechados",
-      "Não arqueie a lombar"
-    ],
-    "series": "3",
-    "reps": "10 a 15",
-    "descanso": "45 a 60s"
-  },
-  "band-leg-curl": {
-    "principal": [
-      "Posterior de coxa (isquiotibiais)"
-    ],
-    "secundario": [
-      "Gastrocnêmio",
-      "Glúteo máximo"
-    ],
-    "estabilizador": [
-      "Core (abdominais e lombar)"
-    ],
-    "objetivo": "Trabalhar o posterior de coxa.",
-    "execucao": [
-      "Deite de bruços com o elástico preso no tornozelo",
-      "Flexione o joelho levando o calcanhar ao glúteo",
-      "Volte devagar"
-    ],
-    "dicas": [
-      "Mantenha o quadril no chão",
-      "Controle a volta"
-    ],
-    "series": "3",
-    "reps": "10 a 15",
-    "descanso": "45 a 60s"
-  },
   "band-pull-through": {
     "principal": [
       "Glúteo máximo"
@@ -1899,31 +1698,6 @@
     "series": "3 a 4",
     "reps": "6 a 10",
     "descanso": "90 a 120s"
-  },
-  "band-decline-sit-ups": {
-    "principal": [
-      "Reto abdominal"
-    ],
-    "secundario": [
-      "Iliopsoas (flexores do quadril)",
-      "Oblíquos"
-    ],
-    "estabilizador": [
-      "Iliopsoas (flexores do quadril)"
-    ],
-    "objetivo": "Trabalhar o reto abdominal com resistência.",
-    "execucao": [
-      "Deite em declive segurando o elástico junto ao peito",
-      "Suba o tronco contraindo o abdômen",
-      "Desça devagar"
-    ],
-    "dicas": [
-      "Não puxe a cabeça",
-      "Mantenha os pés firmes"
-    ],
-    "series": "3 a 4",
-    "reps": "12 a 20",
-    "descanso": "45 a 60s"
   },
   "band-seated-leg-extension": {
     "principal": [
@@ -2003,157 +1777,6 @@
     "reps": "20 a 30 s cada lado",
     "descanso": "15 a 30s"
   },
-  "band-side-bend": {
-    "principal": [
-      "Oblíquos"
-    ],
-    "secundario": [
-      "Reto abdominal",
-      "Eretores da espinha (lombar)"
-    ],
-    "estabilizador": [
-      "Iliopsoas (flexores do quadril)"
-    ],
-    "objetivo": "Trabalhar os oblíquos.",
-    "execucao": [
-      "Pise no elástico e segure a ponta ao lado do corpo",
-      "Incline o tronco para o lado do elástico",
-      "Volte ao centro contraindo a lateral"
-    ],
-    "dicas": [
-      "Não gire o tronco",
-      "Movimento lento"
-    ],
-    "series": "3 a 4",
-    "reps": "12 a 20",
-    "descanso": "45 a 60s"
-  },
-  "band-standing-calf-raise": {
-    "principal": [
-      "Panturrilha (gastrocnêmio)"
-    ],
-    "secundario": [
-      "Sóleo",
-      "Tibial posterior"
-    ],
-    "estabilizador": [
-      "Core (abdominais)"
-    ],
-    "objetivo": "Trabalhar a panturrilha.",
-    "execucao": [
-      "Pise no elástico e segure as pontas",
-      "Suba na ponta dos pés",
-      "Desça devagar"
-    ],
-    "dicas": [
-      "Suba o máximo possível",
-      "Segure 1 segundo no topo"
-    ],
-    "series": "3",
-    "reps": "10 a 15",
-    "descanso": "45 a 60s"
-  },
-  "band-standing-crunch": {
-    "principal": [
-      "Reto abdominal"
-    ],
-    "secundario": [
-      "Oblíquos"
-    ],
-    "estabilizador": [
-      "Iliopsoas (flexores do quadril)"
-    ],
-    "objetivo": "Trabalhar o abdômen.",
-    "execucao": [
-      "Prenda o elástico no alto e segure atrás da cabeça",
-      "Flexione o tronco contraindo o abdômen",
-      "Volte devagar"
-    ],
-    "dicas": [
-      "Mantenha os quadris parados",
-      "Expire ao descer"
-    ],
-    "series": "3 a 4",
-    "reps": "12 a 20",
-    "descanso": "45 a 60s"
-  },
-  "band-standing-leg-curl": {
-    "principal": [
-      "Posterior de coxa (isquiotibiais)"
-    ],
-    "secundario": [
-      "Gastrocnêmio",
-      "Glúteo máximo"
-    ],
-    "estabilizador": [
-      "Core (abdominais e lombar)"
-    ],
-    "objetivo": "Trabalhar o posterior de coxa.",
-    "execucao": [
-      "Prenda o elástico no tornozelo e fique em pé",
-      "Flexione o joelho levando o calcanhar ao glúteo",
-      "Volte devagar"
-    ],
-    "dicas": [
-      "Mantenha os joelhos juntos",
-      "Evite inclinar o tronco"
-    ],
-    "series": "3",
-    "reps": "10 a 15",
-    "descanso": "45 a 60s"
-  },
-  "band-standing-lift": {
-    "principal": [
-      "Oblíquos"
-    ],
-    "secundario": [
-      "Reto abdominal",
-      "Deltoides",
-      "Iliopsoas (flexores do quadril)"
-    ],
-    "estabilizador": [
-      "Iliopsoas (flexores do quadril)"
-    ],
-    "objetivo": "Trabalhar oblíquos e core.",
-    "execucao": [
-      "Prenda o elástico embaixo e segure com as duas mãos",
-      "Leve o elástico em diagonal até acima do ombro oposto",
-      "Volte devagar"
-    ],
-    "dicas": [
-      "Gire o tronco com os braços",
-      "Mantenha o core firme"
-    ],
-    "series": "3 a 4",
-    "reps": "12 a 20",
-    "descanso": "45 a 60s"
-  },
-  "band-standing-rear-delt-row": {
-    "principal": [
-      "Deltoides"
-    ],
-    "secundario": [
-      "Trapézio",
-      "Romboides",
-      "Bíceps"
-    ],
-    "estabilizador": [
-      "Manguito rotador"
-    ],
-    "objetivo": "Trabalhar o deltoide posterior.",
-    "execucao": [
-      "Prenda o elástico na altura do peito",
-      "Puxe com os cotovelos abertos até a linha dos ombros",
-      "Volte devagar"
-    ],
-    "dicas": [
-      "Não encolha os ombros",
-      "Junte as escápulas"
-    ],
-    "series": "3 a 4",
-    "reps": "6 a 10",
-    "descanso": "90 a 120s"
-  },
   "band-straight-back-seated-row": {
     "principal": [
       "Dorsal (latíssimo do dorso)"
@@ -2179,30 +1802,6 @@
     "series": "3 a 4",
     "reps": "6 a 10",
     "descanso": "90 a 120s"
-  },
-  "band-triceps-pushdown": {
-    "principal": [
-      "Tríceps"
-    ],
-    "secundario": [
-      "Antebraço"
-    ],
-    "estabilizador": [
-      "Antebraço"
-    ],
-    "objetivo": "Trabalhar o tríceps.",
-    "execucao": [
-      "Prenda o elástico no alto e segure com os cotovelos junto ao corpo",
-      "Estenda os cotovelos para baixo",
-      "Volte devagar"
-    ],
-    "dicas": [
-      "Cotovelos parados",
-      "Estenda totalmente"
-    ],
-    "series": "3",
-    "reps": "10 a 15",
-    "descanso": "45 a 60s"
   },
   "barbell-clean-and-press": {
     "principal": [
@@ -2305,31 +1904,6 @@
     "reps": "10 a 15",
     "descanso": "45 a 60s"
   },
-  "barbell-front-raise": {
-    "principal": [
-      "Deltoides"
-    ],
-    "secundario": [
-      "Bíceps",
-      "Tríceps"
-    ],
-    "estabilizador": [
-      "Manguito rotador"
-    ],
-    "objetivo": "Trabalhar o deltoide anterior.",
-    "execucao": [
-      "Em pé, segure a barra com pegada pronada",
-      "Eleve a barra à frente até a altura dos ombros",
-      "Desça devagar"
-    ],
-    "dicas": [
-      "Cotovelos levemente flexionados",
-      "Não incline para trás"
-    ],
-    "series": "3",
-    "reps": "10 a 15",
-    "descanso": "45 a 60s"
-  },
   "barbell-front-chest-squat": {
     "principal": [
       "Quadríceps"
@@ -2408,55 +1982,6 @@
     "reps": "6 a 10",
     "descanso": "90 a 120s"
   },
-  "barbell-prone-incline-curl": {
-    "principal": [
-      "Bíceps"
-    ],
-    "secundario": [
-      "Antebraço"
-    ],
-    "estabilizador": [
-      "Antebraço"
-    ],
-    "objetivo": "Trabalhar o bíceps sem impulso.",
-    "execucao": [
-      "Deite de bruços no banco inclinado com os braços soltos",
-      "Flexione os cotovelos subindo a barra",
-      "Desça controlando"
-    ],
-    "dicas": [
-      "Não use impulso",
-      "Contraia o bíceps no topo"
-    ],
-    "series": "3",
-    "reps": "10 a 15",
-    "descanso": "45 a 60s"
-  },
-  "barbell-rear-delt-raise": {
-    "principal": [
-      "Deltoides"
-    ],
-    "secundario": [
-      "Trapézio",
-      "Romboides"
-    ],
-    "estabilizador": [
-      "Manguito rotador"
-    ],
-    "objetivo": "Trabalhar o deltoide posterior.",
-    "execucao": [
-      "Incline o tronco à frente segurando a barra",
-      "Puxe a barra em direção ao peito abrindo os cotovelos",
-      "Desça devagar"
-    ],
-    "dicas": [
-      "Coluna reta",
-      "Cotovelos acima da linha do tronco"
-    ],
-    "series": "3 a 4",
-    "reps": "6 a 10",
-    "descanso": "90 a 120s"
-  },
   "barbell-reverse-wrist-curl-over-grip": {
     "principal": [
       "Extensores do punho (antebraço)"
@@ -2481,31 +2006,6 @@
     "reps": "10 a 15",
     "descanso": "45 a 60s"
   },
-  "barbell-seated-behind-head-military-press": {
-    "principal": [
-      "Deltoides"
-    ],
-    "secundario": [
-      "Tríceps",
-      "Trapézio"
-    ],
-    "estabilizador": [
-      "Manguito rotador"
-    ],
-    "objetivo": "Trabalhar os ombros.",
-    "execucao": [
-      "Sentado, segure a barra atrás da cabeça",
-      "Empurre a barra acima da cabeça",
-      "Desça até a altura das orelhas"
-    ],
-    "dicas": [
-      "Exige boa mobilidade de ombros",
-      "Use carga leve"
-    ],
-    "series": "3 a 4",
-    "reps": "6 a 10",
-    "descanso": "90 a 120s"
-  },
   "barbell-shrug": {
     "principal": [
       "Trapézio"
@@ -2525,31 +2025,6 @@
     "dicas": [
       "Não gire os ombros",
       "Segure 1 segundo no topo"
-    ],
-    "series": "3",
-    "reps": "10 a 15",
-    "descanso": "45 a 60s"
-  },
-  "barbell-standing-back-wrist-curl": {
-    "principal": [
-      "Antebraço"
-    ],
-    "secundario": [
-      "Bíceps",
-      "Deltoides"
-    ],
-    "estabilizador": [
-      "Core (abdominais)"
-    ],
-    "objetivo": "Trabalhar os flexores do antebraço.",
-    "execucao": [
-      "Segure a barra atrás do corpo com pegada supinada",
-      "Flexione os punhos subindo a barra",
-      "Desça devagar"
-    ],
-    "dicas": [
-      "Mantenha os braços parados",
-      "Use carga leve"
     ],
     "series": "3",
     "reps": "10 a 15",
@@ -2632,30 +2107,6 @@
     "reps": "6 a 10",
     "descanso": "90 a 120s"
   },
-  "crunch-on-bench": {
-    "principal": [
-      "Reto abdominal"
-    ],
-    "secundario": [
-      "Oblíquos"
-    ],
-    "estabilizador": [
-      "Iliopsoas (flexores do quadril)"
-    ],
-    "objetivo": "Trabalhar o reto abdominal.",
-    "execucao": [
-      "Deite no banco com os joelhos dobrados",
-      "Suba o tronco contraindo o abdômen",
-      "Desça devagar"
-    ],
-    "dicas": [
-      "Não puxe a cabeça",
-      "Expire ao subir"
-    ],
-    "series": "3 a 4",
-    "reps": "12 a 20",
-    "descanso": "45 a 60s"
-  },
   "bench-pull-ups": {
     "principal": [
       "Dorsal (latíssimo do dorso)"
@@ -2682,83 +2133,6 @@
     "series": "3 a 4",
     "reps": "6 a 10",
     "descanso": "90 a 120s"
-  },
-  "bent-knee-lying-twist-on-stability-ball": {
-    "principal": [
-      "Oblíquos"
-    ],
-    "secundario": [
-      "Reto abdominal",
-      "Glúteo máximo"
-    ],
-    "estabilizador": [
-      "Core (abdominais e lombar)"
-    ],
-    "objetivo": "Trabalhar os oblíquos.",
-    "execucao": [
-      "Deite de costas na bola com os joelhos dobrados",
-      "Gire o tronco para um lado mantendo os ombros",
-      "Volte ao centro e troque"
-    ],
-    "dicas": [
-      "Movimento lento",
-      "Mantenha o abdômen contraído"
-    ],
-    "series": "3",
-    "reps": "10 a 15",
-    "descanso": "45 a 60s"
-  },
-  "stretching-bridge-pose-setu-bandhasana": {
-    "principal": [
-      "Glúteo máximo"
-    ],
-    "secundario": [
-      "Posterior de coxa (isquiotibiais)",
-      "Eretores da espinha (lombar)",
-      "Iliopsoas (flexores do quadril)"
-    ],
-    "estabilizador": [
-      "Iliopsoas (flexores do quadril)"
-    ],
-    "objetivo": "Alongar abdômen e fortalecer glúteos.",
-    "execucao": [
-      "Deite de costas com os joelhos dobrados",
-      "Eleve o quadril contraindo os glúteos",
-      "Segure e volte devagar"
-    ],
-    "dicas": [
-      "Pés paralelos",
-      "Não force o pescoço"
-    ],
-    "series": "2 a 3",
-    "reps": "20 a 30 s cada lado",
-    "descanso": "15 a 30s"
-  },
-  "stretching-bridge-pose-setu-bandhasana-1": {
-    "principal": [
-      "Glúteo máximo"
-    ],
-    "secundario": [
-      "Posterior de coxa (isquiotibiais)",
-      "Lombar",
-      "Iliopsoas (flexores do quadril)"
-    ],
-    "estabilizador": [
-      "Iliopsoas (flexores do quadril)"
-    ],
-    "objetivo": "Alongar a frente do corpo e ativar glúteos.",
-    "execucao": [
-      "Deite de costas com os joelhos dobrados",
-      "Eleve o quadril e junte as mãos embaixo do corpo",
-      "Segure e desça devagar"
-    ],
-    "dicas": [
-      "Respire normalmente",
-      "Contraia os glúteos"
-    ],
-    "series": "2 a 3",
-    "reps": "20 a 30 s cada lado",
-    "descanso": "15 a 30s"
   },
   "burpee": {
     "principal": [
@@ -2812,31 +2186,6 @@
     "reps": "20 a 30 s cada lado",
     "descanso": "15 a 30s"
   },
-  "cable-crossover-reverse-fly": {
-    "principal": [
-      "Deltoides"
-    ],
-    "secundario": [
-      "Romboides",
-      "Trapézio"
-    ],
-    "estabilizador": [
-      "Manguito rotador"
-    ],
-    "objetivo": "Trabalhar o deltoide posterior.",
-    "execucao": [
-      "Em pé entre as polias, segure os cabos cruzados",
-      "Abra os braços para trás na altura dos ombros",
-      "Volte devagar"
-    ],
-    "dicas": [
-      "Cotovelos levemente flexionados",
-      "Sem balançar o tronco"
-    ],
-    "series": "3 a 4",
-    "reps": "6 a 10",
-    "descanso": "90 a 120s"
-  },
   "cable-kneeling-crunch": {
     "principal": [
       "Reto abdominal"
@@ -2861,30 +2210,6 @@
     "reps": "12 a 20",
     "descanso": "45 a 60s"
   },
-  "cable-lying-triceps-extension": {
-    "principal": [
-      "Tríceps"
-    ],
-    "secundario": [
-      "Deltoides"
-    ],
-    "estabilizador": [
-      "Antebraço"
-    ],
-    "objetivo": "Trabalhar o tríceps.",
-    "execucao": [
-      "Deite no banco segurando a barra do cabo",
-      "Estenda os cotovelos acima do peito",
-      "Volte devagar"
-    ],
-    "dicas": [
-      "Cotovelos parados",
-      "Controle a descida"
-    ],
-    "series": "3",
-    "reps": "10 a 15",
-    "descanso": "45 a 60s"
-  },
   "cable-one-arm-curl": {
     "principal": [
       "Bíceps"
@@ -2904,31 +2229,6 @@
     "dicas": [
       "Cotovelo junto ao corpo",
       "Sem balançar"
-    ],
-    "series": "3",
-    "reps": "10 a 15",
-    "descanso": "45 a 60s"
-  },
-  "cable-one-arm-forward-raise": {
-    "principal": [
-      "Deltoide anterior"
-    ],
-    "secundario": [
-      "Trapézio",
-      "Peitoral maior"
-    ],
-    "estabilizador": [
-      "Manguito rotador"
-    ],
-    "objetivo": "Trabalhar o deltoide anterior.",
-    "execucao": [
-      "Fique de costas para a polia baixa e segure a pegada",
-      "Eleve o braço à frente até o ombro",
-      "Desça controlando"
-    ],
-    "dicas": [
-      "Cotovelo levemente flexionado",
-      "Tronco estável"
     ],
     "series": "3",
     "reps": "10 a 15",
@@ -2959,31 +2259,6 @@
     "reps": "6 a 10",
     "descanso": "90 a 120s"
   },
-  "cable-one-arm-lateral-raise": {
-    "principal": [
-      "Deltoides"
-    ],
-    "secundario": [
-      "Trapézio",
-      "Tríceps"
-    ],
-    "estabilizador": [
-      "Manguito rotador"
-    ],
-    "objetivo": "Trabalhar o deltoide lateral.",
-    "execucao": [
-      "Em pé ao lado da polia baixa, segure a pegada",
-      "Eleve o braço lateralmente até a altura do ombro",
-      "Desça devagar"
-    ],
-    "dicas": [
-      "Cotovelo levemente flexionado",
-      "Sem impulso"
-    ],
-    "series": "3",
-    "reps": "10 a 15",
-    "descanso": "45 a 60s"
-  },
   "cable-one-arm-twisting-seated-row": {
     "principal": [
       "Dorsal (latíssimo do dorso)"
@@ -3006,31 +2281,6 @@
     "dicas": [
       "Peito aberto",
       "Tronco firme"
-    ],
-    "series": "3 a 4",
-    "reps": "6 a 10",
-    "descanso": "90 a 120s"
-  },
-  "cable-pulldown": {
-    "principal": [
-      "Dorsal (latíssimo do dorso)"
-    ],
-    "secundario": [
-      "Bíceps",
-      "Antebraço"
-    ],
-    "estabilizador": [
-      "Eretores da espinha (lombar)"
-    ],
-    "objetivo": "Trabalhar o dorsal.",
-    "execucao": [
-      "Sentado, segure a barra da polia alta",
-      "Puxe até o peito",
-      "Volte devagar estendendo os braços"
-    ],
-    "dicas": [
-      "Não balance o tronco",
-      "Junte as escápulas"
     ],
     "series": "3 a 4",
     "reps": "6 a 10",
@@ -3088,30 +2338,6 @@
     "reps": "6 a 10",
     "descanso": "90 a 120s"
   },
-  "cable-standing-crunch": {
-    "principal": [
-      "Reto abdominal"
-    ],
-    "secundario": [
-      "Oblíquos"
-    ],
-    "estabilizador": [
-      "Iliopsoas (flexores do quadril)"
-    ],
-    "objetivo": "Trabalhar o abdômen.",
-    "execucao": [
-      "Em pé, segure a corda junto à cabeça",
-      "Flexione o tronco contraindo o abdômen",
-      "Volte devagar"
-    ],
-    "dicas": [
-      "Quadril parado",
-      "Expire ao descer"
-    ],
-    "series": "3 a 4",
-    "reps": "12 a 20",
-    "descanso": "45 a 60s"
-  },
   "cable-standing-fly-crossover-fly": {
     "principal": [
       "Peitoral maior"
@@ -3161,31 +2387,6 @@
     "reps": "10 a 15",
     "descanso": "45 a 60s"
   },
-  "cable-standing-lift": {
-    "principal": [
-      "Reto abdominal"
-    ],
-    "secundario": [
-      "Oblíquos",
-      "Lombar"
-    ],
-    "estabilizador": [
-      "Iliopsoas (flexores do quadril)"
-    ],
-    "objetivo": "Trabalhar o core.",
-    "execucao": [
-      "Em pé, segure a pegada na polia baixa",
-      "Eleve em diagonal acima do ombro oposto",
-      "Volte devagar"
-    ],
-    "dicas": [
-      "Gire o tronco junto",
-      "Core firme"
-    ],
-    "series": "3 a 4",
-    "reps": "12 a 20",
-    "descanso": "45 a 60s"
-  },
   "cable-standing-one-arm-triceps-extension": {
     "principal": [
       "Tríceps"
@@ -3205,30 +2406,6 @@
     "dicas": [
       "Cotovelo junto ao corpo",
       "Sem balançar"
-    ],
-    "series": "3",
-    "reps": "10 a 15",
-    "descanso": "45 a 60s"
-  },
-  "cable-triceps-pushdown": {
-    "principal": [
-      "Tríceps"
-    ],
-    "secundario": [
-      "Antebraço"
-    ],
-    "estabilizador": [
-      "Antebraço"
-    ],
-    "objetivo": "Trabalhar o tríceps.",
-    "execucao": [
-      "Em pé, segure a barra da polia alta",
-      "Estenda os cotovelos para baixo",
-      "Volte devagar"
-    ],
-    "dicas": [
-      "Cotovelos junto ao corpo",
-      "Estenda totalmente"
     ],
     "series": "3",
     "reps": "10 a 15",
@@ -3281,30 +2458,6 @@
     "reps": "20 a 30 s cada lado",
     "descanso": "15 a 30s"
   },
-  "stretching-calf-stretch-with-strap": {
-    "principal": [
-      "Panturrilha (gastrocnêmio)"
-    ],
-    "secundario": [
-      "Sóleo"
-    ],
-    "estabilizador": [
-      "Core (abdominais)"
-    ],
-    "objetivo": "Alongar a panturrilha.",
-    "execucao": [
-      "Sente com a perna estendida e passe a faixa no pé",
-      "Puxe a faixa trazendo os dedos em direção ao corpo",
-      "Segure o alongamento"
-    ],
-    "dicas": [
-      "Mantenha o joelho esticado",
-      "Respire normalmente"
-    ],
-    "series": "2 a 3",
-    "reps": "20 a 30 s cada lado",
-    "descanso": "15 a 30s"
-  },
   "cambered-bar-lying-row": {
     "principal": [
       "Trapézio e romboides"
@@ -3352,50 +2505,6 @@
     "reps": "10 a 30 min",
     "descanso": "—"
   },
-  "cardio-exercises-machine": {
-    "principal": [
-      "Sistema cardiovascular"
-    ],
-    "secundario": [],
-    "estabilizador": [
-      "Core (abdominais)"
-    ],
-    "objetivo": "Melhorar o condicionamento cardiovascular.",
-    "execucao": [
-      "Ajuste a máquina para o seu tamanho",
-      "Mantenha ritmo constante pelo tempo planejado",
-      "Reduza o ritmo no final"
-    ],
-    "dicas": [
-      "Postura ereta",
-      "Respire de forma regular"
-    ],
-    "series": "1",
-    "reps": "10 a 30 min",
-    "descanso": "—"
-  },
-  "cardio-exercises-machines": {
-    "principal": [
-      "Sistema cardiovascular"
-    ],
-    "secundario": [],
-    "estabilizador": [
-      "Core (abdominais)"
-    ],
-    "objetivo": "Melhorar o condicionamento cardiovascular.",
-    "execucao": [
-      "Escolha a máquina e ajuste a resistência",
-      "Mantenha o ritmo pelo tempo planejado",
-      "Termine desacelerando"
-    ],
-    "dicas": [
-      "Varie a intensidade",
-      "Hidrate-se"
-    ],
-    "series": "1",
-    "reps": "10 a 30 min",
-    "descanso": "—"
-  },
   "chest-dips": {
     "principal": [
       "Peitoral maior"
@@ -3420,55 +2529,6 @@
     "series": "3 a 4",
     "reps": "6 a 10",
     "descanso": "90 a 120s"
-  },
-  "chest-lift-with-rotation": {
-    "principal": [
-      "Reto abdominal"
-    ],
-    "secundario": [
-      "Oblíquos",
-      "Iliopsoas (flexores do quadril)"
-    ],
-    "estabilizador": [
-      "Iliopsoas (flexores do quadril)"
-    ],
-    "objetivo": "Trabalhar abdômen e oblíquos.",
-    "execucao": [
-      "Deite com os joelhos dobrados e mãos atrás da cabeça",
-      "Suba o tronco girando para um lado",
-      "Volte e alterne"
-    ],
-    "dicas": [
-      "Gire pelo tronco",
-      "Sem puxar o pescoço"
-    ],
-    "series": "3 a 4",
-    "reps": "12 a 20",
-    "descanso": "45 a 60s"
-  },
-  "stretching-chin-to-chest-stretch": {
-    "principal": [
-      "Flexores do pescoço"
-    ],
-    "secundario": [
-      "Trapézio"
-    ],
-    "estabilizador": [
-      "Iliopsoas (flexores do quadril)"
-    ],
-    "objetivo": "Alongar a parte de trás do pescoço.",
-    "execucao": [
-      "Fique sentado ou em pé com a coluna reta",
-      "Leve o queixo em direção ao peito",
-      "Segure o alongamento"
-    ],
-    "dicas": [
-      "Sem forçar",
-      "Ombros relaxados"
-    ],
-    "series": "2 a 3",
-    "reps": "20 a 30 s cada lado",
-    "descanso": "15 a 30s"
   },
   "chin-ups-narrow-parallel-grip": {
     "principal": [
@@ -3495,58 +2555,6 @@
     "reps": "6 a 10",
     "descanso": "90 a 120s"
   },
-  "close-feet-leg-press": {
-    "principal": [
-      "Quadríceps"
-    ],
-    "secundario": [
-      "Glúteo máximo",
-      "Adutores",
-      "Posterior de coxa (isquiotibiais)"
-    ],
-    "estabilizador": [
-      "Core (abdominais e lombar)"
-    ],
-    "objetivo": "Trabalhar o quadríceps com ênfase na frente da coxa.",
-    "execucao": [
-      "Sente-se e apoie os pés juntos na plataforma",
-      "Desça flexionando os joelhos",
-      "Empurre sem travar os joelhos"
-    ],
-    "dicas": [
-      "Não tire o quadril do banco",
-      "Controle a descida"
-    ],
-    "series": "3 a 4",
-    "reps": "6 a 10",
-    "descanso": "90 a 120s"
-  },
-  "close-grip-chin-up": {
-    "principal": [
-      "Dorsal (latíssimo do dorso)"
-    ],
-    "secundario": [
-      "Bíceps",
-      "Romboides",
-      "Braquial"
-    ],
-    "estabilizador": [
-      "Eretores da espinha (lombar)"
-    ],
-    "objetivo": "Trabalhar dorsais e bíceps.",
-    "execucao": [
-      "Segure a barra com pegada supinada fechada",
-      "Puxe até o queixo passar da barra",
-      "Desça devagar"
-    ],
-    "dicas": [
-      "Sem balançar",
-      "Escápulas para baixo"
-    ],
-    "series": "3 a 4",
-    "reps": "6 a 10",
-    "descanso": "90 a 120s"
-  },
   "close-grip-push-ups": {
     "principal": [
       "Tríceps"
@@ -3568,33 +2576,6 @@
     "dicas": [
       "Corpo em linha reta",
       "Cotovelos fechados"
-    ],
-    "series": "3 a 4",
-    "reps": "6 a 10",
-    "descanso": "90 a 120s"
-  },
-  "commando-pull-up": {
-    "principal": [
-      "Dorsal (latíssimo do dorso)"
-    ],
-    "secundario": [
-      "Bíceps",
-      "Romboides",
-      "Antebraço",
-      "Oblíquos"
-    ],
-    "estabilizador": [
-      "Eretores da espinha (lombar)"
-    ],
-    "objetivo": "Trabalhar dorsais e braços.",
-    "execucao": [
-      "Segure a barra com uma mão de cada lado da cabeça",
-      "Puxe levando a cabeça a um lado da barra",
-      "Desça e alterne o lado"
-    ],
-    "dicas": [
-      "Controle o balanço",
-      "Alterne os lados"
     ],
     "series": "3 a 4",
     "reps": "6 a 10",
@@ -3675,132 +2656,6 @@
     "reps": "10 a 15",
     "descanso": "45 a 60s"
   },
-  "deep-push-ups": {
-    "principal": [
-      "Peitoral maior"
-    ],
-    "secundario": [
-      "Tríceps",
-      "Deltoide anterior",
-      "Core (abdominais)"
-    ],
-    "estabilizador": [
-      "Serrátil anterior"
-    ],
-    "objetivo": "Trabalhar o peitoral com maior amplitude.",
-    "execucao": [
-      "Apoie as mãos em barras ou discos elevados",
-      "Desça além da linha do peito",
-      "Empurre até estender os braços"
-    ],
-    "dicas": [
-      "Corpo reto",
-      "Amplitude confortável"
-    ],
-    "series": "3 a 4",
-    "reps": "6 a 10",
-    "descanso": "90 a 120s"
-  },
-  "donkey-calf-raise": {
-    "principal": [
-      "Panturrilha (gastrocnêmio)"
-    ],
-    "secundario": [
-      "Posterior de coxa (isquiotibiais)",
-      "Glúteo máximo"
-    ],
-    "estabilizador": [
-      "Core (abdominais)"
-    ],
-    "objetivo": "Trabalhar a panturrilha.",
-    "execucao": [
-      "Incline o tronco à frente com os pés na borda",
-      "Suba na ponta dos pés",
-      "Desça alongando o calcanhar"
-    ],
-    "dicas": [
-      "Amplitude completa",
-      "Sem balançar"
-    ],
-    "series": "3",
-    "reps": "10 a 15",
-    "descanso": "45 a 60s"
-  },
-  "dumbbell-alternate-shoulder-press": {
-    "principal": [
-      "Deltoides"
-    ],
-    "secundario": [
-      "Tríceps",
-      "Peitoral maior (porção clavicular)",
-      "Trapézio"
-    ],
-    "estabilizador": [
-      "Manguito rotador"
-    ],
-    "objetivo": "Trabalhar os ombros.",
-    "execucao": [
-      "Em pé ou sentado, segure os halteres na altura dos ombros",
-      "Empurre um halter acima da cabeça",
-      "Desça e alterne"
-    ],
-    "dicas": [
-      "Core firme",
-      "Sem arquear a lombar"
-    ],
-    "series": "3 a 4",
-    "reps": "6 a 10",
-    "descanso": "90 a 120s"
-  },
-  "dumbbell-arnold-press": {
-    "principal": [
-      "Deltoides"
-    ],
-    "secundario": [
-      "Tríceps",
-      "Peitoral maior (porção clavicular)"
-    ],
-    "estabilizador": [
-      "Manguito rotador"
-    ],
-    "objetivo": "Trabalhar todas as porções do ombro.",
-    "execucao": [
-      "Segure os halteres à frente do peito com as palmas para você",
-      "Gire as palmas para a frente enquanto empurra",
-      "Volte girando de novo"
-    ],
-    "dicas": [
-      "Movimento fluido",
-      "Sem balançar"
-    ],
-    "series": "3 a 4",
-    "reps": "6 a 10",
-    "descanso": "90 a 120s"
-  },
-  "dumbbell-behind-back-wrist-curl": {
-    "principal": [
-      "Antebraço"
-    ],
-    "secundario": [
-      "Flexores do punho (antebraço)"
-    ],
-    "estabilizador": [
-      "Core (abdominais)"
-    ],
-    "objetivo": "Trabalhar os flexores do antebraço.",
-    "execucao": [
-      "Segure os halteres atrás do corpo com pegada supinada",
-      "Flexione os punhos subindo os halteres",
-      "Desça devagar"
-    ],
-    "dicas": [
-      "Braços parados",
-      "Carga leve"
-    ],
-    "series": "3",
-    "reps": "10 a 15",
-    "descanso": "45 a 60s"
-  },
   "dumbbell-bent-over-row": {
     "principal": [
       "Dorsal (latíssimo do dorso)"
@@ -3852,31 +2707,6 @@
     "reps": "10 a 15",
     "descanso": "45 a 60s"
   },
-  "dumbbell-close-grip-press": {
-    "principal": [
-      "Tríceps"
-    ],
-    "secundario": [
-      "Peitoral maior",
-      "Deltoide anterior"
-    ],
-    "estabilizador": [
-      "Antebraço"
-    ],
-    "objetivo": "Trabalhar o tríceps.",
-    "execucao": [
-      "Deite no banco com os halteres juntos sobre o peito",
-      "Desça até perto do peito",
-      "Empurre estendendo os cotovelos"
-    ],
-    "dicas": [
-      "Cotovelos junto ao corpo",
-      "Halteres encostados"
-    ],
-    "series": "3 a 4",
-    "reps": "6 a 10",
-    "descanso": "90 a 120s"
-  },
   "dumbbell-cross-body-hammer-curl": {
     "principal": [
       "Bíceps"
@@ -3896,56 +2726,6 @@
     "dicas": [
       "Cotovelo junto ao corpo",
       "Sem balançar"
-    ],
-    "series": "3",
-    "reps": "10 a 15",
-    "descanso": "45 a 60s"
-  },
-  "dumbbell-deadlift": {
-    "principal": [
-      "Glúteo máximo"
-    ],
-    "secundario": [
-      "Posterior de coxa (isquiotibiais)",
-      "Lombar"
-    ],
-    "estabilizador": [
-      "Core (abdominais e lombar)"
-    ],
-    "objetivo": "Trabalhar glúteos e posterior de coxa.",
-    "execucao": [
-      "Em pé, segure os halteres à frente das coxas",
-      "Incline o quadril para trás e desça com a coluna reta",
-      "Estenda o quadril para subir"
-    ],
-    "dicas": [
-      "Halteres perto das pernas",
-      "Coluna neutra"
-    ],
-    "series": "3 a 4",
-    "reps": "6 a 10",
-    "descanso": "90 a 120s"
-  },
-  "dumbbell-fly-on-exercise-ball": {
-    "principal": [
-      "Peitoral maior"
-    ],
-    "secundario": [
-      "Deltoides",
-      "Tríceps"
-    ],
-    "estabilizador": [
-      "Serrátil anterior"
-    ],
-    "objetivo": "Trabalhar o peitoral.",
-    "execucao": [
-      "Deite com as costas apoiadas na bola",
-      "Abra os braços em arco",
-      "Una os halteres sobre o peito"
-    ],
-    "dicas": [
-      "Quadril elevado",
-      "Cotovelos levemente flexionados"
     ],
     "series": "3",
     "reps": "10 a 15",
@@ -4003,30 +2783,6 @@
     "reps": "6 a 10",
     "descanso": "90 a 120s"
   },
-  "dumbbell-incline-curl": {
-    "principal": [
-      "Bíceps"
-    ],
-    "secundario": [
-      "Antebraço"
-    ],
-    "estabilizador": [
-      "Antebraço"
-    ],
-    "objetivo": "Trabalhar o bíceps com maior alongamento.",
-    "execucao": [
-      "Sente no banco inclinado com os braços soltos",
-      "Flexione os cotovelos subindo os halteres",
-      "Desça devagar"
-    ],
-    "dicas": [
-      "Cotovelos parados",
-      "Sem balançar"
-    ],
-    "series": "3",
-    "reps": "10 a 15",
-    "descanso": "45 a 60s"
-  },
   "dumbbell-incline-fly": {
     "principal": [
       "Peitoral maior"
@@ -4046,30 +2802,6 @@
     "dicas": [
       "Cotovelos levemente flexionados",
       "Controle a descida"
-    ],
-    "series": "3",
-    "reps": "10 a 15",
-    "descanso": "45 a 60s"
-  },
-  "dumbbell-incline-fly-on-exercise-ball": {
-    "principal": [
-      "Peitoral maior"
-    ],
-    "secundario": [
-      "Deltoides"
-    ],
-    "estabilizador": [
-      "Serrátil anterior"
-    ],
-    "objetivo": "Trabalhar a parte superior do peitoral.",
-    "execucao": [
-      "Apoie as costas inclinadas na bola",
-      "Abra os braços em arco",
-      "Una os halteres acima do peito"
-    ],
-    "dicas": [
-      "Core firme",
-      "Cotovelos levemente flexionados"
     ],
     "series": "3",
     "reps": "10 a 15",
@@ -4174,54 +2906,6 @@
     "reps": "6 a 10",
     "descanso": "90 a 120s"
   },
-  "dumbbell-incline-shrug": {
-    "principal": [
-      "Trapézio"
-    ],
-    "secundario": [
-      "Deltoides"
-    ],
-    "estabilizador": [
-      "Eretores da espinha (lombar)"
-    ],
-    "objetivo": "Trabalhar o trapézio.",
-    "execucao": [
-      "Deite de bruços no banco inclinado com os halteres",
-      "Encolha os ombros em direção às orelhas",
-      "Desça devagar"
-    ],
-    "dicas": [
-      "Sem girar os ombros",
-      "Segure 1 segundo"
-    ],
-    "series": "3",
-    "reps": "10 a 15",
-    "descanso": "45 a 60s"
-  },
-  "dumbbell-incline-triceps-extension": {
-    "principal": [
-      "Tríceps"
-    ],
-    "secundario": [
-      "Deltoides"
-    ],
-    "estabilizador": [
-      "Antebraço"
-    ],
-    "objetivo": "Trabalhar o tríceps.",
-    "execucao": [
-      "Deite no banco inclinado com os halteres acima do peito",
-      "Flexione os cotovelos descendo atrás da cabeça",
-      "Estenda os braços"
-    ],
-    "dicas": [
-      "Cotovelos parados",
-      "Controle a descida"
-    ],
-    "series": "3",
-    "reps": "10 a 15",
-    "descanso": "45 a 60s"
-  },
   "dumbbell-iron-cross": {
     "principal": [
       "Deltoides"
@@ -4242,30 +2926,6 @@
     "dicas": [
       "Carga leve",
       "Cotovelos levemente flexionados"
-    ],
-    "series": "3",
-    "reps": "10 a 15",
-    "descanso": "45 a 60s"
-  },
-  "dumbbell-lying-alternate-extension": {
-    "principal": [
-      "Tríceps"
-    ],
-    "secundario": [
-      "Deltoides"
-    ],
-    "estabilizador": [
-      "Antebraço"
-    ],
-    "objetivo": "Trabalhar o tríceps.",
-    "execucao": [
-      "Deite no banco com os halteres acima do peito",
-      "Flexione um cotovelo descendo o halter",
-      "Estenda e alterne o braço"
-    ],
-    "dicas": [
-      "Cotovelos parados",
-      "Movimento controlado"
     ],
     "series": "3",
     "reps": "10 a 15",
@@ -4296,56 +2956,6 @@
     "reps": "6 a 10",
     "descanso": "90 a 120s"
   },
-  "dumbbell-lying-femoral": {
-    "principal": [
-      "Posterior de coxa (isquiotibiais)"
-    ],
-    "secundario": [
-      "Gastrocnêmio",
-      "Glúteo máximo"
-    ],
-    "estabilizador": [
-      "Core (abdominais e lombar)"
-    ],
-    "objetivo": "Trabalhar o posterior de coxa.",
-    "execucao": [
-      "Deite de bruços com o halter entre os pés",
-      "Flexione os joelhos levando o halter ao glúteo",
-      "Volte devagar"
-    ],
-    "dicas": [
-      "Quadril no banco",
-      "Carga leve"
-    ],
-    "series": "3",
-    "reps": "10 a 15",
-    "descanso": "45 a 60s"
-  },
-  "dumbbell-lying-rear-delt-row": {
-    "principal": [
-      "Trapézio e romboides"
-    ],
-    "secundario": [
-      "Deltoides",
-      "Bíceps"
-    ],
-    "estabilizador": [
-      "Eretores da espinha (lombar)"
-    ],
-    "objetivo": "Trabalhar o deltoide posterior.",
-    "execucao": [
-      "Deite de bruços no banco segurando os halteres",
-      "Puxe os halteres abrindo os cotovelos",
-      "Desça devagar"
-    ],
-    "dicas": [
-      "Cotovelos abertos",
-      "Junte as escápulas"
-    ],
-    "series": "3 a 4",
-    "reps": "6 a 10",
-    "descanso": "90 a 120s"
-  },
   "dumbbell-lying-triceps-extension": {
     "principal": [
       "Tríceps"
@@ -4365,79 +2975,6 @@
     "dicas": [
       "Cotovelos parados",
       "Controle a descida"
-    ],
-    "series": "3",
-    "reps": "10 a 15",
-    "descanso": "45 a 60s"
-  },
-  "dumbbell-one-arm-lateral-raise": {
-    "principal": [
-      "Deltoides"
-    ],
-    "secundario": [
-      "Trapézio",
-      "Tríceps"
-    ],
-    "estabilizador": [
-      "Manguito rotador"
-    ],
-    "objetivo": "Trabalhar o deltoide lateral.",
-    "execucao": [
-      "Em pé, segure um halter ao lado do corpo",
-      "Eleve o braço até a altura do ombro",
-      "Desça devagar"
-    ],
-    "dicas": [
-      "Cotovelo levemente flexionado",
-      "Sem impulso"
-    ],
-    "series": "3",
-    "reps": "10 a 15",
-    "descanso": "45 a 60s"
-  },
-  "dumbbell-one-arm-zottman-preacher-curl": {
-    "principal": [
-      "Bíceps"
-    ],
-    "secundario": [
-      "Antebraço"
-    ],
-    "estabilizador": [
-      "Antebraço"
-    ],
-    "objetivo": "Trabalhar bíceps e antebraço.",
-    "execucao": [
-      "Apoie o braço no banco Scott com o halter",
-      "Suba com pegada supinada",
-      "Gire a pegada e desça com pegada pronada"
-    ],
-    "dicas": [
-      "Descida lenta",
-      "Cotovelo apoiado"
-    ],
-    "series": "3",
-    "reps": "10 a 15",
-    "descanso": "45 a 60s"
-  },
-  "dumbbell-one-arm-triceps-extension": {
-    "principal": [
-      "Tríceps"
-    ],
-    "secundario": [
-      "Antebraço"
-    ],
-    "estabilizador": [
-      "Antebraço"
-    ],
-    "objetivo": "Trabalhar o tríceps.",
-    "execucao": [
-      "Segure um halter acima da cabeça",
-      "Flexione o cotovelo descendo atrás da cabeça",
-      "Estenda o braço"
-    ],
-    "dicas": [
-      "Cotovelo apontado para cima",
-      "Core firme"
     ],
     "series": "3",
     "reps": "10 a 15",
@@ -4493,78 +3030,6 @@
     "reps": "6 a 10",
     "descanso": "90 a 120s"
   },
-  "dumbbell-preacher-curl-over-exercise-ball": {
-    "principal": [
-      "Bíceps"
-    ],
-    "secundario": [
-      "Antebraço"
-    ],
-    "estabilizador": [
-      "Antebraço"
-    ],
-    "objetivo": "Trabalhar o bíceps.",
-    "execucao": [
-      "Apoie o braço sobre a bola",
-      "Flexione o cotovelo subindo o halter",
-      "Desça devagar"
-    ],
-    "dicas": [
-      "Cotovelo apoiado",
-      "Sem impulso"
-    ],
-    "series": "3",
-    "reps": "10 a 15",
-    "descanso": "45 a 60s"
-  },
-  "dumbbell-pronate-grip-triceps-extension": {
-    "principal": [
-      "Tríceps"
-    ],
-    "secundario": [
-      "Antebraço"
-    ],
-    "estabilizador": [
-      "Antebraço"
-    ],
-    "objetivo": "Trabalhar o tríceps.",
-    "execucao": [
-      "Deite no banco com os halteres em pegada pronada",
-      "Flexione os cotovelos descendo os halteres",
-      "Estenda os braços"
-    ],
-    "dicas": [
-      "Cotovelos parados",
-      "Controle a descida"
-    ],
-    "series": "3",
-    "reps": "10 a 15",
-    "descanso": "45 a 60s"
-  },
-  "dumbbell-prone-incline-curl": {
-    "principal": [
-      "Bíceps"
-    ],
-    "secundario": [
-      "Antebraço"
-    ],
-    "estabilizador": [
-      "Antebraço"
-    ],
-    "objetivo": "Trabalhar o bíceps sem impulso.",
-    "execucao": [
-      "Deite de bruços no banco inclinado com os braços soltos",
-      "Flexione os cotovelos subindo os halteres",
-      "Desça devagar"
-    ],
-    "dicas": [
-      "Cotovelos parados",
-      "Contraia no topo"
-    ],
-    "series": "3",
-    "reps": "10 a 15",
-    "descanso": "45 a 60s"
-  },
   "dumbbell-rear-delt-row": {
     "principal": [
       "Deltoides"
@@ -4590,55 +3055,6 @@
     "reps": "6 a 10",
     "descanso": "90 a 120s"
   },
-  "dumbbell-seated-calf-raise": {
-    "principal": [
-      "Panturrilha (gastrocnêmio)"
-    ],
-    "secundario": [
-      "Posterior de coxa (isquiotibiais)"
-    ],
-    "estabilizador": [
-      "Core (abdominais)"
-    ],
-    "objetivo": "Trabalhar o sóleo.",
-    "execucao": [
-      "Sentado, apoie o halter sobre os joelhos",
-      "Suba na ponta dos pés",
-      "Desça devagar"
-    ],
-    "dicas": [
-      "Amplitude completa",
-      "Segure no topo"
-    ],
-    "series": "3",
-    "reps": "10 a 15",
-    "descanso": "45 a 60s"
-  },
-  "dumbbell-seated-front-raise": {
-    "principal": [
-      "Deltoides"
-    ],
-    "secundario": [
-      "Trapézio",
-      "Bíceps"
-    ],
-    "estabilizador": [
-      "Manguito rotador"
-    ],
-    "objetivo": "Trabalhar o deltoide anterior.",
-    "execucao": [
-      "Sentado, segure os halteres ao lado do corpo",
-      "Eleve à frente até a altura dos ombros",
-      "Desça devagar"
-    ],
-    "dicas": [
-      "Cotovelos levemente flexionados",
-      "Sem impulso"
-    ],
-    "series": "3",
-    "reps": "10 a 15",
-    "descanso": "45 a 60s"
-  },
   "dumbbell-seated-kickback": {
     "principal": [
       "Tríceps"
@@ -4658,79 +3074,6 @@
     "dicas": [
       "Cotovelo junto ao corpo",
       "Sem balançar"
-    ],
-    "series": "3",
-    "reps": "10 a 15",
-    "descanso": "45 a 60s"
-  },
-  "dumbbell-seated-lateral-raise": {
-    "principal": [
-      "Deltoides"
-    ],
-    "secundario": [
-      "Trapézio",
-      "Trapézio e romboides"
-    ],
-    "estabilizador": [
-      "Manguito rotador"
-    ],
-    "objetivo": "Trabalhar o deltoide lateral.",
-    "execucao": [
-      "Sentado, segure os halteres ao lado do corpo",
-      "Eleve até a altura dos ombros",
-      "Desça devagar"
-    ],
-    "dicas": [
-      "Cotovelos levemente flexionados",
-      "Sem impulso"
-    ],
-    "series": "3",
-    "reps": "10 a 15",
-    "descanso": "45 a 60s"
-  },
-  "dumbbell-seated-neutral-wrist-curl": {
-    "principal": [
-      "Bíceps"
-    ],
-    "secundario": [
-      "Antebraço"
-    ],
-    "estabilizador": [
-      "Antebraço"
-    ],
-    "objetivo": "Trabalhar o antebraço.",
-    "execucao": [
-      "Apoie o antebraço na coxa com pegada neutra",
-      "Flexione o punho subindo o halter",
-      "Desça devagar"
-    ],
-    "dicas": [
-      "Antebraço apoiado",
-      "Carga leve"
-    ],
-    "series": "3",
-    "reps": "10 a 15",
-    "descanso": "45 a 60s"
-  },
-  "dumbbell-seated-preacher-curl": {
-    "principal": [
-      "Bíceps"
-    ],
-    "secundario": [
-      "Antebraço"
-    ],
-    "estabilizador": [
-      "Antebraço"
-    ],
-    "objetivo": "Trabalhar o bíceps.",
-    "execucao": [
-      "Sentado, apoie o braço no banco Scott",
-      "Flexione o cotovelo subindo o halter",
-      "Desça devagar"
-    ],
-    "dicas": [
-      "Cotovelo apoiado",
-      "Descida lenta"
     ],
     "series": "3",
     "reps": "10 a 15",
@@ -4884,30 +3227,6 @@
     "reps": "6 a 10",
     "descanso": "90 a 120s"
   },
-  "dumbbell-standing-calf-raise": {
-    "principal": [
-      "Panturrilha (gastrocnêmio)"
-    ],
-    "secundario": [
-      "Tornozelos"
-    ],
-    "estabilizador": [
-      "Core (abdominais)"
-    ],
-    "objetivo": "Trabalhar a panturrilha.",
-    "execucao": [
-      "Em pé, segure os halteres ao lado do corpo",
-      "Suba na ponta dos pés",
-      "Desça devagar"
-    ],
-    "dicas": [
-      "Amplitude completa",
-      "Segure no topo"
-    ],
-    "series": "3",
-    "reps": "10 a 15",
-    "descanso": "45 a 60s"
-  },
   "dumbbell-stiff-leg-deadlift": {
     "principal": [
       "Glúteo máximo"
@@ -5036,31 +3355,6 @@
     "reps": "10 a 30 min",
     "descanso": "—"
   },
-  "sit-up-on-exercise-ball": {
-    "principal": [
-      "Reto abdominal"
-    ],
-    "secundario": [
-      "Iliopsoas (flexores do quadril)",
-      "Oblíquos"
-    ],
-    "estabilizador": [
-      "Iliopsoas (flexores do quadril)"
-    ],
-    "objetivo": "Trabalhar o reto abdominal.",
-    "execucao": [
-      "Sente na bola e deite as costas sobre ela",
-      "Suba o tronco contraindo o abdômen",
-      "Desça devagar"
-    ],
-    "dicas": [
-      "Pés firmes no chão",
-      "Não puxe o pescoço"
-    ],
-    "series": "3 a 4",
-    "reps": "12 a 20",
-    "descanso": "45 a 60s"
-  },
   "stretching-spinal-stretch-on-exercise-ball": {
     "principal": [
       "Eretores da espinha (lombar)"
@@ -5111,31 +3405,6 @@
     "series": "3",
     "reps": "10 a 15",
     "descanso": "45 a 60s"
-  },
-  "ez-barbell-anti-gravity-press": {
-    "principal": [
-      "Deltoides"
-    ],
-    "secundario": [
-      "Tríceps",
-      "Peitoral maior"
-    ],
-    "estabilizador": [
-      "Manguito rotador"
-    ],
-    "objetivo": "Trabalhar ombros e parte alta das costas.",
-    "execucao": [
-      "Deite de bruços no banco inclinado com a barra W",
-      "Puxe a barra e empurre acima da cabeça",
-      "Volte devagar"
-    ],
-    "dicas": [
-      "Carga leve",
-      "Movimento controlado"
-    ],
-    "series": "3 a 4",
-    "reps": "6 a 10",
-    "descanso": "90 a 120s"
   },
   "stretching-feet-and-ankles-rotation-stretch": {
     "principal": [
@@ -5213,30 +3482,6 @@
     "reps": "10 a 15",
     "descanso": "45 a 60s"
   },
-  "stretching-flexion-leg-sit-up": {
-    "principal": [
-      "Reto abdominal"
-    ],
-    "secundario": [
-      "Iliopsoas (flexores do quadril)"
-    ],
-    "estabilizador": [
-      "Iliopsoas (flexores do quadril)"
-    ],
-    "objetivo": "Alongar as costas e o abdômen.",
-    "execucao": [
-      "Sente com as pernas flexionadas",
-      "Incline o tronco à frente",
-      "Segure o alongamento"
-    ],
-    "dicas": [
-      "Coluna relaxada",
-      "Respire fundo"
-    ],
-    "series": "2 a 3",
-    "reps": "20 a 30 s cada lado",
-    "descanso": "15 a 30s"
-  },
   "crunch-floor-female": {
     "principal": [
       "Reto abdominal"
@@ -5259,33 +3504,6 @@
     ],
     "series": "3 a 4",
     "reps": "12 a 20",
-    "descanso": "45 a 60s"
-  },
-  "front-plank-female": {
-    "principal": [
-      "Reto abdominal"
-    ],
-    "secundario": [
-      "Transverso do abdômen",
-      "Oblíquos",
-      "Glúteo máximo",
-      "Deltoides"
-    ],
-    "estabilizador": [
-      "Iliopsoas (flexores do quadril)"
-    ],
-    "objetivo": "Fortalecer o core.",
-    "execucao": [
-      "Apoie antebraços e pontas dos pés no chão",
-      "Mantenha o corpo em linha reta",
-      "Segure o tempo planejado"
-    ],
-    "dicas": [
-      "Abdômen contraído",
-      "Quadril alinhado"
-    ],
-    "series": "3",
-    "reps": "30 a 60 s",
     "descanso": "45 a 60s"
   },
   "stretching-front-toe-touch": {
@@ -5337,31 +3555,6 @@
     "series": "3 a 4",
     "reps": "6 a 10",
     "descanso": "90 a 120s"
-  },
-  "hanging-leg-hip-raise": {
-    "principal": [
-      "Reto abdominal"
-    ],
-    "secundario": [
-      "Iliopsoas (flexores do quadril)",
-      "Lombar"
-    ],
-    "estabilizador": [
-      "Iliopsoas (flexores do quadril)"
-    ],
-    "objetivo": "Trabalhar o abdômen inferior.",
-    "execucao": [
-      "Pendure-se na barra",
-      "Eleve as pernas levando o quadril para cima",
-      "Desça devagar"
-    ],
-    "dicas": [
-      "Sem balançar",
-      "Abdômen contraído"
-    ],
-    "series": "3 a 4",
-    "reps": "12 a 20",
-    "descanso": "45 a 60s"
   },
   "hanging-straight-leg-raise": {
     "principal": [
@@ -5466,83 +3659,6 @@
     "reps": "20 a 30 s cada lado",
     "descanso": "15 a 30s"
   },
-  "incline-leg-hip-raise": {
-    "principal": [
-      "Reto abdominal"
-    ],
-    "secundario": [
-      "Iliopsoas (flexores do quadril)",
-      "Oblíquos"
-    ],
-    "estabilizador": [
-      "Iliopsoas (flexores do quadril)"
-    ],
-    "objetivo": "Trabalhar o abdômen inferior.",
-    "execucao": [
-      "Deite no banco inclinado segurando a parte alta",
-      "Eleve as pernas levando o quadril para cima",
-      "Desça devagar"
-    ],
-    "dicas": [
-      "Sem balançar",
-      "Abdômen contraído"
-    ],
-    "series": "3 a 4",
-    "reps": "12 a 20",
-    "descanso": "45 a 60s"
-  },
-  "incline-push-ups": {
-    "principal": [
-      "Peitoral maior"
-    ],
-    "secundario": [
-      "Deltoide anterior",
-      "Tríceps"
-    ],
-    "estabilizador": [
-      "Serrátil anterior"
-    ],
-    "objetivo": "Trabalhar a parte inferior do peitoral.",
-    "execucao": [
-      "Apoie as mãos em um banco elevado",
-      "Desça o peito até o banco",
-      "Empurre até estender os braços"
-    ],
-    "dicas": [
-      "Corpo em linha reta",
-      "Cotovelos a 45°"
-    ],
-    "series": "3 a 4",
-    "reps": "6 a 10",
-    "descanso": "90 a 120s"
-  },
-  "inverted-row-between-chairs": {
-    "principal": [
-      "Dorsal (latíssimo do dorso)"
-    ],
-    "secundario": [
-      "Bíceps",
-      "Romboides",
-      "Trapézio",
-      "Deltoide posterior"
-    ],
-    "estabilizador": [
-      "Eretores da espinha (lombar)"
-    ],
-    "objetivo": "Trabalhar as costas.",
-    "execucao": [
-      "Deite sob a barra improvisada e segure",
-      "Puxe o peito em direção à barra",
-      "Desça devagar"
-    ],
-    "dicas": [
-      "Corpo reto",
-      "Cadeiras firmes"
-    ],
-    "series": "3 a 4",
-    "reps": "6 a 10",
-    "descanso": "90 a 120s"
-  },
   "inverted-row-with-straps": {
     "principal": [
       "Trapézio e romboides"
@@ -5567,84 +3683,6 @@
     "series": "3 a 4",
     "reps": "6 a 10",
     "descanso": "90 a 120s"
-  },
-  "stretching-iron-cross-stretch": {
-    "principal": [
-      "Oblíquos"
-    ],
-    "secundario": [
-      "Eretores da espinha (lombar)",
-      "Glúteo médio",
-      "Glúteo máximo",
-      "Peitoral maior"
-    ],
-    "estabilizador": [
-      "Iliopsoas (flexores do quadril)"
-    ],
-    "objetivo": "Alongar a lateral do tronco e a coluna.",
-    "execucao": [
-      "Deite de costas com os braços abertos",
-      "Leve uma perna cruzando o corpo",
-      "Segure e troque de lado"
-    ],
-    "dicas": [
-      "Ombros no chão",
-      "Respire fundo"
-    ],
-    "series": "2 a 3",
-    "reps": "20 a 30 s cada lado",
-    "descanso": "15 a 30s"
-  },
-  "jackknife-pilates": {
-    "principal": [
-      "Reto abdominal"
-    ],
-    "secundario": [
-      "Iliopsoas (flexores do quadril)",
-      "Lombar",
-      "Glúteo máximo"
-    ],
-    "estabilizador": [
-      "Iliopsoas (flexores do quadril)"
-    ],
-    "objetivo": "Trabalhar o reto abdominal.",
-    "execucao": [
-      "Deite de costas com braços e pernas estendidos",
-      "Suba o tronco e as pernas ao mesmo tempo",
-      "Desça devagar"
-    ],
-    "dicas": [
-      "Movimento controlado",
-      "Core firme"
-    ],
-    "series": "3 a 4",
-    "reps": "12 a 20",
-    "descanso": "45 a 60s"
-  },
-  "jack-knife-floor": {
-    "principal": [
-      "Reto abdominal"
-    ],
-    "secundario": [
-      "Iliopsoas (flexores do quadril)",
-      "Oblíquos"
-    ],
-    "estabilizador": [
-      "Iliopsoas (flexores do quadril)"
-    ],
-    "objetivo": "Trabalhar o reto abdominal.",
-    "execucao": [
-      "Deite de costas com os braços acima da cabeça",
-      "Leve braços e pernas ao encontro",
-      "Volte devagar"
-    ],
-    "dicas": [
-      "Sem impulso",
-      "Abdômen contraído"
-    ],
-    "series": "3 a 4",
-    "reps": "12 a 20",
-    "descanso": "45 a 60s"
   },
   "jack-split-crunches": {
     "principal": [
@@ -5752,33 +3790,6 @@
     "reps": "10 a 30 min",
     "descanso": "—"
   },
-  "kettlebell-deadlift": {
-    "principal": [
-      "Glúteo máximo"
-    ],
-    "secundario": [
-      "Posterior de coxa (isquiotibiais)",
-      "Eretores da espinha (lombar)",
-      "Quadríceps",
-      "Antebraço"
-    ],
-    "estabilizador": [
-      "Eretores da espinha (lombar)"
-    ],
-    "objetivo": "Trabalhar glúteos e posterior de coxa.",
-    "execucao": [
-      "Fique com o kettlebell entre os pés",
-      "Incline o quadril para trás e segure a alça",
-      "Estenda o quadril para subir"
-    ],
-    "dicas": [
-      "Coluna neutra",
-      "Empurre o chão"
-    ],
-    "series": "3 a 4",
-    "reps": "6 a 10",
-    "descanso": "90 a 120s"
-  },
   "stretching-kneeling-back-rotation-stretch": {
     "principal": [
       "Coluna torácica (eretores)"
@@ -5856,81 +3867,6 @@
     "reps": "20 a 30 s cada lado",
     "descanso": "15 a 30s"
   },
-  "landmine-180": {
-    "principal": [
-      "Reto abdominal"
-    ],
-    "secundario": [
-      "Oblíquos",
-      "Quadríceps"
-    ],
-    "estabilizador": [
-      "Iliopsoas (flexores do quadril)"
-    ],
-    "objetivo": "Trabalhar o core e os oblíquos.",
-    "execucao": [
-      "Segure a ponta da barra com as duas mãos à frente do peito",
-      "Gire o tronco levando a barra de um lado ao outro",
-      "Mantenha o controle"
-    ],
-    "dicas": [
-      "Pés firmes",
-      "Gire pelo tronco"
-    ],
-    "series": "3 a 4",
-    "reps": "12 a 20",
-    "descanso": "45 a 60s"
-  },
-  "crunch-leg-raise": {
-    "principal": [
-      "Reto abdominal"
-    ],
-    "secundario": [
-      "Iliopsoas (flexores do quadril)",
-      "Oblíquos"
-    ],
-    "estabilizador": [
-      "Iliopsoas (flexores do quadril)"
-    ],
-    "objetivo": "Trabalhar o abdômen.",
-    "execucao": [
-      "Deite de costas com as pernas estendidas",
-      "Suba o tronco e as pernas juntos",
-      "Desça devagar"
-    ],
-    "dicas": [
-      "Sem impulso",
-      "Lombar apoiada"
-    ],
-    "series": "3 a 4",
-    "reps": "12 a 20",
-    "descanso": "45 a 60s"
-  },
-  "leg-raise-hip-lift": {
-    "principal": [
-      "Reto abdominal"
-    ],
-    "secundario": [
-      "Iliopsoas (flexores do quadril)",
-      "Lombar"
-    ],
-    "estabilizador": [
-      "Iliopsoas (flexores do quadril)"
-    ],
-    "objetivo": "Trabalhar o abdômen inferior.",
-    "execucao": [
-      "Deite de costas com as pernas elevadas",
-      "Eleve o quadril em direção ao teto",
-      "Desça devagar"
-    ],
-    "dicas": [
-      "Sem balançar",
-      "Controle o movimento"
-    ],
-    "series": "3 a 4",
-    "reps": "12 a 20",
-    "descanso": "45 a 60s"
-  },
   "lever-high-row": {
     "principal": [
       "Trapézio e romboides"
@@ -5955,56 +3891,6 @@
     "series": "3 a 4",
     "reps": "6 a 10",
     "descanso": "90 a 120s"
-  },
-  "lever-horizontal-leg-press": {
-    "principal": [
-      "Quadríceps"
-    ],
-    "secundario": [
-      "Glúteo máximo",
-      "Posterior de coxa (isquiotibiais)",
-      "Adutores"
-    ],
-    "estabilizador": [
-      "Core (abdominais e lombar)"
-    ],
-    "objetivo": "Trabalhar pernas e glúteos.",
-    "execucao": [
-      "Sente-se e apoie os pés na plataforma",
-      "Empurre até quase estender os joelhos",
-      "Volte devagar"
-    ],
-    "dicas": [
-      "Não trave os joelhos",
-      "Quadril apoiado"
-    ],
-    "series": "3 a 4",
-    "reps": "6 a 10",
-    "descanso": "90 a 120s"
-  },
-  "lever-kneeling-leg-curl": {
-    "principal": [
-      "Posterior de coxa (isquiotibiais)"
-    ],
-    "secundario": [
-      "Glúteo máximo"
-    ],
-    "estabilizador": [
-      "Core (abdominais e lombar)"
-    ],
-    "objetivo": "Trabalhar o posterior de coxa.",
-    "execucao": [
-      "Ajoelhe-se na máquina e ajuste o apoio",
-      "Flexione o joelho levando o calcanhar ao glúteo",
-      "Volte devagar"
-    ],
-    "dicas": [
-      "Quadril firme",
-      "Controle a volta"
-    ],
-    "series": "3",
-    "reps": "10 a 15",
-    "descanso": "45 a 60s"
   },
   "lever-reverse-hyperextension": {
     "principal": [
@@ -6106,31 +3992,6 @@
     "reps": "12 a 20",
     "descanso": "45 a 60s"
   },
-  "lever-seated-dips": {
-    "principal": [
-      "Tríceps"
-    ],
-    "secundario": [
-      "Peitoral maior",
-      "Deltoide anterior"
-    ],
-    "estabilizador": [
-      "Antebraço"
-    ],
-    "objetivo": "Trabalhar o tríceps.",
-    "execucao": [
-      "Sente-se e segure as alças",
-      "Empurre para baixo estendendo os cotovelos",
-      "Volte devagar"
-    ],
-    "dicas": [
-      "Cotovelos junto ao corpo",
-      "Ombros para baixo"
-    ],
-    "series": "3 a 4",
-    "reps": "6 a 10",
-    "descanso": "90 a 120s"
-  },
   "lever-seated-hip-adduction": {
     "principal": [
       "Adutores"
@@ -6151,55 +4012,6 @@
     "dicas": [
       "Sem balançar",
       "Controle a volta"
-    ],
-    "series": "3",
-    "reps": "10 a 15",
-    "descanso": "45 a 60s"
-  },
-  "lever-shrug": {
-    "principal": [
-      "Trapézio"
-    ],
-    "secundario": [
-      "Deltoides"
-    ],
-    "estabilizador": [
-      "Eretores da espinha (lombar)"
-    ],
-    "objetivo": "Trabalhar o trapézio.",
-    "execucao": [
-      "Posicione-se na máquina segurando as alças",
-      "Encolha os ombros",
-      "Desça devagar"
-    ],
-    "dicas": [
-      "Sem girar os ombros",
-      "Segure 1 segundo"
-    ],
-    "series": "3",
-    "reps": "10 a 15",
-    "descanso": "45 a 60s"
-  },
-  "lever-standing-hip-extension": {
-    "principal": [
-      "Glúteo máximo"
-    ],
-    "secundario": [
-      "Posterior de coxa (isquiotibiais)",
-      "Eretores da espinha (lombar)"
-    ],
-    "estabilizador": [
-      "Core (abdominais e lombar)"
-    ],
-    "objetivo": "Trabalhar os glúteos.",
-    "execucao": [
-      "Fique em pé apoiado na máquina",
-      "Estenda a perna para trás",
-      "Volte devagar"
-    ],
-    "dicas": [
-      "Tronco firme",
-      "Contraia o glúteo"
     ],
     "series": "3",
     "reps": "10 a 15",
@@ -6357,57 +4169,6 @@
     "reps": "12 a 20",
     "descanso": "45 a 60s"
   },
-  "lying-straight-leg-raise": {
-    "principal": [
-      "Iliopsoas (flexores do quadril)"
-    ],
-    "secundario": [
-      "Reto abdominal",
-      "Reto abdominal (porção inferior)"
-    ],
-    "estabilizador": [
-      "Iliopsoas (flexores do quadril)"
-    ],
-    "objetivo": "Trabalhar o abdômen inferior.",
-    "execucao": [
-      "Deite de costas com as pernas estendidas",
-      "Eleve as pernas até a vertical",
-      "Desça devagar"
-    ],
-    "dicas": [
-      "Lombar apoiada",
-      "Sem balançar"
-    ],
-    "series": "3 a 4",
-    "reps": "12 a 20",
-    "descanso": "45 a 60s"
-  },
-  "medicine-ball-sit-up-wall": {
-    "principal": [
-      "Reto abdominal"
-    ],
-    "secundario": [
-      "Iliopsoas (flexores do quadril)",
-      "Oblíquos",
-      "Deltoides"
-    ],
-    "estabilizador": [
-      "Iliopsoas (flexores do quadril)"
-    ],
-    "objetivo": "Trabalhar o abdômen.",
-    "execucao": [
-      "Deite de costas segurando a bola",
-      "Suba o tronco e arremesse a bola na parede",
-      "Receba e desça devagar"
-    ],
-    "dicas": [
-      "Core firme",
-      "Controle a descida"
-    ],
-    "series": "3 a 4",
-    "reps": "12 a 20",
-    "descanso": "45 a 60s"
-  },
   "stretching-middle-back-stretch-1": {
     "principal": [
       "Romboides e trapézio médio"
@@ -6485,31 +4246,6 @@
     "reps": "20 a 30 s cada lado",
     "descanso": "15 a 30s"
   },
-  "old-school-reverse-extensions": {
-    "principal": [
-      "Tríceps"
-    ],
-    "secundario": [
-      "Deltoide posterior",
-      "Dorsal (latíssimo do dorso)"
-    ],
-    "estabilizador": [
-      "Antebraço"
-    ],
-    "objetivo": "Trabalhar o tríceps.",
-    "execucao": [
-      "Apoie as mãos no banco atrás do corpo",
-      "Desça flexionando os cotovelos",
-      "Empurre até estender os braços"
-    ],
-    "dicas": [
-      "Cotovelos junto ao corpo",
-      "Ombros para baixo"
-    ],
-    "series": "3",
-    "reps": "10 a 15",
-    "descanso": "45 a 60s"
-  },
   "otis-ups": {
     "principal": [
       "Reto abdominal"
@@ -6586,56 +4322,6 @@
     "reps": "20 a 30 s cada lado",
     "descanso": "15 a 30s"
   },
-  "corkscrew-pilates": {
-    "principal": [
-      "Reto abdominal"
-    ],
-    "secundario": [
-      "Oblíquos",
-      "Iliopsoas (flexores do quadril)"
-    ],
-    "estabilizador": [
-      "Iliopsoas (flexores do quadril)"
-    ],
-    "objetivo": "Trabalhar abdômen e controle do core.",
-    "execucao": [
-      "Deite de costas com as pernas elevadas",
-      "Faça círculos com as pernas juntas",
-      "Troque o sentido"
-    ],
-    "dicas": [
-      "Lombar apoiada",
-      "Movimento controlado"
-    ],
-    "series": "3 a 4",
-    "reps": "12 a 20",
-    "descanso": "45 a 60s"
-  },
-  "hundred-pilates": {
-    "principal": [
-      "Reto abdominal"
-    ],
-    "secundario": [
-      "Oblíquos",
-      "Iliopsoas (flexores do quadril)"
-    ],
-    "estabilizador": [
-      "Iliopsoas (flexores do quadril)"
-    ],
-    "objetivo": "Trabalhar o core e a respiração.",
-    "execucao": [
-      "Deite de costas com as pernas elevadas",
-      "Bata os braços ao lado do corpo",
-      "Respire em ciclos"
-    ],
-    "dicas": [
-      "Core firme",
-      "Pescoço relaxado"
-    ],
-    "series": "3",
-    "reps": "30 a 60 s",
-    "descanso": "45 a 60s"
-  },
   "stretching-plyo-side-lunge-stretch": {
     "principal": [
       "Adutores"
@@ -6661,33 +4347,6 @@
     "series": "2 a 3",
     "reps": "20 a 30 s cada lado",
     "descanso": "15 a 30s"
-  },
-  "chin-ups-pull-ups": {
-    "principal": [
-      "Dorsal (latíssimo do dorso)"
-    ],
-    "secundario": [
-      "Bíceps",
-      "Braquial",
-      "Romboides",
-      "Trapézio"
-    ],
-    "estabilizador": [
-      "Eretores da espinha (lombar)"
-    ],
-    "objetivo": "Trabalhar dorsais e bíceps.",
-    "execucao": [
-      "Segure a barra",
-      "Puxe o corpo até o queixo passar da barra",
-      "Desça devagar"
-    ],
-    "dicas": [
-      "Sem balançar",
-      "Escápulas para baixo"
-    ],
-    "series": "3 a 4",
-    "reps": "6 a 10",
-    "descanso": "90 a 120s"
   },
   "rear-decline-bridge": {
     "principal": [
@@ -6840,31 +4499,6 @@
     "reps": "20 a 30 s cada lado",
     "descanso": "15 a 30s"
   },
-  "reverse-grip-machine-lat-pulldown": {
-    "principal": [
-      "Dorsal (latíssimo do dorso)"
-    ],
-    "secundario": [
-      "Bíceps",
-      "Antebraço"
-    ],
-    "estabilizador": [
-      "Eretores da espinha (lombar)"
-    ],
-    "objetivo": "Trabalhar dorsais e bíceps.",
-    "execucao": [
-      "Sente-se e segure a barra com pegada supinada",
-      "Puxe até o peito",
-      "Volte devagar"
-    ],
-    "dicas": [
-      "Sem balançar",
-      "Escápulas para baixo"
-    ],
-    "series": "3 a 4",
-    "reps": "6 a 10",
-    "descanso": "90 a 120s"
-  },
   "reverse-grip-pull-up": {
     "principal": [
       "Dorsal (latíssimo do dorso)"
@@ -6940,33 +4574,6 @@
     "dicas": [
       "Corpo reto",
       "Cotovelos abertos"
-    ],
-    "series": "3 a 4",
-    "reps": "6 a 10",
-    "descanso": "90 a 120s"
-  },
-  "rotate-push-up-female": {
-    "principal": [
-      "Peitoral maior"
-    ],
-    "secundario": [
-      "Deltoides",
-      "Tríceps",
-      "Oblíquos",
-      "Serrátil anterior"
-    ],
-    "estabilizador": [
-      "Serrátil anterior"
-    ],
-    "objetivo": "Trabalhar peitoral, ombros e core.",
-    "execucao": [
-      "Faça uma flexão de braços",
-      "Ao subir, gire o tronco levantando um braço",
-      "Volte e alterne"
-    ],
-    "dicas": [
-      "Core firme",
-      "Movimento controlado"
     ],
     "series": "3 a 4",
     "reps": "6 a 10",
@@ -7229,82 +4836,6 @@
     "reps": "20 a 30 s cada lado",
     "descanso": "15 a 30s"
   },
-  "seated-twist-straight-arm": {
-    "principal": [
-      "Oblíquos"
-    ],
-    "secundario": [
-      "Reto abdominal",
-      "Transverso do abdômen",
-      "Iliopsoas (flexores do quadril)"
-    ],
-    "estabilizador": [
-      "Iliopsoas (flexores do quadril)"
-    ],
-    "objetivo": "Trabalhar os oblíquos.",
-    "execucao": [
-      "Sente-se com o tronco ereto e os braços estendidos",
-      "Gire o tronco para um lado",
-      "Volte e alterne"
-    ],
-    "dicas": [
-      "Quadril parado",
-      "Movimento controlado"
-    ],
-    "series": "3 a 4",
-    "reps": "12 a 20",
-    "descanso": "45 a 60s"
-  },
-  "seated-twist-on-stability-ball": {
-    "principal": [
-      "Oblíquos"
-    ],
-    "secundario": [
-      "Reto abdominal",
-      "Iliopsoas (flexores do quadril)"
-    ],
-    "estabilizador": [
-      "Iliopsoas (flexores do quadril)"
-    ],
-    "objetivo": "Trabalhar os oblíquos.",
-    "execucao": [
-      "Sente-se na bola com os braços à frente",
-      "Gire o tronco para um lado",
-      "Volte e alterne"
-    ],
-    "dicas": [
-      "Quadril estável",
-      "Core firme"
-    ],
-    "series": "3 a 4",
-    "reps": "12 a 20",
-    "descanso": "45 a 60s"
-  },
-  "stretching-seated-twist-straight-arm": {
-    "principal": [
-      "Oblíquos"
-    ],
-    "secundario": [
-      "Eretores da espinha (lombar)",
-      "Glúteo máximo"
-    ],
-    "estabilizador": [
-      "Iliopsoas (flexores do quadril)"
-    ],
-    "objetivo": "Alongar a coluna e a lateral do tronco.",
-    "execucao": [
-      "Sente-se com a coluna ereta",
-      "Gire o tronco com os braços estendidos",
-      "Segure e troque"
-    ],
-    "dicas": [
-      "Coluna alongada",
-      "Respire fundo"
-    ],
-    "series": "2 a 3",
-    "reps": "20 a 30 s cada lado",
-    "descanso": "15 a 30s"
-  },
   "stretching-seated-wide-angle-pose-sequence": {
     "principal": [
       "Adutores"
@@ -7330,58 +4861,6 @@
     "series": "2 a 3",
     "reps": "20 a 30 s cada lado",
     "descanso": "15 a 30s"
-  },
-  "pull-up-shoulder-grip": {
-    "principal": [
-      "Dorsal (latíssimo do dorso)"
-    ],
-    "secundario": [
-      "Bíceps",
-      "Romboides",
-      "Trapézio",
-      "Antebraço"
-    ],
-    "estabilizador": [
-      "Eretores da espinha (lombar)"
-    ],
-    "objetivo": "Trabalhar dorsais e bíceps.",
-    "execucao": [
-      "Segure a barra na largura dos ombros",
-      "Puxe até o queixo passar da barra",
-      "Desça devagar"
-    ],
-    "dicas": [
-      "Sem balançar",
-      "Escápulas para baixo"
-    ],
-    "series": "3 a 4",
-    "reps": "6 a 10",
-    "descanso": "90 a 120s"
-  },
-  "side-bend-on-stability-ball": {
-    "principal": [
-      "Oblíquos"
-    ],
-    "secundario": [
-      "Reto abdominal",
-      "Quadrado lombar"
-    ],
-    "estabilizador": [
-      "Iliopsoas (flexores do quadril)"
-    ],
-    "objetivo": "Trabalhar os oblíquos.",
-    "execucao": [
-      "Apoie a lateral do tronco na bola",
-      "Incline o tronco para cima",
-      "Volte devagar"
-    ],
-    "dicas": [
-      "Quadril firme",
-      "Movimento lento"
-    ],
-    "series": "3 a 4",
-    "reps": "12 a 20",
-    "descanso": "45 a 60s"
   },
   "stretching-slopes-towards-stretch": {
     "principal": [
@@ -7460,32 +4939,6 @@
     "reps": "20 a 30 s cada lado",
     "descanso": "15 a 30s"
   },
-  "single-dumbbell-stiff-leg-deadlift": {
-    "principal": [
-      "Posterior de coxa (isquiotibiais)"
-    ],
-    "secundario": [
-      "Glúteo máximo",
-      "Lombar",
-      "Eretores da espinha (lombar)"
-    ],
-    "estabilizador": [
-      "Eretores da espinha (lombar)"
-    ],
-    "objetivo": "Trabalhar posterior de coxa e glúteos.",
-    "execucao": [
-      "Segure um halter à frente das coxas",
-      "Incline o tronco com as pernas quase retas",
-      "Suba estendendo o quadril"
-    ],
-    "dicas": [
-      "Coluna neutra",
-      "Halter perto das pernas"
-    ],
-    "series": "3 a 4",
-    "reps": "6 a 10",
-    "descanso": "90 a 120s"
-  },
   "stretching-single-leg-stretch-bent-knee": {
     "principal": [
       "Iliopsoas (flexores do quadril)"
@@ -7563,31 +5016,6 @@
     "reps": "12 a 20",
     "descanso": "45 a 60s"
   },
-  "sit-up": {
-    "principal": [
-      "Reto abdominal"
-    ],
-    "secundario": [
-      "Iliopsoas (flexores do quadril)",
-      "Oblíquos"
-    ],
-    "estabilizador": [
-      "Iliopsoas (flexores do quadril)"
-    ],
-    "objetivo": "Trabalhar o reto abdominal.",
-    "execucao": [
-      "Deite com os joelhos dobrados e os braços cruzados",
-      "Suba o tronco até sentar",
-      "Desça devagar"
-    ],
-    "dicas": [
-      "Sem impulso",
-      "Core firme"
-    ],
-    "series": "3 a 4",
-    "reps": "12 a 20",
-    "descanso": "45 a 60s"
-  },
   "sled-45-degree-leg-wide-press": {
     "principal": [
       "Quadríceps"
@@ -7614,159 +5042,6 @@
     "reps": "6 a 10",
     "descanso": "90 a 120s"
   },
-  "smith-chair-squat": {
-    "principal": [
-      "Quadríceps"
-    ],
-    "secundario": [
-      "Glúteo máximo",
-      "Posterior de coxa (isquiotibiais)",
-      "Panturrilha (gastrocnêmio)"
-    ],
-    "estabilizador": [
-      "Core (abdominais e lombar)"
-    ],
-    "objetivo": "Trabalhar o quadríceps com apoio.",
-    "execucao": [
-      "Posicione-se sob a barra do Smith com os pés à frente",
-      "Desça até quase sentar",
-      "Suba empurrando o chão"
-    ],
-    "dicas": [
-      "Pés à frente do corpo",
-      "Coluna reta"
-    ],
-    "series": "3 a 4",
-    "reps": "6 a 10",
-    "descanso": "90 a 120s"
-  },
-  "smith-calf-raise": {
-    "principal": [
-      "Panturrilha (gastrocnêmio)"
-    ],
-    "secundario": [
-      "Sóleo"
-    ],
-    "estabilizador": [
-      "Core (abdominais)"
-    ],
-    "objetivo": "Trabalhar a panturrilha.",
-    "execucao": [
-      "Apoie a barra nos ombros com a ponta dos pés elevada",
-      "Suba na ponta dos pés",
-      "Desça alongando"
-    ],
-    "dicas": [
-      "Amplitude completa",
-      "Sem balançar"
-    ],
-    "series": "3",
-    "reps": "10 a 15",
-    "descanso": "45 a 60s"
-  },
-  "smith-deadlift-deadlift-1": {
-    "principal": [
-      "Eretores da espinha (lombar)"
-    ],
-    "secundario": [
-      "Glúteo máximo",
-      "Posterior de coxa (isquiotibiais)",
-      "Trapézio",
-      "Antebraço"
-    ],
-    "estabilizador": [
-      "Eretores da espinha (lombar)"
-    ],
-    "objetivo": "Trabalhar glúteos e posterior de coxa.",
-    "execucao": [
-      "Segure a barra do Smith à frente das coxas",
-      "Incline o quadril e desça a barra",
-      "Estenda o quadril para subir"
-    ],
-    "dicas": [
-      "Coluna neutra",
-      "Barra perto das pernas"
-    ],
-    "series": "3 a 4",
-    "reps": "6 a 10",
-    "descanso": "90 a 120s"
-  },
-  "smith-leg-press": {
-    "principal": [
-      "Quadríceps"
-    ],
-    "secundario": [
-      "Glúteo máximo",
-      "Posterior de coxa (isquiotibiais)",
-      "Adutores"
-    ],
-    "estabilizador": [
-      "Core (abdominais e lombar)"
-    ],
-    "objetivo": "Trabalhar quadríceps e glúteos.",
-    "execucao": [
-      "Deite sob a barra e apoie os pés nela",
-      "Flexione os joelhos descendo a barra",
-      "Empurre até quase estender"
-    ],
-    "dicas": [
-      "Controle a descida",
-      "Não trave os joelhos"
-    ],
-    "series": "3 a 4",
-    "reps": "6 a 10",
-    "descanso": "90 a 120s"
-  },
-  "smith-seated-shoulder-press": {
-    "principal": [
-      "Deltoides"
-    ],
-    "secundario": [
-      "Tríceps",
-      "Trapézio e romboides"
-    ],
-    "estabilizador": [
-      "Manguito rotador"
-    ],
-    "objetivo": "Trabalhar os ombros.",
-    "execucao": [
-      "Sente-se sob a barra do Smith",
-      "Empurre a barra acima da cabeça",
-      "Desça até a altura do queixo"
-    ],
-    "dicas": [
-      "Core firme",
-      "Sem arquear a lombar"
-    ],
-    "series": "3 a 4",
-    "reps": "6 a 10",
-    "descanso": "90 a 120s"
-  },
-  "spell-caster": {
-    "principal": [
-      "Reto abdominal"
-    ],
-    "secundario": [
-      "Oblíquos",
-      "Lombar"
-    ],
-    "estabilizador": [
-      "Iliopsoas (flexores do quadril)"
-    ],
-    "objetivo": "Trabalhar o core e os oblíquos.",
-    "execucao": [
-      "Em pé, segure um halter com as duas mãos",
-      "Gire o tronco levando o halter de um lado ao outro",
-      "Mantenha o controle"
-    ],
-    "dicas": [
-      "Pés firmes",
-      "Gire pelo tronco"
-    ],
-    "series": "3 a 4",
-    "reps": "12 a 20",
-    "descanso": "45 a 60s"
-  },
   "stretching-spine-stretch": {
     "principal": [
       "Eretores da espinha (lombar)"
@@ -7791,84 +5066,6 @@
     "series": "2 a 3",
     "reps": "20 a 30 s cada lado",
     "descanso": "15 a 30s"
-  },
-  "squat": {
-    "principal": [
-      "Quadríceps"
-    ],
-    "secundario": [
-      "Glúteo máximo",
-      "Posterior de coxa (isquiotibiais)",
-      "Eretores da espinha (lombar)",
-      "Adutores"
-    ],
-    "estabilizador": [
-      "Core (abdominais e lombar)"
-    ],
-    "objetivo": "Trabalhar pernas e glúteos.",
-    "execucao": [
-      "Em pé, com os pés na largura dos ombros",
-      "Agache mantendo o tronco ereto",
-      "Suba empurrando o chão"
-    ],
-    "dicas": [
-      "Joelhos alinhados com os pés",
-      "Calcanhares no chão"
-    ],
-    "series": "3 a 4",
-    "reps": "6 a 10",
-    "descanso": "90 a 120s"
-  },
-  "leg-curl-on-stability-ball": {
-    "principal": [
-      "Posterior de coxa (isquiotibiais)"
-    ],
-    "secundario": [
-      "Glúteo máximo",
-      "Panturrilha (gastrocnêmio)",
-      "Eretores da espinha (lombar)"
-    ],
-    "estabilizador": [
-      "Antebraço"
-    ],
-    "objetivo": "Trabalhar o posterior de coxa.",
-    "execucao": [
-      "Deite de costas com os calcanhares sobre a bola",
-      "Eleve o quadril e traga a bola com os pés",
-      "Estenda devagar"
-    ],
-    "dicas": [
-      "Quadril elevado",
-      "Core firme"
-    ],
-    "series": "3",
-    "reps": "10 a 15",
-    "descanso": "45 a 60s"
-  },
-  "crunch-legs-on-stability-ball": {
-    "principal": [
-      "Reto abdominal"
-    ],
-    "secundario": [
-      "Oblíquos",
-      "Iliopsoas (flexores do quadril)"
-    ],
-    "estabilizador": [
-      "Iliopsoas (flexores do quadril)"
-    ],
-    "objetivo": "Trabalhar o reto abdominal.",
-    "execucao": [
-      "Deite de costas com as pernas apoiadas na bola",
-      "Suba o tronco contraindo o abdômen",
-      "Desça devagar"
-    ],
-    "dicas": [
-      "Sem puxar o pescoço",
-      "Lombar apoiada"
-    ],
-    "series": "3 a 4",
-    "reps": "12 a 20",
-    "descanso": "45 a 60s"
   },
   "stretching-stairs-calf-stretch": {
     "principal": [
@@ -8222,58 +5419,6 @@
     "reps": "12 a 20",
     "descanso": "45 a 60s"
   },
-  "lying-supine-dumbbell-curl": {
-    "principal": [
-      "Bíceps"
-    ],
-    "secundario": [
-      "Braquial",
-      "Antebraço"
-    ],
-    "estabilizador": [
-      "Antebraço"
-    ],
-    "objetivo": "Trabalhar o bíceps.",
-    "execucao": [
-      "Deite de costas no banco segurando os halteres",
-      "Flexione os cotovelos subindo os halteres",
-      "Desça devagar"
-    ],
-    "dicas": [
-      "Cotovelos parados",
-      "Sem balançar"
-    ],
-    "series": "3",
-    "reps": "10 a 15",
-    "descanso": "45 a 60s"
-  },
-  "treadmill-running": {
-    "principal": [
-      "Sistema cardiovascular"
-    ],
-    "secundario": [
-      "Quadríceps",
-      "Posterior de coxa (isquiotibiais)",
-      "Panturrilha (gastrocnêmio)",
-      "Glúteo máximo"
-    ],
-    "estabilizador": [
-      "Core (abdominais)"
-    ],
-    "objetivo": "Melhorar o condicionamento cardiovascular.",
-    "execucao": [
-      "Comece caminhando na esteira",
-      "Aumente a velocidade gradualmente",
-      "Termine desacelerando"
-    ],
-    "dicas": [
-      "Postura ereta",
-      "Passadas leves"
-    ],
-    "series": "1",
-    "reps": "10 a 30 min",
-    "descanso": "—"
-  },
   "triceps-dips": {
     "principal": [
       "Tríceps"
@@ -8373,33 +5518,6 @@
     "reps": "12 a 20",
     "descanso": "45 a 60s"
   },
-  "walk-wave-machine": {
-    "principal": [
-      "Sistema cardiovascular"
-    ],
-    "secundario": [
-      "Glúteo máximo",
-      "Quadríceps",
-      "Posterior de coxa (isquiotibiais)",
-      "Abdutores do quadril"
-    ],
-    "estabilizador": [
-      "Core (abdominais)"
-    ],
-    "objetivo": "Melhorar o condicionamento cardiovascular.",
-    "execucao": [
-      "Suba na máquina e segure as alças",
-      "Mantenha o movimento de caminhada",
-      "Termine reduzindo o ritmo"
-    ],
-    "dicas": [
-      "Postura ereta",
-      "Ritmo constante"
-    ],
-    "series": "1",
-    "reps": "10 a 30 min",
-    "descanso": "—"
-  },
   "weighted-leg-extension-crunch": {
     "principal": [
       "Reto abdominal"
@@ -8420,31 +5538,6 @@
     "dicas": [
       "Core firme",
       "Sem impulso"
-    ],
-    "series": "3 a 4",
-    "reps": "12 a 20",
-    "descanso": "45 a 60s"
-  },
-  "weighted-lying-twist": {
-    "principal": [
-      "Oblíquos"
-    ],
-    "secundario": [
-      "Reto abdominal",
-      "Iliopsoas (flexores do quadril)"
-    ],
-    "estabilizador": [
-      "Iliopsoas (flexores do quadril)"
-    ],
-    "objetivo": "Trabalhar os oblíquos.",
-    "execucao": [
-      "Deite de costas com os joelhos dobrados segurando o peso",
-      "Gire as pernas para um lado",
-      "Volte e alterne"
-    ],
-    "dicas": [
-      "Ombros no chão",
-      "Movimento controlado"
     ],
     "series": "3 a 4",
     "reps": "12 a 20",

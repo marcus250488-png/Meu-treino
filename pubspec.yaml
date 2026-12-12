@@ -1,7 +1,7 @@
 name: treino_app
 description: Meu treino - Fase 2
 publish_to: none
-version: 1.14.76+115
+version: 1.14.77+116
 environment:
   sdk: '>=3.3.0 <4.0.0'
 dependencies:
@@ -78,23 +78,15 @@ flutter:
     - assets/videos/abdominal-supra.mp4
     - assets/videos/sit-ups.mp4
     - assets/videos/crunch-floor-female.mp4
-    - assets/videos/crunch-on-bench.mp4
     - assets/videos/lever-seated-crunch-1.mp4
     - assets/videos/reverse-crunch-female.mp4
-    - assets/videos/sit-up.mp4
-    - assets/videos/chest-lift-with-rotation.mp4
     - assets/videos/twisting-crunch.mp4
     - assets/videos/45-degree-bycicle-twisting-crunch.mp4
-    - assets/videos/45-degree-bycicle-twisting-crunch-1.mp4
     - assets/videos/jack-split-crunches.mp4
-    - assets/videos/crunch-leg-raise.mp4
     - assets/videos/crunch-straight-leg-up.mp4
-    - assets/videos/crunch-legs-on-stability-ball.mp4
     - assets/videos/weighted-leg-extension-crunch.mp4
     - assets/videos/v-up.mp4
     - assets/videos/otis-ups.mp4
-    - assets/videos/sit-up-on-exercise-ball.mp4
-    - assets/videos/medicine-ball-sit-up-wall.mp4
     - assets/videos/supino-reto-barra.mp4
     - assets/videos/barra-fixa.mp4
     - assets/videos/agachamento-livre.mp4

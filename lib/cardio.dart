@@ -475,7 +475,7 @@ class _CardioEstado extends State<CardioTela> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                TextoPlacar('Cardio', style: titulo(56).copyWith(letterSpacing: -1), umaLinha: true),
+                TextoPlacar('Cardio', style: titulo(56), umaLinha: true),
                 const Text('Escolha, ajuste e comece',
                     style: TextStyle(color: kMudo)),
               ],

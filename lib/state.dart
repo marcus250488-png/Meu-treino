@@ -16,6 +16,7 @@ import 'nivel.dart';
 import 'prontidao.dart';
 import 'carga_util.dart';
 import 'sync_util.dart';
+import 'exercicios_removidos.dart';
 export 'carga_util.dart';
 export 'sync_util.dart';
 
@@ -1030,6 +1031,7 @@ class AppState extends ChangeNotifier {
         _mapa(d['obs']).map((k, v) => MapEntry('$k', '$v')));
     cargas = Map<String, String>.from(
         _mapa(d['cargas']).map((k, v) => MapEntry('$k', '$v')));
+    _remapearRemovidos();
     _ajustarInicioVazio();
     if (inicioPlano == null && (plano.isNotEmpty || feitos.isNotEmpty)) {
       final datas = feitos.map(dataDaChave).whereType<DateTime>().toList();
@@ -1038,6 +1040,29 @@ class AppState extends ChangeNotifier {
       inicioPlano = DateTime(b.year, b.month, b.day)
           .subtract(Duration(days: b.weekday - 1));
     }
+  }
+
+  /// Corte enxuto da biblioteca (2026-12-12): exercicio excluido que estava
+  /// no plano/cargas/obs passa a apontar para o equivalente mantido, com
+  /// nome/grupo dele. Historico nao muda (guarda nome/cargas, sem exId).
+  void _remapearRemovidos() {
+    for (final d in plano) {
+      for (final it in d.itens) {
+        final novo = kExerciciosRemovidos[it.exId];
+        if (novo == null) continue;
+        it.exId = novo;
+        for (final e in _base) {
+          if (e.id == novo) {
+            it.nome = e.nome;
+            it.grupo = e.grupo;
+            break;
+          }
+        }
+      }
+    }
+    cargas = remapearIdsRemovidos(cargas);
+    obs = remapearIdsRemovidos(obs);
+    exOver.removeWhere((k, _) => kExerciciosRemovidos.containsKey(k));
   }
 
   void _carregarLocal() {
@@ -1294,6 +1319,7 @@ class AppState extends ChangeNotifier {
           .map((e) => '$e')
           .toSet();
       lib = [..._baseVisivel(), ...lib.where((e) => e.custom)];
+      _remapearRemovidos();
       for (final d in plano) {
         for (final it in d.itens) {
           if (it.exId.isNotEmpty && ex(it.exId) == null) {

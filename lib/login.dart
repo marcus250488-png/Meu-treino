@@ -50,7 +50,7 @@ class _LoginTelaEstado extends State<LoginTela> {
               Text(
                 'Meu treino',
                 textAlign: TextAlign.center,
-                style: titulo(40).copyWith(letterSpacing: -1),
+                style: titulo(40),
               ),
               const SizedBox(height: 8),
               const Text(
