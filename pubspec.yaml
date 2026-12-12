@@ -1,7 +1,7 @@
 name: treino_app
 description: Meu treino - Fase 2
 publish_to: none
-version: 1.14.67+106
+version: 1.14.68+107
 environment:
   sdk: '>=3.3.0 <4.0.0'
 dependencies:
@@ -127,7 +127,6 @@ flutter:
     - assets/videos/triceps-dips.mp4
     - assets/videos/triceps-frances.mp4
     - assets/nutri/
-    - assets/noticias/
     - assets/nutricao.json
     # Creato Display em .b64 (carregada em runtime, ver lib/fonte_creato.dart)
     - assets/videos/CreatoDisplay-Thin.otf.mp4.b64

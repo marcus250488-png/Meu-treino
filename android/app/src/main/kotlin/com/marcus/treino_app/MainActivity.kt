@@ -1,12 +1,10 @@
 package com.marcus.treino_app
 
 import android.content.Context
-import android.content.Intent
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
-import android.os.Build
 import android.view.WindowManager
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -70,22 +68,6 @@ class MainActivity : FlutterActivity() {
                     else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
                     result.success(null)
                 } else result.notImplemented()
-            }
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "meutreino/sono")
-            .setMethodCallHandler { call, result ->
-                when (call.method) {
-                    "iniciar" -> {
-                        val i = Intent(this, SonoSensorService::class.java).setAction(SonoSensorService.ACTION_START)
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) startForegroundService(i) else startService(i)
-                        result.success(SonoSensorService.status(this))
-                    }
-                    "parar" -> {
-                        startService(Intent(this, SonoSensorService::class.java).setAction(SonoSensorService.ACTION_STOP))
-                        result.success(SonoSensorService.status(this))
-                    }
-                    "status" -> result.success(SonoSensorService.status(this))
-                    else -> result.notImplemented()
-                }
             }
     }
 }
