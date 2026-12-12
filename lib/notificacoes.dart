@@ -100,11 +100,9 @@ class Notificacoes {
   static Future<void> iniciar() async {
     await init();
     if (!_pronto) return;
-    final p = await SharedPreferences.getInstance();
-    if (!(p.getBool('nt_pediu') ?? false)) {
-      await p.setBool('nt_pediu', true);
-      await pedirPermissao();
-    }
+    // Sem pedir permissão na abertura: o pedido acontece na tela de
+    // Notificações (momento do uso). Agendar sem permissão é inofensivo:
+    // os lembretes só aparecem depois que o usuário liberar.
     await reagendar();
   }
 
@@ -114,6 +112,13 @@ class Notificacoes {
     final a = _plugin.resolvePlatformSpecificImplementation<
         AndroidFlutterLocalNotificationsPlugin>();
     final ok = await a?.requestNotificationsPermission();
+    // Alarme exato (lembretes e fim do descanso na hora certa): no
+    // Android 12+ é liberação do usuário nas configurações; pedimos
+    // aqui, no momento do uso. Sem ela, cai para horário aproximado.
+    try {
+      final exato = await Permission.scheduleExactAlarm.status;
+      if (!exato.isGranted) await Permission.scheduleExactAlarm.request();
+    } catch (_) {}
     return ok ?? true;
   }
 

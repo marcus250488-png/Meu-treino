@@ -2411,6 +2411,11 @@ class _RunEstado extends State<RunTela> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
+    // Bateria sem restrição: pedido uma vez, ao iniciar o treino
+    // (momento do uso), para o Android não fechar o app na tela apagada.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) pedirBateriaUmaVez(context);
+    });
     final salvo = _RunSalvo.atual;
     final continua = salvo != null &&
         salvo.dia == widget.dia.nome &&

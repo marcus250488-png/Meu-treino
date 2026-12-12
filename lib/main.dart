@@ -7,7 +7,6 @@ import 'state.dart';
 import 'telas.dart';
 import 'transicao.dart';
 import 'nutricao.dart';
-import 'passos.dart';
 import 'texto_placar.dart';
 import 'fonte_creato.dart';
 import 'abertura.dart';
@@ -152,11 +151,10 @@ class _ShellEstado extends State<Shell>
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
       // Treino em andamento? Volta direto para ele.
-      if (await retomarTreinoSalvo(context)) return;
-      if (!mounted) return;
-      await pedirPermissoesInicial(context);
-      if (!mounted) return;
-      await pedirBateriaUmaVez(context);
+      // Permissões só no momento do uso (Play Store): nada é pedido na
+      // abertura. GPS na busca da academia, atividade no card de passos,
+      // notificações na tela de notificações, bateria ao iniciar o treino.
+      await retomarTreinoSalvo(context);
     });
   }
 

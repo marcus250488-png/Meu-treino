@@ -11,34 +11,8 @@ import 'dialogos.dart';
 import 'nutri_modelo.dart';
 
 // ============================================================
-// Permissões (pede uma vez, com explicação)
+// Permissões: só no momento do uso, com explicação (Play Store)
 // ============================================================
-Future<void> pedirPermissoesInicial(BuildContext context) async {
-  final p = await SharedPreferences.getInstance();
-  if (p.getBool('perm_pedidas') ?? false) return;
-  if (!context.mounted) return;
-  final ok = await confirmarApp(
-    context,
-    nome: 'Permissões do app',
-    texto: 'Para funcionar por completo, o app precisa de:\n\n'
-        '• Localização: para você escolher a sua academia pelo GPS.\n'
-        '• Atividade física: para contar os seus passos.\n\n'
-        'Você pode mudar isso depois nas configurações do celular.',
-    icone: Icons.location_on_rounded,
-    rotuloCancelar: 'Agora não',
-    rotuloOk: 'Permitir',
-    fechavel: false,
-  );
-  await p.setBool('perm_pedidas', true);
-  if (ok != true) return;
-  try {
-    if (await Geolocator.checkPermission() == LocationPermission.denied) {
-      await Geolocator.requestPermission();
-    }
-  } catch (_) {}
-  await app.iniciarPassos(pedir: true);
-}
-
 /// Pede, uma vez, para o app não ser fechado pelo Android com a tela apagada
 /// (assim o treino em andamento continua de onde parou).
 Future<void> pedirBateriaUmaVez(BuildContext context) async {
