@@ -1,6 +1,6 @@
 import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:treino_app/state.dart';
+import 'package:treino_app/sync_util.dart';
 
 void main() {
   test('compressão ida e volta mantém os dados e reduz o tamanho', () {

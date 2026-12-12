@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:treino_app/banco_local.dart';
+import 'package:treino_app/banco_migracao.dart';
 
 void main() {
   group('codificar/decodificar mantém o valor idêntico', () {
