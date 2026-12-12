@@ -673,6 +673,65 @@ Future<void> _restaurar(BuildContext context) async {
       content: Text(erro ?? 'Dados restaurados!')));
 }
 
+
+/// Exclusao de conta com confirmacao forte: primeiro o aviso, depois
+/// digitar EXCLUIR. So entao apaga nuvem, conta e dados locais.
+Future<void> _excluirConta(BuildContext context) async {
+  final ok = await confirmarApp(
+    context,
+    nome: 'Excluir conta?',
+    texto:
+        'Isso apaga sua conta e TODOS os seus dados: treino, historico, avaliacoes, nutricao e backups na nuvem. Nao da para desfazer.',
+    icone: Icons.delete_forever_outlined,
+    rotuloOk: 'Continuar',
+    perigo: true,
+  );
+  if (!ok || !context.mounted) return;
+  final ctl = TextEditingController();
+  final digitou = await mostrarPainelApp<bool>(
+    context,
+    builder: (c) => PainelApp(
+      nome: 'Confirme a exclusao',
+      icone: Icons.warning_amber_rounded,
+      cor: Colors.redAccent,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('Digite EXCLUIR para apagar tudo de vez.',
+              style: TextStyle(color: kMudo, fontSize: 15)),
+          const SizedBox(height: 14),
+          TextField(
+            controller: ctl,
+            autofocus: true,
+            textCapitalization: TextCapitalization.characters,
+            decoration: const InputDecoration(hintText: 'EXCLUIR'),
+          ),
+          const SizedBox(height: 22),
+          BotoesPainel(
+            rotuloOk: 'Excluir tudo',
+            perigo: true,
+            onCancelar: () => Navigator.pop(c),
+            onOk: () => Navigator.pop(
+                c, ctl.text.trim().toUpperCase() == 'EXCLUIR'),
+          ),
+        ],
+      ),
+    ),
+  );
+  if (digitou != true || !context.mounted) return;
+  final msg = ScaffoldMessenger.of(context);
+  final erro = await app.excluirConta();
+  if (!context.mounted) return;
+  if (erro != null) {
+    msg.showSnackBar(SnackBar(content: Text(erro)));
+  } else {
+    Navigator.of(context).popUntil((r) => r.isFirst);
+    msg.showSnackBar(const SnackBar(
+        content: Text('Conta e dados excluidos. Ate mais!')));
+  }
+}
+
 class PrivacidadeTela extends StatelessWidget {
   const PrivacidadeTela({super.key});
   @override
@@ -773,6 +832,14 @@ class PrivacidadeTela extends StatelessWidget {
                   content: Text(
                       'Dados copiados (JSON). Cole em um app de notas para guardar.')));
             },
+          ),
+          const SizedBox(height: 16),
+          ItemAcao(
+            icone: Icons.delete_forever_outlined,
+            tit: 'Excluir minha conta e meus dados',
+            subtitulo: 'Apaga a conta, a nuvem e os dados deste celular. Sem volta.',
+            perigo: true,
+            onTap: () => _excluirConta(context),
           ),
         ],
       ),

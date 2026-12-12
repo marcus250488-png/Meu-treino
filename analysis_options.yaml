@@ -1,0 +1,14 @@
+# Analise do Meu Treino: erros de compilacao travam o build (CI sem
+# continue-on-error). Infos/warnings nao travam (--no-fatal-infos/warnings),
+# mas ficam visiveis no log para ir limpando aos poucos.
+analyzer:
+  exclude:
+    - build/**
+    - android/**
+  errors:
+    # withOpacity esta deprecado nas versoes novas; nao travar por isso agora.
+    deprecated_member_use: ignore
+linter:
+  rules:
+    avoid_print: true
+    prefer_const_constructors: false

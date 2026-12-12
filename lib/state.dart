@@ -740,6 +740,68 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Exclui a conta e todos os dados (exigencia da Play Store):
+  /// apaga o documento e os backups na nuvem, exclui a conta do Firebase,
+  /// desconecta o Google e limpa os dados locais desta conta.
+  /// Retorna null se deu certo, ou a mensagem de erro.
+  Future<String?> excluirConta() async {
+    final u = uid;
+    _timerEnvio?.cancel();
+    _timerRetry?.cancel();
+    try {
+      if (u != null && nuvemOk) {
+        // 1) Dados na nuvem: estado + backups automaticos.
+        await _doc(u).delete().timeout(const Duration(seconds: 20));
+        final q = await _colBackups(u).get().timeout(const Duration(seconds: 20));
+        for (final d in q.docs) {
+          await d.reference.delete();
+        }
+        // 2) Conta do Firebase (pode pedir login recente: reautentica).
+        final user = FirebaseAuth.instance.currentUser;
+        if (user != null) {
+          try {
+            await user.delete();
+          } on FirebaseAuthException catch (e) {
+            if (e.code != 'requires-recent-login') rethrow;
+            final c = await _g.signIn();
+            if (c == null) return 'Exclusao cancelada: confirme sua conta no Google.';
+            final a = await c.authentication;
+            final cred = GoogleAuthProvider.credential(
+                accessToken: a.accessToken, idToken: a.idToken);
+            await user.reauthenticateWithCredential(cred);
+            // A reautenticacao pode ter recriado o documento via sync: apaga de novo.
+            await _doc(u).delete().timeout(const Duration(seconds: 20));
+            await user.delete();
+          }
+        }
+      }
+    } catch (e) {
+      return 'Nao consegui excluir a conta agora: $e';
+    }
+    // 3) Google desconectado e dados locais desta conta apagados.
+    try {
+      await _g.disconnect();
+    } catch (_) {
+      try {
+        await _g.signOut();
+      } catch (_) {}
+    }
+    final prefixo = u == null ? '' : 'u_${u}_';
+    for (final k in _p.getKeys().toList()) {
+      if (prefixo.isNotEmpty && k.startsWith(prefixo)) await _p.remove(k);
+    }
+    _guardarConta(null);
+    uid = null;
+    await _p.remove('g_uid');
+    _pre = '';
+    _nuvemPronta = false;
+    pulouLogin = false;
+    await _p.setBool('pulou_login', false);
+    _carregarLocal();
+    notifyListeners();
+    return null;
+  }
+
   Future<void> pularLogin() async {
     pulouLogin = true;
     await _p.setBool('pulou_login', true);
