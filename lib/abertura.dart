@@ -54,7 +54,11 @@ class _AberturaEstado extends State<Abertura> {
       )
       ..setNavigationDelegate(
         NavigationDelegate(
-          onPageFinished: (_) => _ligarBotoes(),
+          onPageStarted: (_) => _esconderExtras(),
+          onPageFinished: (_) {
+            _esconderExtras();
+            _ligarBotoes();
+          },
           // Nada de navegar pra fora: a abertura e so local.
           onNavigationRequest: (req) => req.url.startsWith('file://') ||
                   req.url.startsWith('about:') ||
@@ -84,6 +88,37 @@ class _AberturaEstado extends State<Abertura> {
   void dispose() {
     _fim?.cancel();
     super.dispose();
+  }
+
+  /// Esconde, via injecao (arquivo intacto), o botao
+  /// "Reproduzir de novo" (#re) nos dois HTML e, no logado, o
+  /// placeholder "Aqui entra a tela inicial do app" (#lo .hero),
+  /// pra nao piscar antes do esmaecimento pra home.
+  Future<void> _esconderExtras() async {
+    try {
+      await _web.runJavaScript('''
+        (function(){
+          function limpa(){
+            var st = document.getElementById('ponte-limpeza');
+            if (!st && document.head) {
+              st = document.createElement('style');
+              st.id = 'ponte-limpeza';
+              st.textContent = '#re{display:none !important} #lo .hero{display:none !important}';
+              document.head.appendChild(st);
+            }
+            var re = document.getElementById('re');
+            if (re) re.style.display = 'none';
+            var hero = document.querySelector('#lo .hero');
+            if (hero) hero.style.display = 'none';
+          }
+          limpa();
+          if (!window.__ponteLimpeza) {
+            window.__ponteLimpeza = setInterval(limpa, 50);
+            setTimeout(function(){ clearInterval(window.__ponteLimpeza); }, 9000);
+          }
+        })();
+      ''');
+    } catch (_) {}
   }
 
   /// Ponte minima: so escuta os cliques dos botoes que ja existem no
