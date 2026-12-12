@@ -1,1 +1,1 @@
-// Sem uso: abertura agora e WebView com os HTML inteiros do Marcus.
+// Sem uso: abertura HTML removida (2026-12-12).

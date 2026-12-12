@@ -7,13 +7,8 @@ import 'state.dart';
 import 'telas.dart';
 import 'transicao.dart';
 import 'nutricao.dart';
-import 'texto_placar.dart';
 import 'fonte_creato.dart';
-import 'abertura.dart';
-
-/// Marca d'agua do canto: escondida durante a abertura animada
-/// (os HTML de abertura nao tem marca no canto).
-final mostrarMarca = ValueNotifier<bool>(true);
+import 'login.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -78,52 +73,18 @@ class TreinoApp extends StatelessWidget {
   }
 }
 
-/// Decide a abertura: deslogado -> abertura terminando no login;
-/// ja logado (abertura do app) -> abertura revelando a home.
-/// Quem acabou de logar nao ve a abertura de novo.
-class _Portao extends StatefulWidget {
+/// Portao de entrada: deslogado vai direto pra tela de login;
+/// logado (ou pulou o login) vai direto pra home. Sem abertura
+/// animada (removida a pedido do Marcus em 2026-12-12).
+class _Portao extends StatelessWidget {
   const _Portao();
-  @override
-  State<_Portao> createState() => _PortaoEstado();
-}
-
-class _PortaoEstado extends State<_Portao> {
-  bool _aberturaFeita = false;
-  bool _veioDoLogin = false;
-  final _shellKey = GlobalKey();
-
-  void _marca(bool mostrar) {
-    if (mostrarMarca.value == mostrar) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      mostrarMarca.value = mostrar;
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: app,
       builder: (context, _) {
         final dentro = app.logado || app.pulouLogin;
-        if (!dentro) {
-          _veioDoLogin = true;
-          _aberturaFeita = false;
-          _marca(false);
-          return const Abertura(logado: false);
-        }
-        if (_aberturaFeita || _veioDoLogin) {
-          _marca(true);
-          return Shell(key: _shellKey);
-        }
-        _marca(false);
-        return Abertura(
-          logado: true,
-          destino: Shell(key: _shellKey),
-          aoTerminar: () {
-            _marca(true);
-            if (mounted) setState(() => _aberturaFeita = true);
-          },
-        );
+        return dentro ? const Shell() : const LoginTela();
       },
     );
   }
@@ -213,7 +174,6 @@ class _ShellEstado extends State<Shell>
   }
 
   void _ir(int n) {
-    if (n != i) placarAba.value = n;
     setState(() => i = n);
   }
 
@@ -346,10 +306,7 @@ class _MarcaDaguaEstado extends State<MarcaDagua>
     return Stack(
       children: [
         Positioned.fill(child: widget.child),
-        ValueListenableBuilder<bool>(
-          valueListenable: mostrarMarca,
-          builder: (context, mostrar, _) => mostrar
-              ? Positioned(
+        Positioned(
                   top: topo + 10,
                   right: 16,
                   width: MarcaDagua.tamanho,
@@ -377,9 +334,6 @@ class _MarcaDaguaEstado extends State<MarcaDagua>
                       ],
                     ),
                   ),
-                )
-              : const SizedBox.shrink(),
-        ),
       ],
     );
   }
