@@ -688,7 +688,17 @@ class _InicioEstado extends State<InicioTela> {
           ),
         const SizedBox(height: 14),
         FilledButton(
-          style: estiloPrimario,
+          // Fora de hoje: cinza com a frase do Marcus (abre para ver a
+          // lista, mas o inicio fica travado na tela do treino).
+          style: eHoje
+              ? estiloPrimario
+              : FilledButton.styleFrom(
+                  backgroundColor: const Color(0xFF3A3A3C),
+                  foregroundColor: Colors.white70,
+                  minimumSize: const Size.fromHeight(54),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(30)),
+                ),
           onPressed: () => Navigator.push(
             context,
             MaterialPageRoute(
@@ -698,7 +708,12 @@ class _InicioEstado extends State<InicioTela> {
           // (continua clicavel, pode treinar de novo).
           child: Text((eHoje && feito)
               ? 'Já era por hoje 😎'
-              : (eHoje ? 'Iniciar treino' : 'Ver treino')),
+              : eHoje
+                  ? 'Iniciar treino'
+                  : DateUtils.dateOnly(data)
+                          .isBefore(DateUtils.dateOnly(hoje))
+                      ? 'Esse treino já foi feito'
+                      : 'Calma que esse treino vai chegar'),
         ),
         const SizedBox(height: 10),
         _linhaCardio(context, data),

@@ -172,8 +172,19 @@ class _TreinoTelaEstado extends State<TreinoTela> {
                       const SizedBox(height: 10),
                     ],
                     FilledButton.icon(
-                  style: estiloPrimario,
-                  onPressed: dia.itens.isEmpty
+                  // So hoje comeca: passado/futuro cinza e travado.
+                  style: eHoje
+                      ? estiloPrimario
+                      : FilledButton.styleFrom(
+                          backgroundColor: const Color(0xFF3A3A3C),
+                          foregroundColor: Colors.white70,
+                          disabledBackgroundColor: const Color(0xFF3A3A3C),
+                          disabledForegroundColor: Colors.white70,
+                          minimumSize: const Size.fromHeight(54),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(30)),
+                        ),
+                  onPressed: (!eHoje || dia.itens.isEmpty)
                       ? null
                       : () async {
                           await Navigator.push(
@@ -188,7 +199,11 @@ class _TreinoTelaEstado extends State<TreinoTela> {
                       ? 'Continuar • faltam $faltam'
                       : eHoje
                           ? 'Começar'
-                          : 'Começar • ~$min min'),
+                          : (data != null &&
+                                  DateUtils.dateOnly(data!)
+                                      .isBefore(DateUtils.dateOnly(hoje)))
+                              ? 'Esse treino já foi feito'
+                              : 'Calma que esse treino vai chegar'),
                 ),
                   ],
                 ),
