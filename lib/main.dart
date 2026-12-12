@@ -36,7 +36,7 @@ class TreinoApp extends StatelessWidget {
           selectedColor: kAzul.withOpacity(0.30),
           checkmarkColor: Colors.white,
           labelStyle: const TextStyle(fontSize: 13, color: Colors.white),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),
         scaffoldBackgroundColor: Colors.transparent,
         colorScheme: const ColorScheme.dark(primary: kAzul, surface: kSuperf),

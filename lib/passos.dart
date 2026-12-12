@@ -240,7 +240,10 @@ class _AcademiaEstado extends State<AcademiaTela> {
       _negadoParaSempre = false;
     });
     try {
+      // Permissão de localização é pedida SÓ aqui, ao abrir "Minha
+      // academia" (uso pontual para listar academias próximas).
       if (!await Geolocator.isLocationServiceEnabled()) {
+        if (!mounted) return;
         setState(() {
           _carregando = false;
           _erro = 'Ative o GPS (localização) do celular e tente de novo.';
@@ -253,6 +256,7 @@ class _AcademiaEstado extends State<AcademiaTela> {
       }
       if (perm == LocationPermission.denied ||
           perm == LocationPermission.deniedForever) {
+        if (!mounted) return;
         setState(() {
           _carregando = false;
           _negadoParaSempre = perm == LocationPermission.deniedForever;
@@ -260,12 +264,28 @@ class _AcademiaEstado extends State<AcademiaTela> {
         });
         return;
       }
-      final pos = await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.high,
-          timeLimit: Duration(seconds: 20),
-        ),
-      );
+      Position? pos;
+      try {
+        pos = await Geolocator.getCurrentPosition(
+          locationSettings: const LocationSettings(
+            accuracy: LocationAccuracy.medium,
+            timeLimit: Duration(seconds: 12),
+          ),
+        );
+      } catch (_) {
+        // Sem fix rápido (ex.: dentro da academia): usa a última
+        // posição conhecida em vez de ficar carregando para sempre.
+        pos = await Geolocator.getLastKnownPosition();
+      }
+      if (pos == null) {
+        if (!mounted) return;
+        setState(() {
+          _carregando = false;
+          _erro = 'Não consegui pegar sua localização agora. '
+              'Confira o GPS e toque em buscar de novo, ou digite o nome abaixo.';
+        });
+        return;
+      }
       final r = await _overpass(pos.latitude, pos.longitude);
       if (!mounted) return;
       setState(() {
@@ -292,12 +312,27 @@ class _AcademiaEstado extends State<AcademiaTela> {
         'node(around:5000,$lat,$lon)["amenity"="gym"];'
         'way(around:5000,$lat,$lon)["amenity"="gym"];'
         ');out center 60;';
-    final r = await http.post(
-      Uri.parse('https://overpass-api.de/api/interpreter'),
-      headers: {'User-Agent': 'MeuTreino/1.0 (app pessoal de treino)'},
-      body: {'data': q},
-    ).timeout(const Duration(seconds: 25));
-    if (r.statusCode != 200) throw Exception('Erro ${r.statusCode}');
+    http.Response? r;
+    Object? ultimoErro;
+    for (final host in const [
+      'https://overpass-api.de/api/interpreter',
+      'https://overpass.kumi.systems/api/interpreter',
+    ]) {
+      try {
+        r = await http.post(
+          Uri.parse(host),
+          headers: {'User-Agent': 'MeuTreino/1.0 (app pessoal de treino)'},
+          body: {'data': q},
+        ).timeout(const Duration(seconds: 18));
+        if (r.statusCode == 200) break;
+        ultimoErro = Exception('Erro ${r.statusCode}');
+        r = null;
+      } catch (e) {
+        ultimoErro = e;
+        r = null;
+      }
+    }
+    if (r == null) throw ultimoErro ?? Exception('Sem resposta do mapa');
     final j = jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
     final vistos = <String>{};
     final out = <_Academia>[];
@@ -373,7 +408,14 @@ class _AcademiaEstado extends State<AcademiaTela> {
           if (_carregando)
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 30),
-              child: Center(child: CircularProgressIndicator()),
+              child: Column(
+                children: [
+                  CircularProgressIndicator(),
+                  SizedBox(height: 12),
+                  Text('Buscando academias perto de você…',
+                      style: TextStyle(color: kMudo)),
+                ],
+              ),
             ),
           if (_erro != null)
             Padding(
@@ -386,6 +428,12 @@ class _AcademiaEstado extends State<AcademiaTela> {
                     TextButton(
                       onPressed: () => Geolocator.openAppSettings(),
                       child: const Text('Abrir configurações do app'),
+                    )
+                  else
+                    TextButton.icon(
+                      onPressed: _buscar,
+                      icon: const Icon(Icons.refresh, size: 18),
+                      label: const Text('Buscar de novo'),
                     ),
                 ],
               ),

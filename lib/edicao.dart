@@ -6,6 +6,7 @@ import 'cardio.dart';
 import 'dialogos.dart';
 import 'planos_prontos.dart';
 import 'texto_placar.dart';
+import 'chips_deslizantes.dart';
 
 const _nomesDiaSemana = {
   1: 'Segunda-feira',
@@ -302,28 +303,16 @@ class _EditarDiaEstado extends State<EditarDiaTela> {
           const Text('Imagem de fundo do dia',
               style: TextStyle(fontWeight: FontWeight.w600)),
           const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              ChoiceChip(
-                label: const Text('Automática'),
-                selected: dia.imagem == null,
-                onSelected: (_) {
-                  dia.imagem = null;
-                  _mudou();
-                },
-              ),
-              for (final f in fotosDisponiveis)
-                ChoiceChip(
-                  label: Text(f.rotulo),
-                  selected: dia.imagem == f.chave,
-                  onSelected: (_) {
-                    dia.imagem = f.chave;
-                    _mudou();
-                  },
-                ),
+          ChipsDeslizantes<String?>(
+            opcoes: [
+              (null, 'Automática'),
+              for (final f in fotosDisponiveis) (f.chave, f.rotulo),
             ],
+            selecionado: dia.imagem,
+            aoMudar: (v) {
+              dia.imagem = v;
+              _mudou();
+            },
           ),
           const SizedBox(height: 14),
           const Text(
